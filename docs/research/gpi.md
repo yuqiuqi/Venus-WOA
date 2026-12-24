@@ -18,13 +18,13 @@ The Python reader resolves provider identity and checks endpoint, status, aliase
 
 Run `python3 -B -m tools.gpi` on Linux x64 with Python 3.12.16, GCC 14.2.0, LLVM/Clang/LLD 19.1.7 and QEMU user 10.0.13. Add `--private SAMPLES MERGED` for authorized [venus-android.dtb](../../tools/ufs.py) and [m0.dtb through m2.dtb](../../tools/boot.py) from OS2.0.6.0.UKBCNXM overlay 27. The three merges share one overlay.
 
-The independent Python packing oracle covers 4,680 synthetic cases including every single-bit change to 12 valid pairs, swapped records and invalid identities. C also checks null and wrong lengths on an offset buffer. Private replay adds 24 declarations and rejects seven tree alterations per tree. Both suites kill 14 of 14 disposable mutants on sanitized x64 and emulated Linux ARM64 and rerun restored code.
+The independent Python packing oracle covers 4,716 synthetic cases including every single-bit change to 12 valid pairs, swapped records and invalid identities. C also checks null and wrong lengths on an offset buffer. Private replay adds 24 declarations and rejects seven tree alterations per tree. A review mutant accepting every engine from 1 through 6 survived the original 4,680 cases. Single-bit flips left the expected engine unchanged. Adding coherent pairs and metadata for 2, 4 and 5 reproduced the false acceptance and now forces exit 4 for that mutant. Both suites kill 15 of 15 disposable mutants on sanitized x64 and emulated Linux ARM64 and rerun restored code.
 
 | SHA-256 | Value |
 | --- | --- |
 | C source | f92e752b5d6021e565e64ed3d340eb6d2a03e5d0ce062921c2d69be211bf8f25 |
-| Synthetic corpus | 6419a8834590512f3affc1b648221f33cbb30fe4c658166c65883b81a69b226d |
-| Extended corpus | 196c3ca30e730f1d42d02fd406e4ec634909c5d6eec98d9352e566526e774d4d |
+| Synthetic corpus | ada8cfe2b0580bf43cd2d1d5ef27c703aae32666d49ca79d50467d0af118af72 |
+| Extended corpus | abd1b98e9ca03c6af46d621437173f309ed917005cdaaadd03c97bbda9698726 |
 | Freestanding ARM64 COFF | 02a49bb9e2c6a29795d524c6d14b52dafa5d3891c2eb0f9e26f5c6f5f5cdcb1e |
 
 Only venus_gpi_pair is externally visible. No WDK build, linking, Windows execution, transfers or physical tests. Require an authorized installed ACPI namespace, verified serial engine and pin ownership, interrupt routing, DMA translation and power dependencies. Optical safety limits, [haptic order and calibration](haptics.md) and the [touch transport disagreement](touch-panel.md) remain open. Keep the [ledger](../offline-ledger.tsv) unchanged.

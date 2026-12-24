@@ -82,7 +82,7 @@ def private(samples, merged):
 
 
 def synthetic():
-    for p, e, proto in product((1, 0, 0xffffffff, 0x80fedcba), (1, 3, 6, 0, 7), (1, 3, 2)):
+    for p, e, proto in product((1, 0, 0xffffffff, 0x80fedcba), (1, 3, 6, 0, 7, 2, 4, 5), (1, 3, 2)):
         data = expected(p, e, proto)
         yield data, p, e, proto
         if oracle(data, p, e, proto):
@@ -135,6 +135,7 @@ def matrix(work, pairs):
     for before, after, rc in [
             ("bytes != 48", "bytes < 48", 3), ("bytes != 48", "bytes > 48", 3),
             ("provider == 0", "provider == 2", 4), ("provider == UINT32_MAX", "provider == 2", 4),
+            ("engine != 1 && engine != 3 && engine != 6", "engine < 1 || engine > 6", 4),
             ("engine != 6", "engine != 7", 5), ("protocol != 3", "protocol != 2", 5),
             ("channel < 2", "channel < 1", 4), ("<< 24", "<< 23", 5),
             ("cell(r) != provider", "cell(r) < provider", 4),
@@ -149,8 +150,8 @@ def matrix(work, pairs):
     run(["clang", "--driver-mode=cl", "--target=aarch64-pc-windows-msvc", "/Brepro",
          "/O2", "/Gy-", "/Zl", "/std:c11", "/W4", "/WX", "/clang:-ffreestanding",
          "/c", sources[0], "/Fogpi.obj"], work)
-    expected_hash = ("8d5e340d9403fa9dc482d49cf627513faf58acb45612798844b6c0bb98e069d3" if pairs else
-                     "d2eeecdf67bf03dd444f9d3f335da5fe0128f39a12a57eadf1c2b43dff67dad1")
+    expected_hash = ("718d879a4996145ae7da34167157675ae00d324b1303155c5673255c6b2ff767" if pairs else
+                     "17f3da4069ff31d834ae7fdb5d4b8f85816e111bdfa8e01c69552d03334d70cc")
     check(restored == expected_hash, "guest drift")
     ufs.verify(boot.read(work, "gpi.obj"),
                "02a49bb9e2c6a29795d524c6d14b52dafa5d3891c2eb0f9e26f5c6f5f5cdcb1e")
