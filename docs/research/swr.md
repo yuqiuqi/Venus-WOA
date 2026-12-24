@@ -33,15 +33,15 @@ python3 -B -m tools.swr --private SAMPLES MERGED
 
 The [C helper](../../tools/swr.c) takes one synthetic 32-byte record comprising a codec TX row followed by a master row, in big-endian cells. This local test format is neither a wire packet nor a Windows API. It returns a selector array index or −1. It checks the complete joined row by arithmetic. Python builds a dictionary from port groups and resolves the actual private tables separately. No private bytes feed the generated [test matrix](../../tests/swr_matrix.c).
 
-The 3,499 rows include 13 valid keys, each single-bit inversion, all 13 × 12 pairings and two extreme records. There are 3,484 distinct inputs and 3,473 rejections counting repetitions. Null and length cases run separately. Each of 13 disposable mutants failed as expected on Linux x64 GCC 14.2 with undefined behavior, strict bounds and object-size checks and QEMU 10.0.13 user-mode AArch64. Moving MBHC to index 5 rejects a valid row (exit 4). Ignoring a high byte admits a malformed cell (exit 3). Restored runs reproduced the guest digest. Each tree rejected 12 profile changes per direction, 96 total. The private logs matched twice and public output matched their synthetic portion. The existing reverse-review baseline was unchanged.
+The 3,500 rows include 13 valid keys, each single-bit inversion, all 13 × 12 pairings and two extreme records and a coherent out-of-range type 30. There are 3,485 distinct inputs and 3,474 rejections counting repetitions. Null and length cases run separately. Review exposed an oversized-length mutant that could scan past the fixture. The cell scan now has a fixed 32-byte bound independent of the length guard. Review also prompted a coherent type 30 rejection and an upper-bound mutant. Each of 14 disposable mutants failed as expected on Linux x64 GCC 14.2 with undefined behavior, strict bounds and object-size checks and QEMU 10.0.13 user-mode AArch64. Moving MBHC to index 5 rejects a valid row (exit 4). Ignoring a high byte admits a malformed cell (exit 3). Restored runs reproduced the guest digest. Each tree rejected 12 profile changes per direction, 96 total. The private logs matched twice and public output matched their synthetic portion. The existing reverse-review baseline was unchanged.
 
 | SHA-256 subject | Digest |
 |---|---|
-| C source | 06c39ba9a68e965d999fe8063b233cf7cc37a2de5b7081d957b5c713ec2f57c8 |
-| Synthetic matrix | cb017260f6dcae606096c778f067060be61c07adcfc6f2b73c0d87949605b543 |
-| Linux ARM64 ELF | d790e5330004daa947806a8eebcff314a553e22faa33a5ac2c657259f877ae86 |
+| C source | a2f9ba71ad3bd052046c888a4cbaf11aae3e43b9bbfcb3f4efd11b5a27156e13 |
+| Synthetic matrix | 547cf26a2bbc36da0be5acaa011683eadad51dc35d3078889b43addef9b2d919 |
+| Linux ARM64 ELF | 4b4b3f77813af458735f2ce2b7e0365e62d49328041b327fab8b32954b37a25c |
 | Windows ARM64 COFF | fa12624e068d4700e1244cef0f3c20c115237a2ad00222644741c255ab0aa761 |
-| Public stdout | e29d91799873962930b3c936213a40ee79469006362af2ae339e4c86a8ea3170 |
-| Private stdout | 962cbf46c8123e82d2c99e1f69eecec1e62682f042f186427718b34f475bdd15 |
+| Public stdout | 27eef4af38ae03e48c24989bad8b49ba12c4a4be88d6160da976a9c7adc9e362 |
+| Private stdout | ab1e0e1a5781985248fddafa6da3f64fc2f800a0e63a059e1b7fc7781afd808b |
 
 Clang 19.1.7 emitted a freestanding 0xAA64 object with only venus_tx_index externally visible. The [WDK and native host gates](preview3.md) remain open. A future Windows capture binding needs verified installed controller resources, SoundWire enumeration and codec revision, signed ARM64 DSP and transport support, an authorized endpoint graph and channel selection policy, clock and power dependencies, microphone wiring and board calibration. No driver link, audio stream, electrical setting, physical test or ledger change follows from this comparison.

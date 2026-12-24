@@ -110,6 +110,7 @@ def matrix(work):
         for right in master.values():
             samples.append(data[:20] + struct.pack(">3I", *right))
     samples.extend([bytes(32), bytes([255])*32])
+    samples.append(struct.pack(">8I", 4, 30, 1, 0, 46, 4, 46, 1))
     lines = ["{{" + ",".join(map(str, row)) + "}," + str(lookup.get(row, -1)) + "}" for row in samples]
     header = ("static const struct row {uint8_t data[33]; int want;} rows[]={\n"
               + ",\n".join(lines) + "};\n")
@@ -142,7 +143,7 @@ def matrix(work):
     restored = test(0)
     for before, after, rc in [
             ("size != 32", "size > 32", 5), ("size != 32", "size < 32", 5),
-            ("i < size", "i < size - 4", 3), ("data[i] || ", "", 3),
+            ("type > 29", "type > 30", 3), ("i < 32", "i < 28", 3), ("data[i] || ", "", 3),
             ("type == 17 ? 6", "type == 17 ? 5", 4),
             ("data[15] != 0", "data[15] > 1", 3),
             ("data[3] != port", "(data[3] & 3u) != port", 3),

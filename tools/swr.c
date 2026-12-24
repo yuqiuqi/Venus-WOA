@@ -5,7 +5,7 @@ int venus_tx_index(const uint8_t *data, size_t size)
     if (!data || size != 32)
         return -1;
     /* Only the low byte of each cell is used in this specific profile. */
-    for (size_t i = 0; i < size; i += 4)
+    for (size_t i = 0; i < 32; i += 4)
         if (data[i] || data[i + 1] || data[i + 2])
             return -1;
 
