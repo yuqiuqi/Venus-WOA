@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -132,8 +133,7 @@ func run(command string, in io.Reader, out io.Writer) int {
 	} else if os.Mkdir(session, 0700) != nil {
 		return stop("state")
 	}
-	scanner := bufio.NewScanner(in)
-	scanner.Buffer(make([]byte, 128), 128)
+	reader := bufio.NewReaderSize(in, 128)
 	for i, s := range steps {
 		fmt.Fprintf(out, "[%d/%d] %s - %s\n", i+1, len(steps), s.ID, s.Instruction)
 		if s.Kind != "pause" {
@@ -146,7 +146,8 @@ func run(command string, in io.Reader, out io.Writer) int {
 		if s.ID == "screen" {
 			fmt.Fprintln(out, "[Simulated phone] Venus | PREVIEW")
 		}
-		if !scanner.Scan() || scanner.Text() != s.Expected {
+		line, err := reader.ReadSlice('\n')
+		if err != nil || strings.TrimSuffix(strings.TrimSuffix(string(line), "\n"), "\r") != s.Expected {
 			return stop("pause")
 		}
 		current, reason := inspect(now())
