@@ -99,7 +99,11 @@ def matrix(work):
                 rows.append(row[:i] + (value,) + row[i+1:])
     for lanes, hz, offset in product((1, 2, 4), (1, 59, 60, 120, 240, 241), (-1, 0, 1)):
         rows.append((1440, 100, 720, 50, 2, 8, lanes, hz, 11632 * 100 * hz // lanes + offset))
-    rows.extend([(65535, 65535, 1, 1, 1, 8, 1, 240, 0xffffffff),
+    for d in (65535, 65536):
+        rows.extend([(d, 1, 1, 1, 1, 8, 1, 1, 100000000),
+                     (1, d, 1, 1, 1, 8, 1, 1, 100000000)])
+    rows.extend([(3, 1, 1, 1, 3, 8, 1, 60, 20000),
+                 (65535, 65535, 1, 1, 1, 8, 1, 240, 0xffffffff),
                  (1, 1, 1, 1, 1, 8, 4, 1, 0xffffffff),
                  (3, 1, 1, 1, 2, 8, 1, 60, 20000)])
     lines = ["{{" + ",".join(map(str, row)) + "}," + str(expected(row)) + "}" for row in rows]
@@ -128,6 +132,8 @@ def matrix(work):
     restored = test(0)
     for before, after, rc in [
             ("words != 9", "words > 9", 5), ("words != 9", "words < 9", 5),
+            ("width > 65535 || ", "", 3), ("height > 65535 ||", "", 3),
+            ("group != 2", "group != 2 && group != 3", 3),
             ("height % sh", "height % 1", 3), ("(width / sw) % group", "0", 3),
             ("hz > 240", "hz > 241", 3), ("bpp != 8", "bpp == 0", 3),
             ("+ 56", "+ 40", 4), ("minimum > clock", "minimum >= clock", 4),

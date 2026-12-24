@@ -22,6 +22,7 @@ MiCode/Xiaomi_Kernel_OpenSource at 7db0abb6726f611eedbbe92bbf8a4291c0dcdb69, und
 Use the [reverse-review environment](../reverse-review.md#run) and optional trusted [storage inputs](ufs-storage.md). Run from the project root.
 
 ~~~sh
+set -eu
 python3 -B -m tools.reverse_review
 python3 -B -m tools.panel
 python3 -B -m tools.panel --private SAMPLES MERGED
@@ -29,15 +30,15 @@ python3 -B -m tools.panel --private SAMPLES MERGED
 
 The [C helper](../../tools/panel.c) accepts nine host-order words. Its local arithmetic domain requires positive 16-bit dimensions, whole slices and complete groups of one or two, eight compressed bits, one, two or four lanes, 1–240 Hz, sufficient nonzero 32-bit clock and a positive whole-microsecond result. These limits bound synthetic tests only. The private gate separately requires the exact listed profiles. No binary panel commands enter tests.
 
-Python counts frame bytes by packet group with seven extra bytes per slice and compares aggregate demand to capacity. C counts line bits per lane. [Tests](../../tests/panel_matrix.c) compare 779 generated rows including repeats, every single-bit flip of both anchors, capacity ±1 and extreme dimensions. They also check null, short and oversized counts. Each of 11 disposable mutants failed with the required exit code on Linux x64 GCC 14.2 with undefined behavior, strict bounds and object-size checks and QEMU user 10.0.13 Linux AArch64. For example, replacing 56 with 40 fails the anchor (exit 4). Rejecting equality fails the exact-capacity case (exit 4). The restored suite passed again and reproduced the guest digest. All 12 profile changes per tree were rejected. Two private runs matched byte for byte and the public run reproduced the common output. The existing reverse-review log matched the previous baseline.
+Python counts frame bytes by packet group with seven extra bytes per slice and compares aggregate demand to capacity. C counts line bits per lane. [Tests](../../tests/panel_matrix.c) compare 784 generated rows (762 distinct, 652 rejected including repeats), every single-bit flip of both anchors, capacity ±1 and extreme dimensions. They also check null, short and oversized counts. Each of 14 disposable mutants failed with the required exit code on Linux x64 GCC 14.2 with undefined behavior, strict bounds and object-size checks and QEMU user 10.0.13 Linux AArch64. For example, replacing 56 with 40 fails the anchor (exit 4). Rejecting equality fails the exact-capacity case (exit 4). The restored suite passed again and reproduced the guest digest. Review of the first 779 rows exposed redundant rejection paths. With the width or height limit removed independently, the old native matrix still passed because invalid dimensions also violated geometry or capacity. The additional rows pair 65535 and 65536 with unit slices and a unit opposite dimension, plus a divisible three-slice packet with group three. The two guard deletions and the group extension now each fail with exit 3 on both architectures. All 12 profile changes per tree were rejected. Two private runs matched byte for byte and the public run reproduced the common output. The existing reverse-review log matched the previous baseline.
 
 | SHA-256 subject | Digest |
 |---|---|
 | C source | 1ef29ff01595ffec79bc98a497ad9c701fbcd148e52ba3e32f7b45f3b34b5542 |
-| Generated matrix | decff83607b07cc174bccfe157d92c706c6ed5f37a62f18b1de59ff1a11e7f40 |
-| Linux ARM64 ELF | c983d5470b3af3c1582f3725a626d5f84c6fec6161febb923216b4234da54071 |
+| Generated matrix | 150f9b45cc0c6a1f1604db7cfd26942bb99dcaacf05db313ca4c882472540f92 |
+| Linux ARM64 ELF | a9b4a94fdd1891a163c705de905eec36486af5f508dc874e160013e689d678fb |
 | Clang 19.1.7 Windows ARM64 COFF | ba595e66ebef4273dbcf8fa4fde4ca11641621b06155e23f9a6bedfd1b03a8a8 |
-| Public stdout | d57668abcbab1651c9a6d1422651210b78ae99e87286edb241ee26ae13612110 |
-| Private stdout | 27085b5eda8cb5f1745626e1e8c099406f5ca623a135c328d79f32510a4d51ba |
+| Public stdout | d328ac52094d1df913928d28c2f3fd56baa39edbc3ab5c208c874b27f8eb7eab |
+| Private stdout | b00eeb9073f4a34608767ec891bcc5ade1d277fd0a77b9c7686d3ef9efb8e3f8 |
 
 The freestanding COFF has machine 0xAA64 and only venus_panel_us externally visible. [WDK and host gates](preview3.md) remain open. Native binding requires verified installed panel identity, boot mode selection, DSI host and PHY ownership, clock and power dependencies, synchronization, DSC configuration and a signed display stack for a fixed Windows build. No scanout, mode switch, partial update, touch transport, driver build or physical acceptance is established.
