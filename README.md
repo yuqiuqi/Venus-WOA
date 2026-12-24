@@ -16,6 +16,7 @@ Independent, experimental Windows-on-ARM **driver compatibility research for Xia
 - [ACPI board-resource research](docs/research/acpi-board-resources.md)
 - [UFS storage audit and offline tests](docs/research/ufs-storage.md)
 - [Boot-time storage fixup, DMA and PEP evidence](docs/research/boot-trace.md)
+- [CPU, GIC, timer and PSCI comparisons](docs/research/cpu-platform.md)
 - [Third-party material and licensing policy](THIRD_PARTY.md)
 
 ## License and participation
