@@ -1,4 +1,4 @@
-# Venus Toolbox 0.1.0-preview.1
+# Venus Toolbox 0.1.0-preview.2
 
 **Simulation only. Leave every phone disconnected.** This is a practice session for the Xiaomi Mi 11 standard (venus, SM8350). It cannot install Windows, access a phone, back up real data, change storage or restore a device. No administrator access, drivers or online services are needed.
 
@@ -23,4 +23,6 @@ To export a summary on Linux or macOS run `./venus diagnose > summary.json` with
 
 ## Portable source
 
-From the source archive open the toolbox directory. With a trusted Go 1.24.4 toolchain, no third-party modules are needed. Run `go test -buildvcs=false ./...` and `go build -buildvcs=false -trimpath -o venus .` (use venus.exe on Windows). The release builder uses the exact flags in package.py. The project license is PolyForm Noncommercial 1.0.0. Go runtime terms are separate.
+From the source archive open the toolbox directory. With a trusted Go 1.27.5 toolchain, no third-party modules are needed. Run `go test -buildvcs=false ./...` and `go build -buildvcs=false -trimpath -o venus .` (use venus.exe on Windows). The release builder uses the exact flags in package.py. The project license is PolyForm Noncommercial 1.0.0. Go runtime terms are separate.
+
+For deterministic packaging use the complete official Go 1.27.5 Linux amd64 distribution and Python 3.12.16 in a trusted private workspace. From the source archive root run `python3 toolbox/package.py preview GO-LICENSE`. The output directory must be new. The packager validates additional component notices from the toolchain and includes them with the archives.
