@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	version = "0.1.0-preview.1"
+	version = "0.1.0-preview.2"
 	input   = "venus-input"
 	session = "venus-session"
 	base    = "synthetic base for venus\n"

@@ -1,4 +1,4 @@
-# Venus Toolbox 0.1.0-preview.1 — offline rehearsal
+# Venus Toolbox 0.1.0-preview.2 — offline rehearsal
 
 Pre-release for synthetic testing only. No hardware support, installation, device transport, privileged actions, remote downloads or real recovery. The sole accepted package is a small text example. The ARM64 field in that example is the simulated target, independent of the host CPU.
 
@@ -13,3 +13,5 @@ Pre-release for synthetic testing only. No hardware support, installation, devic
 The build script alone does not attest testing. Consult the separate validation record for actual run results and checksums. No publisher signatures. A checksum from an untrusted origin cannot establish authenticity. Keep all OS security protections enabled. Use only a trusted local folder and the included synthetic files.
 
 Known limits include a fixed approved manifest, a 15-minute observation window, no live logs and no GUI. Recovery and acceptance are disabled information screens. No native Windows driver or Windows image is bundled.
+
+This revision retires the Go 1.24.4 build. Use Go 1.27.5 for this snapshot. All archives include GO-LICENSE, GO-PATENTS and GO-NOTICES for the runtime and selected component notices. The project license applies separately to original toolbox material. Recheck upstream security updates and verify all hashes before any public release.
