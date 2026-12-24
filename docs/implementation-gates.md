@@ -2,6 +2,26 @@
 
 The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c95cdd5d891f149b23f46a87c7779fd5d84/docs/offline-ledger.tsv) and its linked reports are the baseline. Use each row's NextEvidence for the feature-specific input. The [ARM64 helper experiment](research/arm64-layout.md) exercises arithmetic only. All driver stages remain NOT_BUILT, NOT_MODELED, NOT_RUN and NOT_TESTED.
 
+## Replay helper evidence
+
+Run these commands from a trusted Linux x64 checkout with LF line endings. Use the [pinned compiler and emulator environment](research/arm64-layout.md) and trusted PATH from the individual reports. Replay executes local code and compilers. It assumes an isolated, unchanged checkout and toolchain throughout.
+
+```sh
+set -eu
+python3 -B -m tools.evidence > recorded.json
+python3 -B -m unittest discover -s tests -p check_evidence.py
+python3 -B tests/mutate_evidence.py
+python3 -B -m tools.evidence --replay > matched.json
+```
+
+Accept output only after exit zero. The first command checks the matrix, ledger, [receipt table](research/helper-evidence.tsv) and 41 helper inputs. The source_commit field pins those inputs at 1ac0583f5eafd4a554c4aa54eecd015d2d5f551f. It excludes the later reporter, historical Windows notes and host environment. Report paths are reading aids checked for existence. The eight experiments relate to 11 distinct requirements. For example, A04 links the storage resource and clock checks, while R02 links a SoundWire endpoint constraint. A link identifies relevant evidence only. Every driver gate stays unchanged.
+
+Default replay status is NOT_RUN. The last command rebuilds all eight matrices and checks the complete stdout digest and both artifact hashes for each Python suite. For layout, which prints volatile paths and process details, it hashes the COFF and Linux ELF files in a fresh temporary directory and checks the digest of their lowercase hexadecimal hashes separated by one space and terminated by LF, in that order. MATCHED requires successful execution and comparison. Tool drift can cause rejection. No partial JSON is emitted on a helper failure.
+
+The recorded and replayed JSON differed only in the eight replay labels. Their respective SHA-256 values were `cd8c74014e766313a21ac65e479843e8c7dbffd3b6d96508d326af28e700bb0e` and `d952d3da010f0826749830876ddce0261155081ec67f644b448381c4d6cd862d`. Nine tests passed before and after eight disposable mutants, all killed by their intended tests. These include removal of either artifact check, premature promotion, and a missing source recheck.
+
+The [Windows record](research/windows-replay.md) remains historical. ARM64 user-mode test compilation succeeded, execution failed and the supported VS 2022 pairing was unavailable. No WDK build, link, driver load or device test follows from Linux execution, QEMU user mode or a freestanding COFF object.
+
 ## Decision order
 
 Each row below describes the next useful implementation **after** the missing authorized inputs arrive. A contradiction keeps the dependent path closed. Independent rows may proceed separately.
