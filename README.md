@@ -10,6 +10,7 @@ Independent, experimental Windows-on-ARM **driver compatibility research for Xia
 ## Research
 - [Offline evidence](docs/M0-offline-evidence.md)
 - [GPU, display and peripheral resource comparison and host layout tests](docs/research/platform-profile.md)
+- [Display reservation split and frame-size boundary](docs/research/display-reservation.md)
 - [68-row offline ledger](docs/offline-ledger.tsv) and [validation instructions](docs/offline-validation.md)
 - [Hardware acceptance matrix](docs/hardware-acceptance.csv)
 - [Reference INF audit](docs/reference-inf-audit.csv)
