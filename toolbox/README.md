@@ -1,4 +1,6 @@
-# Venus Toolbox 0.1.0-preview.2
+# Venus Toolbox 0.1.0-dev.3
+
+Development source requires Enter after each answer, including the final phrase. Start with fresh fixtures. The published preview.2 can count an unterminated final phrase on timeout or EOF as rehearsal completion. Its hardware gates remain disabled. Packaging instructions below apply only to the historical preview.2 source archive.
 
 **Simulation only. Leave every phone disconnected.** This is a practice session for the Xiaomi Mi 11 standard (venus, SM8350). It cannot install Windows, access a phone, back up real data, change storage or restore a device. No administrator access, drivers or online services are needed.
 
