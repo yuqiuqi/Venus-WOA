@@ -2,6 +2,8 @@
 
 Apply this gate to each subsystem before claiming readiness. The first executable scope covers the toolbox, storage comparisons and timer parser. Evidence elsewhere stays at its existing level. Leave all phones disconnected. Use only a private Linux x64 workspace and trusted, reviewed inputs.
 
+See the [Windows failure and offline argument replay](research/windows-replay.md) for the separate PowerShell test. It requires no hosted job.
+
 ## Review procedure
 
 1. Write expectations before implementation. Link the specific stock and ACPI digests, interpretation and unresolved contradictions. Use an independent calculation. See [storage](research/storage-contract.md) and [timer](research/timer-contract.md). The [toolbox](../toolbox/README.md) uses synthetic policy, including its freshness and capacity limits. Those values say nothing about real hardware.
