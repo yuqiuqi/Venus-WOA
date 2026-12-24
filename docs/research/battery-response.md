@@ -40,15 +40,15 @@ python3 -B -m tools.battery --private SAMPLES MERGED
 
 Both commands for the battery run the same synthetic matrix. The private command also checks the pinned DT and ACPI paths and rejects 12 changed DT declarations and four modified disassembly inputs. Private content never enters the generated C cases. The disassembly checks depend on the pinned iASL layout and selected text markers.
 
-Python uses an exact trace lookup, byte-prefix and suffix comparisons and unsigned little-endian conversion. C uses individual predicates, word shifts and a property switch. Of 1,954 rows (1,945 distinct), 94 retain a raw value and 1,860 reject. Each property gets all 729 triples over labels 0–8, 192 one-bit changes, truncations, extra bytes, cross-profile identifiers, time boundaries and signedness probes. Two null-pointer checks use an otherwise valid row. The oracle and C implementation share source assumptions. They cannot prove an undocumented ABI.
+Python uses an exact trace lookup, byte-prefix and suffix comparisons and unsigned little-endian conversion. C uses individual predicates, word shifts and a property switch. Of 1,954 rows (1,945 distinct), 94 retain a raw value and 1,860 reject. Each property gets all 729 triples over labels 0–8, 192 one-bit changes, truncations, extra bytes, cross-profile identifiers, time boundaries and signedness probes. Two null-pointer checks and 27 short-span checks use an otherwise valid row. Review of 3485dfe found that zero padding could hide a missing lower bound on the trace count. A disposable change from count != 3 to count > 3 survived the original host and ARM64 matrices. The regression now holds all underlying bytes valid while shortening just the declared span for counts 0–2 and byte lengths 0–23. The oracle and C implementation share source assumptions. They cannot prove an undocumented ABI.
 
-GCC with undefined behavior, strict bounds and object-size checks and a QEMU Linux ARM64 executable both caught ten disposable mutants. Two null acceptance changes fail group 2. Trace length, frame length, timeout, profile, direction and result checks fail group 3. Substituting upstream property 12 or dropping the raw high bit fails group 4. Each build must succeed and produce its designated result. The restored executable must match its original digest.
+GCC with undefined behavior, strict bounds and object-size checks and a QEMU Linux ARM64 executable both caught twelve disposable mutants. The previously surviving count mutation now fails group 5, and the corresponding frame lower-bound mutation fails group 6. Two null acceptance changes fail group 2. Trace length, frame length, timeout, profile, direction and result checks fail group 3. Substituting upstream property 12 or dropping the raw high bit fails group 4. Each build must succeed and produce its designated result. The restored executable must match its original digest.
 
 | SHA-256 subject | Digest |
 |---|---|
 | Original C | 859448620d1564ec3eca79bbe9a909efe63b7ee8c922803be160ddfb37a13253 |
-| Public stdout | 9b5435784cbba1f3294f1d5f3c8da163a8b93764183bf6a7a685f62049411933 |
-| Private stdout | d5ae1bfaf4c79f8141fc842b28868e995ad055ba61f71baa5d1b317baa275c2a |
+| Public stdout | 23006fb73d880088b73febe4e88e2c56ded949bf99b7f566e27450d914d6b7ab |
+| Private stdout | c4085932051ab07a9aeb497c62e02c72f9811339b0fe4aeeb433065e3807927c |
 | Freestanding ARM64 Windows COFF | ed12f811b952037a31294bf775c4345fde2a7911b82b0dbb91ea88b93e882438 |
 
 ## Native prerequisites still open

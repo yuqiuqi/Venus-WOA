@@ -150,6 +150,8 @@ def matrix(work):
     for before, after, rc in [
             ("if (!events ||", "if (!events) return 0;\n    if (!events ||", 2),
             ("if (!events ||", "if (!frame) return 0;\n    if (!events ||", 2),
+            ("count != 3", "count > 3", 5),
+            ("size != 24", "size > 24", 6),
             ("count != 3", "count < 3", 3),
             ("size != 24", "size < 24", 3),
             ("delay_ms >= 1000", "delay_ms > 1000", 3),
