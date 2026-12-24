@@ -9,6 +9,7 @@ Independent, experimental Windows-on-ARM **driver compatibility research for Xia
 
 ## Research
 - [Offline evidence](docs/M0-offline-evidence.md)
+- [68-row offline ledger](docs/offline-ledger.tsv) and [validation instructions](docs/offline-validation.md)
 - [Hardware acceptance matrix](docs/hardware-acceptance.csv)
 - [Reference INF audit](docs/reference-inf-audit.csv)
 - [Driver development roadmap](docs/ROADMAP.md)
