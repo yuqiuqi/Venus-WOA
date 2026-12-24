@@ -1,0 +1,69 @@
+ID	Capability	Static	Report	Blocker	NextEvidence	Compile	Virtual	WindowsRuntime	Physical
+A01	UEFI / boot to Windows desktop	PARTIAL	research/boot-trace.md	Installed storage status unknown	Authorized installed ACPI and boot trace for a pinned build	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A02	All eight CPU cores and frequency scaling	CONFLICT	research/cpu-platform.md	EL2 timer numbers differ	Board interrupt contract and processor power-state model	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A03	LPDDR5 memory capacity	BASELINE	M0-offline-evidence.md	Actual RAM population unknown	Variant-specific memory map and reserved regions	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A04	UFS 3.1 storage and partition integrity	CONFLICT	research/ufs-storage.md	Second IORT output unresolved	Requester map and signed StorUFS match for one build	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A05	ACPI interrupts and resources	CONFLICT	research/cpu-platform.md	Timer and interrupt flags unresolved	Installed tables and routing contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A06	GPIO controller	PARTIAL	research/touch-panel.md	GPIO numbers lack verified controller equivalence	TLMM to ACPI pin mapping and interrupt semantics	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A07	I2C controller	CONFLICT	research/touch-panel.md	Reference touch I2C controller disabled in DT	Board serial-engine ownership and I2C resource map	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A08	SPI controller	PARTIAL	research/touch-panel.md	SPI touch has no verified Windows bus	Signed GENI host binding and peripheral protocol	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A09	DMA, IOMMU, clocks and subsystem boot	CONFLICT	research/boot-trace.md	Stream and power dependencies unresolved	IORT requester documentation and subsystem restart model	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A10	RTC, system time and timers	CONFLICT	research/cpu-platform.md	Hypervisor timer mismatch and RTC unverified	Counter frequency and RTC retention contracts	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A11	Power and volume buttons	BASELINE	M0-offline-evidence.md	Button event path unverified	PMIC key mapping and wake semantics	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+A12	Dual boot and full stock recovery	BASELINE	ROADMAP.md	Recovery path unverified	Reviewed offline recovery design and authorized stock inventory	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+P01	Battery level, capacity and health	REFERENCE	research/power-thermal-charging.md	Gauge interface lacks board validation	Read-only battery telemetry contract and unit mapping	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+P02	Standard wired charging	REFERENCE	research/power-thermal-charging.md	Charge ownership unknown	Charger policy owner and protection-state telemetry	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+P03	55 W wired fast charging	REFERENCE	research/power-thermal-charging.md	Proprietary wired negotiation unverified	Vendor protocol and independent current and temperature limits	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+P04	50 W wireless fast charging	REFERENCE	research/power-thermal-charging.md	Wireless receiver control unknown	Receiver identity and thermal and foreign-object safeguards	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+P05	10 W reverse wireless charging	REFERENCE	research/power-thermal-charging.md	Reverse charging interlocks unverified	Transmitter contract and shutdown interlocks	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+P06	Battery, port and SoC temperature sensing	REFERENCE	research/power-thermal-charging.md	Sensor-to-zone mapping missing	Board sensor units and stale-reading fault policy	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+P07	Thermal throttling and protection	REFERENCE	research/power-thermal-charging.md	Thermal mitigation chain unverified	Firmware throttling ownership and fail-safe contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+P08	Sleep, standby and resume	PARTIAL	research/cpu-platform.md	Idle declarations do not show resume	PSCI residency and wake dependency model	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+P09	Power consumption, endurance and shutdown	BASELINE	M0-offline-evidence.md	No measured energy profile	Authorized power accounting and workload definitions	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+P10	Battery UI and power events	REFERENCE	research/power-thermal-charging.md	PMIC event delivery unknown	Battery class notifications and stale-state rules	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+U01	USB-C data transfer (MTP or WinUSB)	CONFLICT	research/usb-roles.md	Function child and DMA unresolved	Actual URS child IDs and signed function stack	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+U02	USB OTG and peripherals	CONFLICT	research/usb-roles.md	Role resources disagree	Host enumeration and wake and coherency contracts	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+U03	USB-C UCSI / PD / roles	PARTIAL	research/usb-roles.md	PMGK link state unknown	Documented UCSI notification and role transition protocol	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+U04	USB-C audio accessories	PARTIAL	research/audio-radio.md	Analog switch declared without end-to-end path	Accessory detection and digital and analog endpoint maps	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+V01	AMOLED display at native resolution	PARTIAL	research/touch-panel.md	Panel selection unverified	Board panel ID and display handoff evidence	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+V02	Brightness, HBM and auto-brightness	BASELINE	M0-offline-evidence.md	Brightness control owner unknown	Panel-specific brightness and thermal policy	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+V03	Adaptive 30/60/90/120 Hz refresh	PARTIAL	research/touch-panel.md	Only two linked timing records checked	Mode-switch contract and full adaptive timing inventory	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+V04	Multitouch and palm rejection	CONFLICT	research/touch-panel.md	SPI versus I2C transport mismatch	Installed touch resource description and controller protocol	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+V05	Rotation and orientation lock	BASELINE	M0-offline-evidence.md	Sensor orientation unknown	Board coordinate transform and rotation event contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+V06	Adreno 660 WDDM / Direct3D acceleration	REFERENCE	research/acpi-board-resources.md	GPU DMA and signed stack unverified	Authorized Adreno WDDM package and validated memory ownership	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+V07	HDR, 10-bit and color	BASELINE	M0-offline-evidence.md	Color pipeline unverified	Panel depth and display color management contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+V08	Hardware video encode/decode	BASELINE	M0-offline-evidence.md	Media firmware interface missing	Documented codec capabilities and signed media stack	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+V09	x86/x64 application compatibility	BASELINE	ROADMAP.md	No pinned Windows runtime	Licensed build-specific application compatibility test environment	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+N01	Dual-band Wi-Fi 6	PARTIAL	research/audio-radio.md	PCI identity inferred without enumeration	PCI subsystem inventory and authorized radio calibration rights	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+N02	Bluetooth 5.2	CONFLICT	research/audio-radio.md	BTH0 returns zero in raw DSDT	Installed namespace and Bluetooth transport lifecycle	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+N03	Wi-Fi Direct and wireless display	BASELINE	research/audio-radio.md	Wi-Fi Direct and display transport unverified	Peer discovery and wireless display capability evidence	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+N04	4G/5G mobile data	CONFLICT	research/audio-radio.md	IPA status zero and IPAB child unverified	Modem provisioning and actual IPAB enumeration	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+N05	Calls and VoLTE	BASELINE	research/audio-radio.md	IMS and voice path unknown	Carrier-approved IMS and telephony audio interface	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+N06	SMS	BASELINE	research/audio-radio.md	Messaging service unverified	Documented modem SMS transport and service interface	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+N07	Dual SIM switching	BASELINE	research/audio-radio.md	SIM routing unknown	Slot topology and subscription switching contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+N08	GPS, BeiDou, GLONASS and Galileo	REFERENCE	research/audio-radio.md	GNSS identifier lacks live service	Location service protocol and antenna path evidence	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+N09	NFC	BASELINE	M0-offline-evidence.md	NFC chip and secure element unknown	Controller identity and authorized secure-element interface	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+R01	Stereo speakers and amplifier	PARTIAL	research/audio-radio.md	Amplifier routes and calibration missing	Board endpoints and amplifier protection contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+R02	Internal microphones	PARTIAL	research/audio-radio.md	Four digital microphone entries disabled	Actual microphone topology and DSP input mapping	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+R03	Earpiece and call audio	PARTIAL	research/audio-radio.md	Receiver label lacks call route	Telephony endpoint and echo processing topology	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+R04	Bluetooth audio codecs	PARTIAL	research/audio-radio.md	SLIMbus declaration lacks profile negotiation	Bluetooth audio profiles and licensed codec support	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+S01	Accelerometer	REFERENCE	research/audio-radio.md	SSC hub lacks accelerometer identity	Sensor service ID and axes and scale	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+S02	Gyroscope	REFERENCE	research/audio-radio.md	Gyro service unknown	Gyro identity and sampling and drift contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+S03	Magnetometer / compass	REFERENCE	research/audio-radio.md	Magnetic calibration unavailable	Magnetometer service and board transform	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+S04	Ambient light sensor	REFERENCE	research/audio-radio.md	Light sensor service unverified	ALS units and integration with display policy	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+S05	Proximity sensor	REFERENCE	research/audio-radio.md	Proximity algorithm unverified	Vendor proximity service and audio dependency contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+S06	Grip sensor	BASELINE	M0-offline-evidence.md	Grip sensing hardware unknown	Controller and event protocol	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+S07	X-axis haptic motor	PARTIAL	research/audio-radio.md	AW8697 waveform and limits missing	Authorized actuator profile and safe control contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+S08	Infrared remote	PARTIAL	research/audio-radio.md	Infrared SPI candidate only	Emitter protocol and transmission timing limits	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+C01	108 MP main rear camera	PARTIAL	research/audio-radio.md	Generic slots lack rear sensor assignment	Main sensor identity and ISP mode table	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+C02	13 MP ultrawide camera	PARTIAL	research/audio-radio.md	Ultrawide slot unknown	Module identity and distortion correction rights	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+C03	5 MP telemacro camera	PARTIAL	research/audio-radio.md	Telemacro slot unknown	Sensor and focusing interface evidence	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+C04	20 MP front camera	PARTIAL	research/audio-radio.md	Front module identity unknown	Front sensor and orientation and privacy contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+C05	Main camera OIS and autofocus	PARTIAL	research/audio-radio.md	OIS and actuator links lack optical mapping	Lens control and calibration service contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+C06	Flash and torch	PARTIAL	research/audio-radio.md	Flash ownership and limits unknown	LED policy and thermal protection contract	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+C07	Video capture including stock 4K/8K modes	PARTIAL	research/audio-radio.md	Capture pipeline unverified	ISP bandwidth and encoder mode evidence	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+E01	In-display fingerprint and Windows Hello	PARTIAL	research/audio-radio.md	Goodix declaration lacks biometric stack	Authorized biometric service and Windows Hello certification	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+E02	In-display heart-rate sensing	BASELINE	research/audio-radio.md	Optical sensing algorithm unavailable	Approved sensor and algorithm interface	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+E03	Secure Boot, TPM and driver signing	BASELINE	ROADMAP.md	Trust and signing chain unverified	Signed component provenance and TPM capability evidence	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+E04	Hardware virtualization / Hyper-V	BASELINE	research/cpu-platform.md	EL2 availability unknown	Hypervisor ownership and virtualization capability evidence	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
+E05	Windows updates and driver regression	BASELINE	ROADMAP.md	No approved Windows build baseline	Version-specific signed package and update regression inventory	NOT_BUILT	NOT_MODELED	NOT_RUN	NOT_TESTED
