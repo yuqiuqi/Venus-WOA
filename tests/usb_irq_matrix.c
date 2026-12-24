@@ -4,6 +4,8 @@
 int main(void)
 {
     const struct row *r = rows;
+    if (r->want != 0 || venus_usb_irq_diff(r->data, r->size, r->route, r->count) != 0)
+        return 5;
     if (venus_usb_irq_diff(NULL, r->size, r->route, r->count) != -1 ||
         venus_usb_irq_diff(r->data, r->size, NULL, r->count) != -1)
         return 1;

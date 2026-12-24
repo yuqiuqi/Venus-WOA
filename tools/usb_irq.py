@@ -39,7 +39,7 @@ def oracle(raw, route):
 def synthetic():
     for route in [(32, 1019), (77, 901, 405, 301, 602)]:
         raw = encode(route)
-        for size in range(len(raw)+1):
+        for size in range(len(raw), -1, -1):
             yield raw[:size], route
         yield raw + b"\0", route
         for i in range(len(raw)*8):
@@ -53,7 +53,10 @@ def synthetic():
         for mask in range(1 << len(route)):
             yield raw, tuple(200+i if mask >> i & 1 else v for i, v in enumerate(route))
         for count in (0, 1, 3, 4, 6):
-            yield raw, tuple(range(100, 100+count))
+            unsupported = tuple(range(100, 100+count))
+            yield raw, unsupported
+            if count < 5:
+                yield encode(unsupported), unsupported
 
 
 def templates(raw, text):
@@ -171,8 +174,11 @@ def matrix(work, cases):
         return sha256((work / "guest").read_bytes()).hexdigest()
 
     restored = test(0)
-    for before, after, rc in [("p[3] != flags[i]", "(p[3] | 16) != (flags[i] | 16)", 2),
-                              ("id >= 1020", "id >= 1019", 3),
+    for before, after, rc in [("if (!data ||", "if (!data) return 0;\n    if (!data ||", 1),
+                              ("if (!data ||", "if (!route) return 0;\n    if (!data ||", 1),
+                              ("count != 2 && count != 5", "count != 2 && count != 3 && count != 5", 2),
+                              ("p[3] != flags[i]", "(p[3] | 16) != (flags[i] | 16)", 2),
+                              ("id >= 1020", "id >= 1019", 5),
                               ("1 << i", "1 << (i + 1)", 4)]:
         with mutant(work / sources[0], before, after):
             test(rc)

@@ -40,13 +40,13 @@ The initial private comparison failed its buffer-header test because the first o
 
 The C helper takes readable spans with explicit lengths. It accepts only two or five nine-byte extended interrupt descriptors, one GSI apiece, the observed flags and a zero-checksum EndTag. The comparison profile restricts both lists to distinct GSIs 32 through 1019 within each list. Invalid input returns -1. Valid mismatches set one bit per position. A zero result establishes numeric agreement only.
 
-Python rebuilds canonical records with struct packing and an independent flag calculation. Public cases include all bit flips of two synthetic templates, truncations, trailing data, duplicates, invalid counts, range boundaries and every positional mask. The 681 public cases plus two null-pointer checks run on sanitized Linux x64 and QEMU Linux ARM64. The private run adds 16 child/tree comparisons. Each architecture killed three mutations with the required failure codes. Ignoring wake failed invalid-input rejection (2), excluding GSI 1019 failed agreement (3), and shifting mask bits failed disagreement (4). Restored builds passed. Both suites repeated byte-for-byte on stdout.
+Python rebuilds canonical records with struct packing and an independent flag calculation. Public cases include all bit flips of two synthetic templates, truncations, trailing data, duplicates, invalid counts, range boundaries and every positional mask. The 689 public cases (678 distinct input pairs, including repeated boundary tests) plus two null-pointer checks run on sanitized Linux x64 and QEMU Linux ARM64. The private run adds 16 child/tree comparisons for 705 rows total. Review of a0602cc found that the old null tests also had invalid lengths, and all unsupported counts had mismatched lengths. The matrix now requires an otherwise valid first row and tests correctly sized records with counts 0, 1, 3 and 4. The new first row includes GSI 1019, so the upper-bound mutation fails the mandatory valid-row precheck (5) before reaching the general agreement check (3). The harness initially expected 3 and stopped until the failure location was verified. Each architecture killed six mutations with specific failure codes. Returning success for either null pointer failed the pointer check (1). Accepting count 3 or ignoring wake failed invalid-input rejection (2). Shifting mask bits failed disagreement (4). Restored builds passed. Both suites repeated byte-for-byte on stdout.
 
 | SHA-256 subject | Digest |
 |---|---|
 | C source | b6d3ac169e65d09ba3b39e22358502ee8095350d46ab2cce36f5396d69b1084f |
-| Public stdout | 09822dccf3dde93e9e44e48c1b43f2513afbedfee4bb598d8ac2c023006af4bb |
-| Private stdout | cfe99e9996ebb1e6f2aaaeade7a7c0d2bafffaf745d17a68c6c04436113b8588 |
+| Public stdout | a525e51fc095ccbae39b2b91c20a4047d75f59db28464383cf6285908328ba48 |
+| Private stdout | fb18c77f3f78b85f68ba320bb3ea9fda31944fc93fab1525fa13591613ec2cf5 |
 | Freestanding Windows ARM64 COFF | 5ad79da4171a8f630e7cadb6dff4ad65e7211edcaee9b90a2fa5edb970690b94 |
 
 LLVM reports venus_usb_irq_diff defined and __security_cookie and __security_check_cookie unresolved in the object. Keep those protections intact. A supported Windows build and runtime must supply the references. There is no linked WDK driver, Windows execution or hardware test.
