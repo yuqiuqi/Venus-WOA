@@ -2,6 +2,8 @@
 
 **Binding decision.** Treat the shared reference DSDT touch device as an unresolved board mismatch. The four DT samples identify an ST-family SPI candidate. The DSDT device TSC5 describes an I2C endpoint. Agreement on two GPIO numbers does not reconcile those transports. No Windows touch driver is selected.
 
+See the [linked panel timing audit](panel-budget.md) for the mode order discrepancy and DSC arithmetic.
+
 ## Reproduce
 
 Use the Linux environment and private inputs described in the [UFS audit](ufs-storage.md). This command requires the two stock DT images, the Aloha Android tree and the Venus DSDT. It uses temporary overlay copies and static iASL disassembly.
