@@ -24,7 +24,7 @@ The [beginner walkthrough](toolbox/README.md) rehearses a synthetic Xiaomi Mi 11
 - [ACPI board-resource research](docs/research/acpi-board-resources.md)
 - [UFS storage audit and offline tests](docs/research/ufs-storage.md)
 - [Boot-time storage fixup, DMA and PEP evidence](docs/research/boot-trace.md)
-- [CPU, GIC, timer and PSCI comparisons](docs/research/cpu-platform.md)
+- [CPU, GIC, timer and PSCI comparisons](docs/research/cpu-platform.md) and [timer wake declarations](docs/research/timer-contract.md)
 - [USB controllers and role dependencies](docs/research/usb-roles.md)
 - [Touch transport and linked display timings](docs/research/touch-panel.md)
 - [Audio, radios and subsystem dependencies](docs/research/audio-radio.md)
