@@ -1,6 +1,6 @@
-# Venus Toolbox 0.1.0-dev.3
+# Venus Toolbox 0.1.0-preview.3
 
-Development source requires Enter after each answer, including the final phrase. Start with fresh fixtures. The published preview.2 can count an unterminated final phrase on timeout or EOF as rehearsal completion. Its hardware gates remain disabled. Packaging instructions below apply only to the historical preview.2 source archive.
+Press Enter after every answer, including the last phrase. Use fresh fixtures in a new folder. Preview.2 could accept an incomplete last line or overlook a pending checkpoint file. Preview.3 stops in those cases. Do not reuse older sessions.
 
 **Simulation only. Leave every phone disconnected.** This is a practice session for the Xiaomi Mi 11 standard (venus, SM8350). It cannot install Windows, access a phone, back up real data, change storage or restore a device. No administrator access, drivers or online services are needed.
 
@@ -25,6 +25,6 @@ To export a summary on Linux or macOS run `./venus diagnose > summary.json` with
 
 ## Portable source
 
-From the source archive open the toolbox directory. With a trusted Go 1.27.5 toolchain, no third-party modules are needed. Run `go test -buildvcs=false ./...` and `go build -buildvcs=false -trimpath -o venus .` (use venus.exe on Windows). The release builder uses the exact flags in package.py. The project license is PolyForm Noncommercial 1.0.0. Go runtime terms are separate.
+From the source archive open the toolbox directory. With a trusted Go 1.27.5 toolchain, no third-party modules are needed. Run `go test -buildvcs=false ./...` and `go build -buildvcs=false -trimpath -o venus .` (use venus.exe on Windows). The full project checkout includes the separate reverse review suite. The release builder uses the exact flags in package.py. The project license is PolyForm Noncommercial 1.0.0. Go runtime terms are separate.
 
 For deterministic packaging use the complete official Go 1.27.5 Linux amd64 distribution and Python 3.12.16 in a trusted private workspace. From the source archive root run `python3 toolbox/package.py preview GO-LICENSE`. The output directory must be new. The packager validates additional component notices from the toolchain and includes them with the archives.

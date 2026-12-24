@@ -5,6 +5,8 @@ See the [simulation-first reverse review](docs/reverse-review.md) for the previe
 
 ## Try the offline toolbox
 
+The [preview.3 candidate](docs/research/preview3.md) is for private validation. It fixes incomplete input and ambiguous checkpoint handling in source. The published preview.2 retains these limitations.
+
 The [beginner walkthrough](toolbox/README.md) rehearses a synthetic Xiaomi Mi 11 session. **Leave phones disconnected.** It cannot install software on a phone or change hardware. See the [preview.2 security and build record](docs/research/toolbox-security.md) for package hashes, tested platforms and distribution limits.
 
 ## Current state — 2026-12-24

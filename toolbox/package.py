@@ -12,8 +12,8 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.1.0-preview.2"
-SOURCES = ("go.mod", "model.go", "main.go", "main_test.go", "negative_test.go",
+VERSION = "0.1.0-preview.3"
+SOURCES = ("go.mod", "model.go", "main.go", "main_test.go", "negative_test.go", "rehearsal_test.go",
            "package.py", "README.md", "RELEASE.md")
 TARGETS = {"windows": "windows", "darwin": "macos", "linux": "linux"}
 GO_LICENSE = "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
@@ -67,7 +67,9 @@ def archive(path, files):
 
 def build(output, license_file):
     if f'version = "{VERSION}"' not in (ROOT / "model.go").read_text(encoding="utf-8"):
-        raise ValueError("Development packaging disabled. Reproduce preview.2 from its release tag.")
+        raise ValueError("Source version differs from the candidate version.")
+    if {p.name for p in ROOT.glob("*.go")} != {p for p in SOURCES if p.endswith(".go")}:
+        raise ValueError("Go file set differs from the source archive")
     license_data = license_file.read_bytes()
     if sha(license_data) != GO_LICENSE:
         raise ValueError("Go license mismatch")
