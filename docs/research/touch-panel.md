@@ -4,6 +4,8 @@
 
 See the [linked panel timing audit](panel-budget.md) for the mode order discrepancy and DSC arithmetic.
 
+See the [SPI resource and finger sample audit](finger.md) for shared controller resources, conflicting speed declarations and coordinate limits.
+
 ## Reproduce
 
 Use the Linux environment and private inputs described in the [UFS audit](ufs-storage.md). This command requires the two stock DT images, the Aloha Android tree and the Venus DSDT. It uses temporary overlay copies and static iASL disassembly.
