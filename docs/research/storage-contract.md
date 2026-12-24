@@ -2,6 +2,8 @@
 
 **Decision.** Neither the entire ACPI resource window nor the second stream can be assigned to a Windows controller from this evidence. No range is mapped or written. No change to the [acceptance ledger](../../docs/hardware-acceptance.csv) is justified.
 
+See the [clock and supply audit](ufs-clock.md) for the host, PHY and HWKM dependency checks.
+
 ## Independent evidence
 
 Start with the [UFS inputs and GIC conversion](ufs-storage.md) and the [installed-table uncertainty and IORT nodes](boot-trace.md). The input digests live in tools/ufs.py and tools/boot.py. This check disassembles a private copy of the DSDT, parses the pinned archival IORT with byte sum 45 modulo 256 and compares four pinned DTs. The IORT checksum is defective. This is an archival comparison only. Aloha Android and the three stock Lahaina overlay results agree on the following observations.
