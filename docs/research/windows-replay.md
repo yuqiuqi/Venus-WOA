@@ -29,13 +29,13 @@ python3 -B -m tools.reverse_review
 python3 -B -m tools.arguments
 ~~~
 
-The [entry point](../../tools/arguments.py) verifies the six toolbox inputs and builds three test binaries in a private temporary directory. [The replay](../../tests/arguments.ps1) checks both Linux hashes before execution. Only Linux x64 and Linux AArch64 under QEMU user mode run. Each must pass 68 entries including parent tests and reject twelve receipt faults. Those 68 entries have no correspondence to the 68 hardware requirements.
+The [entry point](../../tools/arguments.py) verifies the six toolbox inputs and builds three test binaries in a private temporary directory. [The replay](../../tests/arguments.ps1) checks both Linux hashes before execution. Only Linux x64 and Linux AArch64 under QEMU user mode run. Each must pass 68 entries including parent tests and reject fourteen receipt faults including embedded NULs. Those 68 entries have no correspondence to the 68 hardware requirements.
 
-An early test for a misplaced summary also inserted malformed text. The format guard rejected the mutant even after the ordering guard was removed. Moving a valid summary to the beginning instead isolated the order fault. All six final disposable mutations were detected on both paths, none survived, and restoration reproduced the original result.
+An early test for a misplaced summary also inserted malformed text. The format guard rejected the mutant even after the ordering guard was removed. Moving a valid summary to the beginning instead isolated the order fault. Review also identified that the original environment copy could omit PowerShell opt-outs. The replay supplies them directly to each child, checks them there and compares names ordinally. All six final disposable mutations were detected on both paths, none survived, and restoration reproduced the original result.
 
 | SHA-256 subject | Digest |
 |---|---|
 | Linux x64 test binary | 03a82e1800811b6fdd21357f2a1766268dc6cec97a5756a8d6c74d852bb7a2d1 |
 | Linux ARM64 test binary | 1878b6a5cd847767a2d15cf6638772b8963bdabfcd4a482a06a7cd9b5d425d62 |
 | Expected test names | 2d58d87bd39482baf1abd3a7dfbc8a8b7f30b3a0079c2f1e0d65456789730edf |
-| Replay stdout | 411a0726cadf1bddc514699e46334d20e1abe6c1b5f39e661aa46c19ff26292f |
+| Replay stdout | 1eaa1fac5f5886c596dc08d875ff6934b9ba79f8e5cfdfad2e103a04a76ccb3c |

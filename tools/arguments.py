@@ -1,5 +1,4 @@
 """Offline replay of the one-time Windows validation argument failure on Linux."""
-import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -37,12 +36,20 @@ def replay(work):
     verify(read(work, "toolbox.test.exe"), WINDOWS)
     print("Matched Windows ARM64 test cross-build", WINDOWS)
 
+    def invoke(rc=0):
+        env = dict(ENV, POWERSHELL_TELEMETRY_OPTOUT="1", POWERSHELL_UPDATECHECK="Off")
+        result = subprocess.run(COMMAND, cwd=work, env=env, timeout=300, text=True,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT)
+        require(result.returncode == rc, result.stdout)
+        return result.stdout
+
     def clean():
-        output = run(COMMAND, work)
+        output = invoke()
         require(output.splitlines() == [
             "Reproduced unquoted option failure (exit 2)",
-            "native passed 68 entries, rejected 12 faults",
-            "guest passed 68 entries, rejected 12 faults",
+            "native passed 68 entries, rejected 14 faults",
+            "guest passed 68 entries, rejected 14 faults",
         ], output)
         return output
 
@@ -50,20 +57,19 @@ def replay(work):
     print(original, end="")
     for before, after, reason in [
         ("$code -ne 0", "$code -gt 1", "exit"),
-        ("$lines[-1] -cne 'PASS'", "$false", "summary"),
+        ("!$lines[-1].Equals('PASS', [StringComparison]::Ordinal)", "$false", "summary"),
         ("Count -ne 1", "Count -lt 1", "summary"),
         ("throw 'incomplete'", "return", "incomplete"),
         ("throw 'format'", "continue", "format"),
         ("$digest -ne", "$false -and $digest -ne", "inventory"),
     ]:
         with mutant(script, before, after):
-            output = run(COMMAND, work, rc=3)
+            output = invoke(3)
             require(output.splitlines()[1:] == ["Missed " + reason] * (4 if reason == "incomplete" else 2), output)
     require(clean() == original, "restored output")
     print("6 receipt mutants killed, 0 survived. Windows tests not run.")
 
 
 if __name__ == "__main__":
-    os.environ.update(POWERSHELL_TELEMETRY_OPTOUT="1", POWERSHELL_UPDATECHECK="Off")
     with TemporaryDirectory() as tmp:
         replay(Path(tmp).resolve())
