@@ -13,6 +13,7 @@ Independent, experimental Windows-on-ARM **driver compatibility research for Xia
 - [Reference INF audit](docs/reference-inf-audit.csv)
 - [Driver development roadmap](docs/ROADMAP.md)
 - [Power, thermal and charging research](docs/research/power-thermal-charging.md)
+- [ACPI board-resource research](docs/research/acpi-board-resources.md)
 - [Third-party material and licensing policy](THIRD_PARTY.md)
 
 ## License and participation
