@@ -18,6 +18,7 @@ Independent, experimental Windows-on-ARM **driver compatibility research for Xia
 - [Boot-time storage fixup, DMA and PEP evidence](docs/research/boot-trace.md)
 - [CPU, GIC, timer and PSCI comparisons](docs/research/cpu-platform.md)
 - [USB controllers and role dependencies](docs/research/usb-roles.md)
+- [Touch transport and linked display timings](docs/research/touch-panel.md)
 - [Third-party material and licensing policy](THIRD_PARTY.md)
 
 ## License and participation
