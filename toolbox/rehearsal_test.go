@@ -139,3 +139,43 @@ func FuzzRecord(f *testing.F) {
 		}
 	})
 }
+
+func TestClockBoundary(t *testing.T) {
+	start(t)
+	var d observation
+	if !decode(read(input, "device.json"), &d) {
+		t.Fatal()
+	}
+	for _, age := range []int64{899, 900, 901} {
+		_, reason := inspect(d.Observed + age)
+		want := ""
+		if age == 901 {
+			want = "screen"
+		}
+		if reason != want {
+			t.Fatalf("age %d got %q want %q", age, reason, want)
+		}
+	}
+}
+
+func TestReplacementFailure(t *testing.T) {
+	start(t)
+	s, ok := previous()
+	if !ok {
+		t.Fatal()
+	}
+	path := filepath.Join(session, "checkpoint.json")
+	if os.Remove(path) != nil || os.Mkdir(path, 0700) != nil {
+		t.Fatal()
+	}
+	if save(s) {
+		t.Fatal("replaced a directory")
+	}
+	entries, err := os.ReadDir(session)
+	if err != nil || len(entries) != 1 || !entries[0].IsDir() || entries[0].Name() != "checkpoint.json" {
+		t.Fatal("unexpected checkpoint residue")
+	}
+	if rc, _ := exercise(t, "resume", yes); rc != 1 {
+		t.Fatal("resumed after replacement failure")
+	}
+}
