@@ -9,7 +9,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from . import storage
+from . import checkpoint_cases, storage
 
 ROOT = storage.ROOT
 PY = [sys.executable, "-B", "-m"]
@@ -56,11 +56,11 @@ def go_suite(module):
         return sorted(re.findall(r"--- PASS: (\S+)", log))
 
     names = passed(native)
-    require(len(names) == 66 and names == passed(arm) and {"TestInputTimeout/P", "TestSyntheticStates", "TestWalk",
+    require(len(names) == 68 and names == passed(arm) and {"TestInputTimeout/P", "TestSyntheticStates", "TestWalk",
             "TestMutatedRecords", "TestPromptDisconnect", "FuzzRecord/seed#6"} <= set(names),
             "different or missing Go cases")
     digest = sha256(binary.read_bytes()).hexdigest()
-    require(digest == "fc1eb560f226e8e1aa32bd502704b402671a281c463b50a0eea6d9d4a82988a6", digest)
+    require(digest == "f5b65f47180b55e4cca6340bbbe5f1fb315548227ae1ccb2089c89d95a00fcc2", digest)
     print("Go cases including parents", len(names), "ARM64 SHA256", digest)
     print(run(GO + ["-count=1", "-cover"], module).split("coverage: ")[-1].splitlines()[0])
 
@@ -107,21 +107,15 @@ def challenge(work):
 
 
 def walkthrough(work):
-    binary = work / "venus"
-    run(["go", "build", "-tags=purego", "-trimpath", "-buildvcs=false", "-o", binary, "."],
-        work / "toolbox")
-    user = work / "session"
-    user.mkdir()
-    phrase = "\n\nREHEARSE ONLY"
-    run([binary, "demo"], user, rc=2, answers=phrase)
-    for state in ("risk", "complete"):
-        if state == "complete":
-            run([binary, "resume"], user, answers=phrase + "\n")
-        report = json.loads(run([binary, "diagnose"], user))
-        require((report["Next"], report["Hardware"], report["Physical"]) ==
-                (state, "DISABLED", "NOT_TESTED"), report)
-    run([binary, "resume"], user, rc=1, answers=phrase + "\n")
-    print("CLI paused, resumed, rejected replay")
+    for arch in ("x64", "arm64"):
+        root = work / arch
+        root.mkdir()
+        binary = root / "venus"
+        run(["go", "build", "-tags=purego", "-trimpath", "-buildvcs=false", "-o", binary, "."],
+            work / "toolbox", arm=arch == "arm64")
+        command = [binary] if arch == "x64" else ["qemu-aarch64", binary]
+        checkpoint_cases.cases(command, root, False)
+        print("CLI", arch, sha256(binary.read_bytes()).hexdigest(), "checkpoint cases passed")
 
 
 def main():
