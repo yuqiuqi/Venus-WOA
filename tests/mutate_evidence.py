@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = (
+    ('check(bundle() == BUNDLE, "helper source bundle changed")', "pass", "source_drift"),
     ("ledger.validate(matrix, rows)", "{}", "promotion"),
     ("verify(data, TABLE)", "data", "receipt_corruption"),
     ('verify(data, profile["output_sha256"])', 'pass', "output_integrity"),

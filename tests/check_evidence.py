@@ -40,9 +40,16 @@ class EvidenceTests(unittest.TestCase):
                                                      profile["linux_arm64_elf"] + " drift").encode())
 
     def test_source_drift(self):
-        with patch.object(evidence, "source_hash", return_value="0"*64):
-            with self.assertRaises(ValueError):
-                evidence.report()
+        real = evidence.source_hash
+
+        def drift(path):
+            return "0"*64 if path == "tools/swr.py" else real(path)
+
+        with patch.object(evidence, "source_hash", side_effect=drift), \
+                patch.object(evidence, "execute", return_value=b"") as execute:
+            with self.assertRaisesRegex(ValueError, "helper source bundle changed"):
+                evidence.report(replay=True)
+            execute.assert_not_called()
 
     def test_abort_on_first_failure(self):
         with patch.object(evidence, "execute", return_value=b"") as execute:
