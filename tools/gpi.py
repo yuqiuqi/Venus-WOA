@@ -92,6 +92,12 @@ def synthetic():
                 altered[bit // 8] ^= 1 << (bit % 8)
                 yield altered, p, e, proto
 
+    # Co-vary bytes and expectations. Isolated frame flips exercise only equality.
+    values = sorted(set(range(256)) | {1 << b for b in range(8, 32)} | {0xfffffffe, 0xffffffff})
+    for value in values:
+        for fields in ((value, 1, 1), (1, value, 1), (1, 1, value)):
+            yield expected(*fields), *fields
+
 
 def generate(work, pairs):
     lines = []
@@ -134,8 +140,9 @@ def matrix(work, pairs):
     restored = test(0)
     for before, after, rc in [
             ("bytes != 48", "bytes < 48", 3), ("bytes != 48", "bytes > 48", 3),
-            ("provider == 0", "provider == 2", 4), ("provider == UINT32_MAX", "provider == 2", 4),
+            ("provider == 0", "provider == 0xabcdefu", 4), ("provider == UINT32_MAX", "provider == 0xabcdefu", 4),
             ("engine != 1 && engine != 3 && engine != 6", "engine < 1 || engine > 6", 4),
+            ("protocol != 1 && protocol != 3", "protocol == 2", 4),
             ("engine != 6", "engine != 7", 5), ("protocol != 3", "protocol != 2", 5),
             ("channel < 2", "channel < 1", 4), ("<< 24", "<< 23", 5),
             ("cell(r) != provider", "cell(r) < provider", 4),
@@ -150,8 +157,8 @@ def matrix(work, pairs):
     run(["clang", "--driver-mode=cl", "--target=aarch64-pc-windows-msvc", "/Brepro",
          "/O2", "/Gy-", "/Zl", "/std:c11", "/W4", "/WX", "/clang:-ffreestanding",
          "/c", sources[0], "/Fogpi.obj"], work)
-    expected_hash = ("718d879a4996145ae7da34167157675ae00d324b1303155c5673255c6b2ff767" if pairs else
-                     "17f3da4069ff31d834ae7fdb5d4b8f85816e111bdfa8e01c69552d03334d70cc")
+    expected_hash = ("61f87272e04c7ffb08a0bae70a1d924c9a10e9b5942a6b174b810c00c2311719" if pairs else
+                     "bfd0be01cc03832dab26967c437f87cad77e9b7048779fbc4863295ca22c9dc7")
     check(restored == expected_hash, "guest drift")
     ufs.verify(boot.read(work, "gpi.obj"),
                "02a49bb9e2c6a29795d524c6d14b52dafa5d3891c2eb0f9e26f5c6f5f5cdcb1e")
