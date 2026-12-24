@@ -3,7 +3,7 @@ Independent, experimental Windows-on-ARM **driver compatibility research for Xia
 
 ## Try the offline toolbox
 
-The [beginner walkthrough](toolbox/README.md) rehearses a synthetic Xiaomi Mi 11 session. **Leave phones disconnected.** It cannot install software on a phone or change hardware. See the [preview build record](docs/research/toolbox.md) for package hashes, tested platforms and distribution limits.
+The [beginner walkthrough](toolbox/README.md) rehearses a synthetic Xiaomi Mi 11 session. **Leave phones disconnected.** It cannot install software on a phone or change hardware. See the [preview.2 security and build record](docs/research/toolbox-security.md) for package hashes, tested platforms and distribution limits.
 
 ## Current state — 2026-12-24
 - M0 offline evidence audit completed; 68 hardware acceptance criteria tracked.
