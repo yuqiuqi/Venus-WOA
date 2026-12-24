@@ -1,0 +1,64 @@
+name: Venus ARM64 one-time validation
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  validate:
+    if: >-
+      github.repository == 'yuqiuqi/Venus-WOA' &&
+      github.event.repository.visibility == 'public' &&
+      github.ref == 'refs/heads/main' &&
+      github.run_number == 1 && github.run_attempt == 1
+    runs-on: windows-11-vs2026-arm
+    timeout-minutes: 10
+    steps:
+      - name: Verify hosted native Windows ARM64
+        env:
+          HOST_TYPE: ${{ runner.environment }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $os = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+          $proc = [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
+          Write-Host "Image $env:ImageVersion OS $([Environment]::OSVersion.Version) $os process $proc runner $env:RUNNER_ARCH commit $env:GITHUB_SHA"
+          if (!$IsWindows -or $os -ne 'Arm64' -or $proc -ne 'Arm64' -or
+              $env:RUNNER_ARCH -ne 'ARM64' -or $env:HOST_TYPE -ne 'github-hosted' -or
+              !$env:ImageVersion -or [Environment]::OSVersion.Version.Build -lt 22000) {
+            throw 'Expected a hosted native Windows ARM64 process'
+          }
+      - name: Verify fixed public inputs and run independent gates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_SHA -notmatch '^[0-9a-f]{40}$') { throw 'Invalid commit' }
+          $pins = @{
+            'toolbox/go.mod' = 'b24d13476fdb4d2aa1dcc4d7fbd72fbcafa7dc2a89b9e4b633332db4f1ab2fdb'
+            'toolbox/main.go' = 'e6ded444f7c19f747064323567032213d48db6110d7cf3782edccd86c9b64eea'
+            'toolbox/main_test.go' = '92f93fc305b06954a7922e4b05abdcc23836a64ba17e5ccbfbc0272f1aa027bb'
+            'toolbox/model.go' = '5919b9475bab2cd484a6a9cc555afd76590d2b7bab35f5c289b61b838bc14399'
+            'toolbox/negative_test.go' = '3efa7c104425cdaab3e1f9ae5ead13375ccafe29811da0b8db86eed7e02b197f'
+            'toolbox/rehearsal_test.go' = '9d937c947b68ece4f30ceb8b710ba3b4eff69f947dc4ce296545abae892b8c15'
+            'validation/check.ps1' = '3bf43768c9aff5dbf3c6822eed15563e4a845125979852e373d3e1593f4a252a'
+            'validation/smoke.c' = '94d814ab14bce1727de1e833cae3c245d7e9276ac119f787312618836d28e0a0'
+            'validation/smoke.vcxproj' = '07ae50fb30165700cecf842a2e43d7d77132da2619ba82bd71661fc613b37be2'
+          }
+          $work = Join-Path $env:RUNNER_TEMP ([Guid]::NewGuid().ToString())
+          New-Item -ItemType Directory -Path $work | Out-Null
+          Push-Location $work
+          try {
+            New-Item -ItemType Directory -Path toolbox,validation | Out-Null
+            foreach ($file in $pins.Keys) {
+              $uri = "https://raw.githubusercontent.com/yuqiuqi/Venus-WOA/$env:GITHUB_SHA/$file"
+              Invoke-WebRequest -Uri $uri -MaximumRedirection 0 -TimeoutSec 20 -OutFile $file
+              if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $pins[$file]) {
+                throw "Source mismatch $file"
+              }
+            }
+            Write-Host 'Verified nine source hashes'
+            & .\validation\check.ps1
+          } finally {
+            Pop-Location
+            Remove-Item -LiteralPath $work -Recurse -Force
+          }
