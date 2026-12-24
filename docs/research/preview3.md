@@ -3,14 +3,16 @@
 This snapshot prepares a simulation-only candidate. It does not authorize publication. The preview.2 tag and assets are unchanged. The [previous rehearsal findings](../reverse-review.md) and log hashes refer to the earlier development snapshot. Reproduce this candidate from the complete checkout containing this report in a new private Linux x64 directory with the [same pinned tools](../reverse-review.md#run), file(1), and no attached devices.
 
 ~~~sh
+set -eu
 python3 -B toolbox/package.py candidate "$(go env GOROOT)/LICENSE"
 python3 -B toolbox/package.py repeat "$(go env GOROOT)/LICENSE"
 diff -qr candidate repeat
 cmp docs/research/toolbox-preview3.sha256 candidate/SHA256SUMS
 python3 -B -m tools.verify_preview3 candidate
-python3 -B -m tools.reverse_review > first.log &&
-python3 -B -m tools.reverse_review > second.log &&
-cmp first.log second.log && sha256sum first.log
+python3 -B -m tools.reverse_review > first.log
+python3 -B -m tools.reverse_review > second.log
+cmp first.log second.log
+sha256sum first.log
 ~~~
 
 Both builds and a third build from the verified portable source archive matched byte for byte. The [manifest](toolbox-preview3.sha256) SHA-256 is 7d0803f019bce8259940ffb6584e324bb8940c7461e4326c1064d33d6ecbbbf4. The verifier checks that digest and every compressed archive before running the two reviewed Linux executables in temporary folders. Truncating each of the eight files separately in disposable copies blocked verification. All archives include an SBOM with file hashes, project license, Go license, patents and selected component notices. Only the source package carries the builder and Go test suite. The Python gate runs from the complete repository.

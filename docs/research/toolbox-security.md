@@ -11,6 +11,8 @@
 
 ## Reproduce
 
+Use the historical [preview.2 checkout](https://github.com/yuqiuqi/Venus-WOA/tree/cd8ec851a9798163be59bcd77817c5a477d92ea1) for this entire recipe, including the builder, source and checksums.
+
 Use Debian 13 amd64, Python 3.12.16 and the complete verified toolchain above in a private workspace with LF checkout. Set GOROOT to its extracted go directory, put its bin first on PATH and use a private writable temporary folder. Set GOTOOLCHAIN=local and GOPROXY=off. From the checkout root run the following with fresh output directories.
 
 ~~~sh
