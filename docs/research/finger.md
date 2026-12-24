@@ -43,3 +43,22 @@ The initial inclusive helper failed with exit 3. For example, bytes 13 01 A0 05 
 | Private stdout | 65a3be038e7ec31b4ac8e39ac44f06c3d4e697e4332ebf82a1ac552e22441b5f |
 
 Clang 19.1.7 produced one freestanding 0xAA64 object with only venus_finger externally visible. A future binding needs verified installed SPB and GPIO resources, QUP ownership and signed ARM64 controller support, a firmware-specific speed and framing contract, authorized axis and slot semantics, reset and power sequencing, and independent multi-contact and cancellation fixtures. [WDK and Windows gates](preview3.md) remain open. No device, hardware support or acceptance status changed.
+
+## V04 ownership check for TLMM 50
+
+**Keep the SPI binding blocked.** In all four pinned trees the default QUP11 group for SPI at 0xA8C000 includes GPIO 50. A second reference points to line 50 on the same TLMM controller. The I2C child at `/soc/i2c@a94000/nq@64` declares `compatible = rtc6226`, address 0x64 and `fmint-gpio` with flags zero. Its name alone is misleading. The separate [NFC candidate](platform-profile.md) is on another bus. The FM child lacks a status property. The pinned [OF availability check](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/of/base.c#L627-L644) accepts an absent status. This neither guarantees a probe nor identifies populated hardware.
+
+The [possible QUP11 function](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/pinctrl/qcom/pinctrl-lahaina.c#L1682-L1683) and [RTC6226 match](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/media/radio/rtc6226/radio-rtc6226-i2c.c#L39-L41) give the declarations independent source context. The [probe](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/media/radio/rtc6226/radio-rtc6226-i2c.c#L683-L756) can reach a [GPIO request and output direction](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/media/radio/rtc6226/radio-rtc6226-i2c.c#L585-L616). A [separate path](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/media/radio/rtc6226/radio-rtc6226-i2c.c#L350-L377) uses input direction and interrupt translation. Treating the FM reference as a passive interrupt alone would miss that risk. The [build selector](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/media/radio/Makefile#L37) depends on [I2C, VIDEO_V4L2 and QGKI](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/media/radio/Kconfig#L509-L514). Neither the shipping build configuration nor successful acquisition has been established. The radio source (Git blob 58c3225af4298c52b15f596d8f6c4f38804e5bff) has a GPL v2-or-later header and GPL v2 module declaration. OF base is GPL-2.0-or-later. Build metadata was inspected only. No upstream code or DT payload is bundled.
+
+Use a trusted Linux checkout with Python 3.12 and DTC 1.7.2 fdtget. Only the last command needs the private board and merged inputs described above.
+
+```sh
+set -eu
+python3 -B -m unittest discover -s tests -p check_pin_claims.py
+python3 -B tests/mutate_pin_claims.py
+python3 -B -m tools.pin_claims "$SAMPLES" "$MERGED"
+```
+
+The [reader](../../tools/pin_claims.py) checks the two selected paths, resolves both phandles and compares exact pin names. A separate libfdt decode checks the references, mux function and overlap. Success means the expected **conflict** was reproduced. The synthetic tests cover 256 candidate line numbers as set arithmetic, 10 paths with six explicit status values each and 18 malformed or conflicting fixtures. Six disposable mutants were killed, none survived. This Python audit has no compiled or emulated driver target. It does not scan every potential owner or prove simultaneous use.
+
+Before assigning this line, require the exact board revision and routing, authorized shipping module selection and pin arbitration evidence across boot, active and sleep states, and installed Windows SPB and GPIO ownership. Do not enable either function to resolve the ambiguity.
