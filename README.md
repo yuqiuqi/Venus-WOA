@@ -1,6 +1,8 @@
 # Venus-WOA
 Independent, experimental Windows-on-ARM **driver compatibility research for Xiaomi Mi 11 (venus, Qualcomm SM8350)**. This is not a Windows distribution, flash tool, or official Xiaomi, Qualcomm or Microsoft project.
 
+See the [simulation-first reverse review](docs/reverse-review.md) for the preview.2 incomplete-input finding, development fix and repeatable tests. The [UFS resource audit](docs/research/storage-contract.md) records the unresolved shared window and stream routing.
+
 ## Try the offline toolbox
 
 The [beginner walkthrough](toolbox/README.md) rehearses a synthetic Xiaomi Mi 11 session. **Leave phones disconnected.** It cannot install software on a phone or change hardware. See the [preview.2 security and build record](docs/research/toolbox-security.md) for package hashes, tested platforms and distribution limits.
