@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.1.0-preview.1"
+VERSION = "0.1.0-preview.2"
 SOURCES = ("go.mod", "model.go", "main.go", "main_test.go", "negative_test.go",
            "package.py", "README.md", "RELEASE.md")
 TARGETS = {"windows": "windows", "darwin": "macos", "linux": "linux"}
@@ -25,6 +25,16 @@ def sha(data):
 
 def document(value):
     return (json.dumps(value, sort_keys=True, indent=2) + "\n").encode()
+
+
+def notices(root):
+    pieces = []
+    for name, start, end in (("runtime/memmove_amd64.s", 1, 24),
+                             ("math/log1p.go", 13, 18), ("math/exp.go", 29, 33),
+                             ("math/atan.go", 36, 45)):
+        lines = (root / "src" / name).read_text(encoding="utf-8").splitlines()
+        pieces.append(name + "\n" + "\n".join(lines[start-1:end]))
+    return ("\n\n".join(pieces) + "\n").encode()
 
 
 def archive(path, files):
@@ -70,12 +80,18 @@ def build(output, license_file):
     def go(*args):
         return subprocess.check_output(["go", *args], cwd=ROOT, env=env).decode().strip()
 
-    if go("env", "GOVERSION") != "go1.24.4":
-        raise ValueError("require Go 1.24.4")
+    if go("env", "GOVERSION") != "go1.27.5":
+        raise ValueError("require Go 1.27.5")
     flags = ["-p", "3", "-trimpath", "-buildvcs=false", "-tags=purego"]
+    root = Path(go("env", "GOROOT"))
+    extra = notices(root)
+    patents = (root / "PATENTS").read_bytes()
+    if (sha(extra) != "87b59739fede69150a764d3f005e016e64b6a8245abda9449479df5f2486580e"
+            or sha(patents) != "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"):
+        raise ValueError("Go notice mismatch")
     print(go("test", *flags, "-count=1", "./..."))
     output.mkdir(mode=0o700)
-    common = {"LICENSE": license_text, "GO-LICENSE": license_data,
+    common = {"GO-NOTICES": extra, "GO-PATENTS": patents, "LICENSE": license_text, "GO-LICENSE": license_data,
               "README.md": (ROOT / "README.md").read_bytes(),
               "RELEASE.md": (ROOT / "RELEASE.md").read_bytes()}
     sums = {}
@@ -83,9 +99,9 @@ def build(output, license_file):
     def emit(label, contents, deps, suffix=".tar.gz"):
         files = {**common, **contents}
         files["SBOM.json"] = document(dict(
-            product="Venus Toolbox", version=VERSION, target=label,
+            product="Venus Toolbox", version=VERSION, target=label, notices=["GO-NOTICES", "GO-PATENTS"],
             scope="synthetic-only", project_license="PolyForm-Noncommercial-1.0.0",
-            toolchain="go1.24.4", runtime_license="GO-LICENSE", standard_packages=deps,
+            toolchain="go1.27.5", runtime_license="GO-LICENSE", standard_packages=deps,
             files={key: sha(data) for key, data in files.items()}))
         name = "venus-toolbox-" + VERSION + "-" + label + suffix
         sums[name] = archive(output / name, files)
