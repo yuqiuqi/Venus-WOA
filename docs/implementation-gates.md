@@ -1,0 +1,34 @@
+# Venus implementation gates before hardware work
+
+The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c95cdd5d891f149b23f46a87c7779fd5d84/docs/offline-ledger.tsv) and its linked reports are the baseline. Use each row's NextEvidence for the feature-specific input. The [ARM64 helper experiment](research/arm64-layout.md) exercises arithmetic only. All driver stages remain NOT_BUILT, NOT_MODELED, NOT_RUN and NOT_TESTED.
+
+## Decision order
+
+Each row below describes the next useful implementation **after** the missing authorized inputs arrive. A contradiction keeps the dependent path closed. Independent rows may proceed separately.
+
+| Rows and pinned evidence | Required input | First isolated implementation and rejection criterion |
+|---|---|---|
+| A01, A03–A05, A09, A12 [boot](research/boot-trace.md), [storage](research/ufs-storage.md) | Installed ACPI set with provenance, STOR fixup trace, memory ownership, IORT requester and PEP contracts, signed StorUFS match | Compare installed resources and DMA translations against the traced contract. Reject unresolved streams, status, reserved overlaps or unproven recovery. |
+| A02, A05, A10, P08 [CPU](research/cpu-platform.md) | Authoritative fourth timer route and flags, PSCI states and wake topology | Check each CPU affinity and interrupt tuple against the installed set. Keep suspend and scaling blocked on discrepancies. |
+| A06–A08, A11, V04 [touch](research/touch-panel.md) | GENI ownership, TLMM map, button wiring, SPI report format and signed host support | Parse synthetic reports with documented units and bounds. Reject the reference I2C substitution and ambiguous pins. |
+| P01–P07, P09–P10 [power](research/power-thermal-charging.md), [GLINK](research/platform-profile.md) | Versioned telemetry, channel ownership, sensor units, expiry, fault states and certified limits | Decode read-only fixtures. Treat missing, stale or inconsistent samples as unknown. Keep charging commands and thermal controls out of scope. |
+| U01–U04 [USB](research/usb-roles.md) | URS children, authorized UCSI events, DMA, wake and connector ownership | Replay synthetic event order and reject impossible roles or missing acknowledgments. Require a separate accessory path. |
+| V01–V03, V06–V08 [GPU](research/platform-profile.md), [memory](research/display-reservation.md) | Selected GOP mode and lifetime, panel ID, chip revision, register boundaries, SMMU, GMU, signed WDDM and codec stack | Check copied handoff metadata against the actual owned interval. Reject overlap with DFPS and unresolved revision or aperture differences. |
+| N01–N03, R04 [radio](research/audio-radio.md) | PCI subsystem ID, MHI lifecycle, regulatory calibration rights, installed BTH0 and UART transport | Check model ranking and synthetic channel transitions. Reject disabled children or calibration for a different board. |
+| N04–N08, R03 [modem](research/audio-radio.md) | Signed provisioning, IPA and IPAB enumeration, carrier, SIM, IMS and GNSS service contracts | Validate sanitized service inventories. Reject thermal-zone ID matches and unverified secure services. |
+| R01–R03 [audio](research/audio-radio.md) | ADSP restart and routing, SoundWire endpoints, amplifier protection and microphone map | Validate graph connectivity without driving speakers. Reject uncalibrated or borrowed amplifier profiles. |
+| S01–S08, V05 [sensors](research/audio-radio.md) | SLPI inventory, axis and timestamp definitions, wake, actuator and IR protocols | Validate synthetic transformations and units. Reject unknown sensors and undocumented actuator behavior. |
+| C01–C07 [camera](research/platform-profile.md) | Actual module IDs, CSI wiring, ISP modes, calibration rights, focus and flash protections | Check slot-to-mode coverage and privacy requirements. Reject retail lens assignments inferred solely from slots. |
+| N09, E01–E02 [protected interfaces](research/platform-profile.md) | NCI version, secure element boundary, biometric identity and Windows Hello service contract | Check allowed capabilities using synthetic metadata. Reject pin-only matching or any need for personal biometric data. |
+| V09, E03–E05 [release](offline-validation.md) | Licensed OS build and update baseline, signing policy, TPM and virtualization evidence | Validate package inventory and regression scope. Reject unsupported versions or weakened protections. |
+
+## Windows build input and output contract
+
+1. Record the specific Windows 11 ARM64 edition, build and servicing level, authorized development host, compiler and license approvals. A possible evaluation pairing is Visual Studio 2022 with WDK 10.0.26100.6584 and SDK build 26100. Select ARM64 C++ tools and corresponding Spectre libraries per [Microsoft's WDK instructions](https://learn.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk). Pin exact component versions and hashes. The SDK and WDK build numbers must match. This pairing does not establish Venus support for Windows 11 24H2.
+2. Review the exact distribution terms. The inspected [26100.6584](https://www.nuget.org/packages/Microsoft.Windows.WDK.ARM64/10.0.26100.6584/License) and [28000.2526](https://www.nuget.org/packages/Microsoft.Windows.WDK.ARM64/10.0.28000.2526/License) NuGet licenses specify pre-release terms, on-premises use and live-use restrictions. Permission for this cloud host is unresolved. No acceptance or installation occurred. An EWDK has its own distribution and terms to check.
+3. Require licensed implementation sources, actual hardware and compatible IDs, OS decorations, resources and a documented driver model before creating the project. For inbox bindings retain versioned INF selection, catalog provenance and signature evidence separately. A reference INF substring is insufficient.
+4. For a real candidate retain source and dependency hashes, clean ARM64 build logs, exact configuration, binary identity and PE import audit, applicable INF verification, catalog and signing results. Separate compile success from signing, enumeration and operation. Keep a failed or missing stage explicit. Do not promote a driver row from a helper object.
+
+## Future physical gate
+
+No device action is authorized here. Before any later session require separate explicit scope, exact board and OS identity, independently reviewed recovery and data preservation evidence, intact boot and electrical protections, and feature-specific stop criteria. Begin only within the authorized scope. Stop on unstable power, missing telemetry, thermal anomalies, storage discrepancies, failed recovery readiness or unexpected device identity. Require reproducible logs, negative cases and independent review for each row. Charging claims require qualified equipment, approved profiles and protection evidence for each direction and rate. No forced power or altered safeguards are acceptable.
