@@ -1,6 +1,8 @@
 # Power, thermal and charging driver research — M1 evidence
 **Date:** 2026-12-24. **Target:** Xiaomi Mi 11 standard (venus, SM8350). **Evidence tier:** static inspection only. No Windows driver was compiled, loaded or exercised; no device connection, flash or charging experiment occurred.
 
+The [passive response follow-up](battery-response.md) compares battery property numbering, traces the router and ACPI dependencies and tests a synthetic decoder. The original M1 findings below remain historical.
+
 ## Decision
 Power support is not one driver. First establish the lawful PMIC communication path and trustworthy telemetry; then map Windows battery/power events and thermal-policy integration, and only later establish vendor-supported charging capabilities. The goal includes original advertised 55 W wired, 50 W wireless and 10 W reverse wireless charging. Those are target capabilities, not safe setpoints, achieved wattages, or proof that Windows can negotiate them. All physical validation is explicitly deferred.
 
