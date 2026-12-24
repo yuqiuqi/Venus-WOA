@@ -1,0 +1,34 @@
+---
+name: venus-offline
+description: Evaluate Venus-WOA driver evidence, security boundaries and toolbox QA in a trusted offline Linux checkout. Use for ARM64 link diagnostics and reverse review. Excludes driver loading, device operations, external writes and releases.
+---
+
+# Venus offline review
+
+Read docs/reverse-review.md and docs/implementation-gates.md from the checkout root. Select the roles below for the requested evidence. Preserve the exact input digest, tool versions, exit status and limitations. Reject unknown inputs and stop on drift. Never import a candidate PE or execute device commands.
+
+## Driver engineer
+
+Check the 68 requirements with `python3 -B -m tools.evidence`. Match helper source and object hashes before attributing a result. Run `python3 -B -m tools.link_check` from the trusted checkout with LLVM 19.1.7 as in docs/research/arm64-layout.md. Read every result line even on exit zero. Report the eight-object link, seven-object comparison, WDK, Windows execution and physical acceptance separately. A successful diagnostic can reproduce a failed link. Never omit a failed object from the full result.
+
+## Security reviewer
+
+Inspect exact undefined symbols, architecture, export set, input pins and entry point. Compare the observed failure with the expected diagnostic. Extra errors, a missing dependency, a changed binary, an unexpected successful full link or a changed checkout require investigation. Never substitute runtime symbols or change protection flags. Keep temporary build outputs private. No signing changes or uploads.
+
+## QA engineer
+
+With unchanged sources and the pinned toolchain, run these commands from the root and stop at the first nonzero status.
+
+```sh
+set -eu
+python3 -B -m unittest discover -s tests -p check_link.py
+python3 -B tests/mutate_link.py
+python3 -B -m tools.reverse_review
+python3 -B -m tools.evidence --replay
+```
+
+Require the intended assertion failure for each mutant. Exceptions and timeouts do not count. Run original failures first, then all applicable commands. For toolbox work verify EOF, wrong mode, stale backup, conflicting device count and resume using synthetic prompts. Separate Linux x64, QEMU user mode and any prior Windows evidence. Read docs/research/windows-replay.md before attributing results to Windows.
+
+## Independent reviewer
+
+Compare the exact candidate against pinned main. Freeze the candidate before review. Report specific reproducer, violated contract, safety impact and minimal fix. Three consecutive independent clean reviews of unchanged bytes and completed exact-head GitHub review are required for a PR. Local checks grant no authority to publish, dispatch a workflow or merge. Keep all 68 physical rows NOT_TESTED until separate authorization and evidence.
