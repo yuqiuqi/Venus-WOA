@@ -34,7 +34,7 @@ var fixes = map[string]string{
 	"space":     "The simulated workspace is too small. No real disk capacity was measured.",
 	"backup":    "Provide matching backup, restored text and recovery evidence for this observation.",
 	"state":     "Session missing, changed, complete or unsafe. Preserve it. Use a new empty folder for a separate demo.",
-	"pause":     "Paused. Run resume in this folder. Checks and acknowledgments repeat for safety.",
+	"pause":     "Paused. Resume repeats all checks and prompts. Time runs from the original observation, never from pause.",
 	"usage":     "Choose demo, check, resume, diagnose or contracts. No other options are supported.",
 }
 
@@ -42,6 +42,13 @@ func validNext(id string) bool {
 	return id == "screen" || id == "review" || id == "risk" || id == "complete"
 }
 func previous() (state, bool) {
+	if !directory(session) {
+		return state{}, false
+	}
+	entries, err := os.ReadDir(session)
+	if err != nil || len(entries) != 1 || entries[0].Name() != "checkpoint.json" {
+		return state{}, false
+	}
 	var s state
 	ok := decode(read(session, "checkpoint.json"), &s) && s.Version == version && validNext(s.Next)
 	return s, ok
@@ -146,6 +153,13 @@ func run(command string, in io.Reader, out io.Writer) int {
 		if s.ID == "screen" {
 			fmt.Fprintln(out, "[Simulated phone] Venus | PREVIEW")
 		}
+		var observed observation
+		currentTime := now()
+		raw := read(input, "device.json")
+		if digest(raw) != id || !decode(raw, &observed) || !fresh(observed.Observed, currentTime) {
+			return stop("screen")
+		}
+		fmt.Fprintf(out, "Original observation expires after age 900s. %d seconds remaining at this prompt. Pausing does not reset it.\n", 900-(currentTime-observed.Observed))
 		line, err := reader.ReadSlice('\n')
 		if err != nil || strings.TrimSuffix(strings.TrimSuffix(string(line), "\n"), "\r") != s.Expected {
 			return stop("pause")
