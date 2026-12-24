@@ -2,6 +2,8 @@
 
 **Static result.** The primary dual-role DT child declares high-speed as its maximum. Only the disabled secondary path declares super-speed. No Windows function mode, host mode, wake, role switch, charging or data transfer has been tested. All physical acceptance rows remain unchanged.
 
+The [child interrupt comparison](usb-irq.md) checks the separate USB and UFN templates, wake flags and mismatch position.
+
 ## Reproduce
 
 Use the same trusted Linux environment and five private inputs as the [UFS audit](ufs-storage.md). From the repository root run
