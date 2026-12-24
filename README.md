@@ -19,6 +19,7 @@ Independent, experimental Windows-on-ARM **driver compatibility research for Xia
 - [CPU, GIC, timer and PSCI comparisons](docs/research/cpu-platform.md)
 - [USB controllers and role dependencies](docs/research/usb-roles.md)
 - [Touch transport and linked display timings](docs/research/touch-panel.md)
+- [Audio, radios and subsystem dependencies](docs/research/audio-radio.md)
 - [Third-party material and licensing policy](THIRD_PARTY.md)
 
 ## License and participation
