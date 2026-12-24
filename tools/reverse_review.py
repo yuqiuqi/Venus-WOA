@@ -60,7 +60,7 @@ def go_suite(module):
             "TestMutatedRecords", "TestPromptDisconnect", "FuzzRecord/seed#6"} <= set(names),
             "different or missing Go cases")
     digest = sha256(binary.read_bytes()).hexdigest()
-    require(digest == "f5b65f47180b55e4cca6340bbbe5f1fb315548227ae1ccb2089c89d95a00fcc2", digest)
+    require(digest == "eb4f8ffa806da824075121f5a88e09e306956b71d6abf31b9ef946647ffe3138", digest)
     print("Go cases including parents", len(names), "ARM64 SHA256", digest)
     print(run(GO + ["-count=1", "-cover"], module).split("coverage: ")[-1].splitlines()[0])
 

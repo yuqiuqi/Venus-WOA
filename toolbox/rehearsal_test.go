@@ -43,7 +43,12 @@ func TestGuardReasons(t *testing.T) {
 			case "payload":
 				change(t, "base.txt", "base", "bad")
 			case "space":
-				change(t, "device.json", "4096", "0")
+				t.Chdir(t.TempDir())
+				d.Observed = 1794096000
+				if !demo(d.Observed) {
+					t.Fatal()
+				}
+				change(t, "device.json", `"AvailableBytes":4096`, `"AvailableBytes":0`)
 			case "uncertain":
 				change(t, "device.json", "NONE", "PARTIAL")
 			case "backup":
@@ -151,6 +156,9 @@ func TestClockBoundary(t *testing.T) {
 		want := ""
 		if age == 901 {
 			want = "screen"
+		}
+		if got := remaining(d.Observed, d.Observed+age); got != map[int64]string{899: "Time remaining (seconds) = 1", 900: "Time remaining (seconds) = 0", 901: ""}[age] {
+			t.Fatalf("age %d display %q", age, got)
 		}
 		if reason != want {
 			t.Fatalf("age %d got %q want %q", age, reason, want)

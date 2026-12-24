@@ -31,15 +31,23 @@ def cases(command, root, preview):
         require((data["Hardware"], data["Physical"], data["Next"]) ==
                 ("DISABLED", "NOT_TESTED", expected), data)
 
+    def complete(folder):
+        text = call(folder, "resume", 0, YES)
+        positions = [text.index(f"] {name} - ") for name in ("screen", "review", "risk")]
+        require(positions == sorted(positions), "wrong prompt order")
+        state(folder, "complete")
+
     checkpoint = Path("venus-session/checkpoint.json")
     for i, step in enumerate(("screen", "review", "risk")):
         folder = root / step
         folder.mkdir()
         output = call(folder, "demo", 2, "\n" * i)
-        require(preview or output.count("seconds remaining") == i + 1, step)
+        require(preview or output.count("Time remaining (seconds)") == i + 1, step)
         state(folder, step)
-        call(folder, "resume", 0, YES)
-        state(folder, "complete")
+        stopped = call(folder, "resume", 2)
+        require("] screen - " in stopped and "] review - " not in stopped, "skipped restart")
+        state(folder, "screen")
+        complete(folder)
         call(folder, "resume", 1, YES)
 
         # Observe a complete bookmark before stopping this child at its input wait.
@@ -65,8 +73,7 @@ def cases(command, root, preview):
             proc.stdin.close()
         require(proc.returncode == -9, "child did not stop as expected")
         state(folder, step)
-        call(folder, "resume", 0, YES)
-        state(folder, "complete")
+        complete(folder)
 
     for fault in ("missing", "truncated", "forged", "directory", "pending", "unterminated"):
         folder = root / fault

@@ -54,7 +54,7 @@ func TestBlock(t *testing.T) {
 		{"device.json", "PREVIEW", "RECOVERY"}, {"device.json", "NONE", "UNKNOWN"},
 		{"manifest.json", "ARM64", "x64"}, {"manifest.json", "0.1.0", "0.1.1"},
 		{"manifest.json", "base.txt", "evil.txt"}, {"base.txt", "base", "oops"},
-		{"backup.txt", "synthetic", "bad"}, {"device.json", "4096", "1"},
+		{"backup.txt", "synthetic", "bad"}, {"device.json", `"AvailableBytes":4096`, `"AvailableBytes":1`},
 		{"device.json", "{", "{\"serial\":\"PRIVATE\","},
 	} {
 		t.Run(v[2], func(t *testing.T) {

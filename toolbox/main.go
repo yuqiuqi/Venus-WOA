@@ -76,6 +76,13 @@ type report struct {
 	Version, Scope, Status, Next, Hardware, Physical string
 }
 
+func remaining(stamp, now int64) string {
+	if !fresh(stamp, now) {
+		return ""
+	}
+	return fmt.Sprintf("Time remaining (seconds) = %d", 900-(now-stamp))
+}
+
 func run(command string, in io.Reader, out io.Writer) int {
 	now := func() int64 { return time.Now().Unix() }
 	stop := func(code string) int {
@@ -156,10 +163,14 @@ func run(command string, in io.Reader, out io.Writer) int {
 		var observed observation
 		currentTime := now()
 		raw := read(input, "device.json")
-		if digest(raw) != id || !decode(raw, &observed) || !fresh(observed.Observed, currentTime) {
+		if digest(raw) != id || !decode(raw, &observed) {
 			return stop("screen")
 		}
-		fmt.Fprintf(out, "Original observation expires after age 900s. %d seconds remaining at this prompt. Pausing does not reset it.\n", 900-(currentTime-observed.Observed))
+		countdown := remaining(observed.Observed, currentTime)
+		if countdown == "" {
+			return stop("screen")
+		}
+		fmt.Fprintf(out, "Original observation expires after age 900s. %s at this prompt. Pausing does not reset it.\n", countdown)
 		line, err := reader.ReadSlice('\n')
 		if err != nil || strings.TrimSuffix(strings.TrimSuffix(string(line), "\n"), "\r") != s.Expected {
 			return stop("pause")

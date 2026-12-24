@@ -29,21 +29,21 @@ GOTOOLCHAIN=local GOPROXY=off GOWORK=off CGO_ENABLED=0 go test -tags=purego -tri
 
 ## First failure and rerun
 
-Base 4df96c929eb2ae6fc0312235eaddecd86d4535d5 has the same main.go as preview.2 at cd8ec851a9798163be59bcd77817c5a477d92ea1. Add only [the regression test file](../toolbox/rehearsal_test.go) to a private copy of that module and run `go test -tags=purego -trimpath -buildvcs=false -run '^TestInputTimeout$/^P$'`. Two LF bytes followed by REHEARSE ONLY and a timeout returned success. At old main.go line 149, Scan could yield a token on a terminal read error. The final line lacked Enter. Development main.go lines 163–164 now require a bounded newline-terminated read and accept LF or CRLF. The exact reproducer now pauses at risk. EOF coverage and built Linux x64 and emulated ARM64 CLI demo, diagnose, resume and replay test agree. The existing published simulation remains unchanged. Hardware stayed disabled throughout.
+Base 4df96c929eb2ae6fc0312235eaddecd86d4535d5 has the same main.go as preview.2 at cd8ec851a9798163be59bcd77817c5a477d92ea1. Add only [the regression test file](../toolbox/rehearsal_test.go) to a private copy of that module and run `go test -tags=purego -trimpath -buildvcs=false -run '^TestInputTimeout$/^P$'`. Two LF bytes followed by REHEARSE ONLY and a timeout returned success. At old main.go line 149, Scan could yield a token on a terminal read error. The final line lacked Enter. Development main.go lines 174–175 now require a bounded newline-terminated read and accept LF or CRLF. The exact reproducer now pauses at risk. EOF coverage and built Linux x64 and emulated ARM64 CLI demo, diagnose, resume and replay test agree. The existing published simulation remains unchanged. Hardware stayed disabled throughout.
 
 | SHA-256 subject | Digest |
 |---|---|
 | Original main.go | df68c87125c3412fd501f46e09bc19a48e889ef5b6d79fa40f73fff48b9ba386 |
 | Original model.go | 6f5e22eb8f3d1cc0056b0e95ec4c3fe9d5a4909b975917f0246161f6610c0a84 |
-| Development main.go | 59b1138fd3814b64acb8e8ad44023f9a06f2fe2ca8fbde3a18d2947132628261 |
+| Development main.go | e6ded444f7c19f747064323567032213d48db6110d7cf3782edccd86c9b64eea |
 | Development model.go | 883dfe98e20fd2ec578a2f5987f4dc14331be743785345ac12900210424a6d9c |
 | Timer before mutation | 42603fc977aba1e59795869ef1b9f5113bde3c38bbc84e28feceefaecf2ef076 |
 | Storage before mutation | 88e5a2583dd9dabfeea5feada08bde2992a1b44eea73b3eaabf7e97835f9ca0c |
-| Two identical stdout logs | 2830016679481fe098b441b3352685ed312144d9c30978237cda1ef8596fa610 |
+| Two identical stdout logs | cda7006285993293e2fb5a82c09e44e1364d70e477a3e6782bcd575fc1d2e47e |
 
 Both runs killed seven mutants with zero survivors. Identity bypass and omitted content hash failed their respective guard cases. Ignoring non-EOF input errors failed timeout P. Accepting PPI 32 failed the corrected-checksum boundary at byte 48. Dropping one-byte intersections, ignoring masks and offsetting SPI by 31 failed matrix groups 1, 2 and 3 respectively. Each build must succeed before the mismatch counts.
 
-The Go suites agreed on 68 entries including parent tests, subtests and seeds on Linux x64 and Linux ARM64 user mode. Native statement coverage was 80.2%. Go vet passed separately. A separate fuzz run completed 5,000 executions without failure. Retained tests include 40 single-bit product corruptions, malformed records, wrong board, missing and multiple mock devices, disconnect at prompt, stale or changed evidence, backup mismatch, missing dependencies, wrong architecture, unknown fields, ambiguous prior state, interrupted checkpoints and zero simulated capacity. This does not simulate filesystem exhaustion during a real write. The 68 Python tests include malformed timer lengths, flags and IRQs. This count is unrelated to hardware rows. The public C matrix runs 3,528 cases on each target. Private evidence requires the separate command in the storage report.
+The Go suites agreed on 68 entries including parent tests, subtests and seeds on Linux x64 and Linux ARM64 user mode. Native statement coverage was 80.3%. Go vet passed separately. A separate fuzz run completed 5,000 executions without failure. Retained tests include 40 single-bit product corruptions, malformed records, wrong board, missing and multiple mock devices, disconnect at prompt, stale or changed evidence, backup mismatch, missing dependencies, wrong architecture, unknown fields, ambiguous prior state, interrupted checkpoints and zero simulated capacity. This does not simulate filesystem exhaustion during a real write. The 68 Python tests include malformed timer lengths, flags and IRQs. This count is unrelated to hardware rows. The public C matrix runs 3,528 cases on each target. Private evidence requires the separate command in the storage report.
 
 ## Checkpoint challenge
 
@@ -53,12 +53,16 @@ For optional historical reproduction only, use `python3 -B -m tools.checkpoint_c
 |---|---|
 | Extracted preview.2 x64 | f2efa7fa6f7cfbcf01c95e25ea71a5ae31bc6551f18f3f1681f485724ce4c90f |
 | Extracted preview.2 ARM64 | 1534927c22b198e3d43d25d2328067a24299413628ed6558f018f8096c712045 |
-| Development x64 | b3bcbde436d98929c5db0c8b7ab02c1059a476fc7c2b2366d0ae452f399eaabd |
-| Development ARM64 | 8d14b37ac28e25caa99b4e732c356211d6d5898fd48a58fcc20c9055e2da7ab3 |
+| Development x64 | 20d513d175a7e1c53117fe87e322e3538bb29397f89a5cc647a5eb0b6a206d24 |
+| Development ARM64 | 8f17dee7e1f46584f84b5f32421b45a64f0981da2748f45571a446895071c64e |
 
 All four binaries paused on EOF before each response, resumed from intact bookmarks after child termination at each observed checkpoint, and rejected lost, truncated, directory and forbidden install bookmarks. Both previews completed on an unterminated phrase and ignored a simulated orphan .pending-example beside a valid checkpoint. The old previous function checked only checkpoint.json. Development requires a single checkpoint entry and a complete line. Both corrected CLIs blocked these cases. This exercises child process termination after visible replacement and separate injected damage, without claiming a crash during Rename. A valid-looking old bookmark cannot prove that a replacement completed. Preserve any uncertain folder and begin separately.
 
 Two Go tests on both architectures isolate conditions that are unreliable to time through a real terminal. TestReplacementFailure forces save to attempt replacement over a directory, verifies cleanup and checks resume rejection. TestClockBoundary supplies the original observation time plus 899, 900 and 901 directly to inspect. The first two pass and the third fails. There is no production time override. The prompt shows a snapshot of remaining time from the original observation. Pausing adds no time. [Rename](https://pkg.go.dev/os#Rename) has no general non-Unix atomicity guarantee. File sync does not prove directory durability. Native Windows and macOS execution remain pending.
+
+## Review regression
+
+Review of 172cc828843f4f36b5cd6cd8e37eb4434136bf8d exposed an ambiguous fault injection. For timestamp 1794096000 a first-occurrence replacement of 4096 changed the observation before reaching the capacity field. Both capacity cases now match the field name and the space case retains that timestamp. Review also exposed missing assertions on restart and countdown. The CLI now faces EOF on resume from every saved prompt and must pause again at screen. Successful restarts must display all three prompts in order. The pure remaining-time formatter must report 1, 0 and no valid countdown at ages 899, 900 and 901 respectively.
 
 ## Boundaries
 
