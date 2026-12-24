@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -33,7 +34,7 @@ var fixes = map[string]string{
 	"space":     "The simulated workspace is too small. No real disk capacity was measured.",
 	"backup":    "Provide matching backup, restored text and recovery evidence for this observation.",
 	"state":     "Session missing, changed, complete or unsafe. Preserve it. Use a new empty folder for a separate demo.",
-	"pause":     "Paused. Run resume in this folder. Checks and acknowledgments repeat for safety.",
+	"pause":     "Paused. Resume repeats all checks and prompts. Time runs from the original observation, never from pause.",
 	"usage":     "Choose demo, check, resume, diagnose or contracts. No other options are supported.",
 }
 
@@ -41,6 +42,13 @@ func validNext(id string) bool {
 	return id == "screen" || id == "review" || id == "risk" || id == "complete"
 }
 func previous() (state, bool) {
+	if !directory(session) {
+		return state{}, false
+	}
+	entries, err := os.ReadDir(session)
+	if err != nil || len(entries) != 1 || entries[0].Name() != "checkpoint.json" {
+		return state{}, false
+	}
 	var s state
 	ok := decode(read(session, "checkpoint.json"), &s) && s.Version == version && validNext(s.Next)
 	return s, ok
@@ -66,6 +74,13 @@ func save(s state) bool {
 
 type report struct {
 	Version, Scope, Status, Next, Hardware, Physical string
+}
+
+func remaining(stamp, now int64) string {
+	if !fresh(stamp, now) {
+		return ""
+	}
+	return fmt.Sprintf("Time remaining (seconds) = %d", 900-(now-stamp))
 }
 
 func run(command string, in io.Reader, out io.Writer) int {
@@ -132,8 +147,7 @@ func run(command string, in io.Reader, out io.Writer) int {
 	} else if os.Mkdir(session, 0700) != nil {
 		return stop("state")
 	}
-	scanner := bufio.NewScanner(in)
-	scanner.Buffer(make([]byte, 128), 128)
+	reader := bufio.NewReaderSize(in, 128)
 	for i, s := range steps {
 		fmt.Fprintf(out, "[%d/%d] %s - %s\n", i+1, len(steps), s.ID, s.Instruction)
 		if s.Kind != "pause" {
@@ -146,7 +160,19 @@ func run(command string, in io.Reader, out io.Writer) int {
 		if s.ID == "screen" {
 			fmt.Fprintln(out, "[Simulated phone] Venus | PREVIEW")
 		}
-		if !scanner.Scan() || scanner.Text() != s.Expected {
+		var observed observation
+		currentTime := now()
+		raw := read(input, "device.json")
+		if digest(raw) != id || !decode(raw, &observed) {
+			return stop("screen")
+		}
+		countdown := remaining(observed.Observed, currentTime)
+		if countdown == "" {
+			return stop("screen")
+		}
+		fmt.Fprintf(out, "Original observation expires after age 900s. %s at this prompt. Pausing does not reset it.\n", countdown)
+		line, err := reader.ReadSlice('\n')
+		if err != nil || strings.TrimSuffix(strings.TrimSuffix(string(line), "\n"), "\r") != s.Expected {
 			return stop("pause")
 		}
 		current, reason := inspect(now())

@@ -66,6 +66,8 @@ def archive(path, files):
 
 
 def build(output, license_file):
+    if f'version = "{VERSION}"' not in (ROOT / "model.go").read_text(encoding="utf-8"):
+        raise ValueError("Development packaging disabled. Reproduce preview.2 from its release tag.")
     license_data = license_file.read_bytes()
     if sha(license_data) != GO_LICENSE:
         raise ValueError("Go license mismatch")
