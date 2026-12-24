@@ -40,7 +40,7 @@ jobs:
             'toolbox/model.go' = '5919b9475bab2cd484a6a9cc555afd76590d2b7bab35f5c289b61b838bc14399'
             'toolbox/negative_test.go' = '3efa7c104425cdaab3e1f9ae5ead13375ccafe29811da0b8db86eed7e02b197f'
             'toolbox/rehearsal_test.go' = '9d937c947b68ece4f30ceb8b710ba3b4eff69f947dc4ce296545abae892b8c15'
-            'validation/check.ps1' = '3bf43768c9aff5dbf3c6822eed15563e4a845125979852e373d3e1593f4a252a'
+            'validation/check.ps1' = '26f33331bca08c7f22c82f3b14643530414d2365f1086ca9d3caef78143bc743'
             'validation/smoke.c' = '94d814ab14bce1727de1e833cae3c245d7e9276ac119f787312618836d28e0a0'
             'validation/smoke.vcxproj' = '07ae50fb30165700cecf842a2e43d7d77132da2619ba82bd71661fc613b37be2'
           }
