@@ -15,6 +15,8 @@ The [audit](../../tools/interfaces.py) verifies the inventory SHA-256 and each G
 
 ## Audio and DSP
 
+The [SoundWire endpoint audit](swr.md) checks codec and master channel maps and identifies a shared TX selector.
+
 - All four trees expose a Qualcomm APR/Q6 path, a lahaina-mtp-snd-card model, a Bolero codec and WCD938x with distinct TX and RX SoundWire references. Its four supply properties resolve to two provider paths. Four listed digital microphone endpoints are disabled. No microphone count or routing is inferred. A referenced FSA4480 analog switch and the USB accessory path need separate role testing.
 - The enabled GENI I2C bus has Cirrus CS35L41 declarations at 0x40 and 0x42. The first carries the right-channel property and the latter has the RCV prefix. Neither is among the nine direct codec phandles. No assertion about the channel wiring follows from those labels. Linux [CS35L41 I2C](https://github.com/torvalds/linux/blob/v6.12/sound/soc/codecs/cs35l41-i2c.c#L66) and [WCD938x SoundWire](https://github.com/torvalds/linux/blob/v6.12/sound/soc/codecs/wcd938x-sdw.c#L1308) are family references only.
 - ADSP (QCOM1A1B) lists PEP0, PILC, GLNK, IPC0, RPEN, SSDD, ARPC, TFTP and PDSR. ARPC (QCOM1A5C) lists MMU0, GLNK, SCM0 and IMM0. The ADCM child lists MMU0 and IMM0. The reference subsystem and RPC INF files have ACPI models, while qcadcm and qcslimbus require child IDs ADSP\QCOM1A22 and ADSP\QCOM1A0F. The ADCM and AUCD child strings ADCM\QCOM1AC1 and AUCD\QCOM1A29 agree with the audio device and miniport models. These strings cannot establish actual child enumeration.
