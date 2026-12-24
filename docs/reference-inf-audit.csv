@@ -1,0 +1,160 @@
+Reference INF path,Git blob check,QCOM text identifiers,Identifiers also present in AML bytes,Static result,Physical validation,Rights
+Drivers/Audio/ADCM/qcadcm8350.inf,verified,QCOM1A22,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Audio/AudMiniport/qcaudminiport_Base8350.inf,verified,QCOM1A29,QCOM1A29,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Audio/Device/qcaucd8350.inf,verified,QCOM1AC1,QCOM1AC1,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Audio/ListenSoundModel/QCListenSM_swc8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Audio/Orientation/AudioService8350.inf,verified,QCOM1AD2,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Audio/RPC/ADSPRPC/qcadsprpc8350.inf,verified,QCOM1A5C,QCOM1A5C,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Audio/RPC/ADSPRPCD/qcadsprpcd8350.inf,verified,QCOM1A82,QCOM1A82,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Audio/Slimbus/qcslimbus8350.inf,verified,QCOM0190;QCOM1A0F,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Battery/BatteryCurrentLimiter/qcfgbcl8350.inf,verified,QCOM1A77,QCOM1A77,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Battery/BatteryMiniclass/qcbattminiclass8350.inf,verified,QCOM1A2A,QCOM1A2A,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Bluetooth/AddVSCRegistry/qcbtaddvscregistry8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Bluetooth/BTFMUART_HSP/qcbtfmuart_hsp8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/AVStream/qccamavs8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/AuxilarySensor/qccamauxsensor8350.inf,verified,QCOM1A99,QCOM1A99,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/Flash/qccamflash8350.inf,verified,QCOM1A27,QCOM1A27,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/FrontSensor/qccamfrontsensor8350.inf,verified,QCOM1A06,QCOM1A06,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/ISP/qccamisp8350.inf,verified,QCOM1A25,QCOM1A25,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/JPEGEncoder/qccamjpege8350.inf,verified,QCOM1A33,QCOM1A33,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/MIPICSI/qccammipicsi8350.inf,verified,QCOM1A98,QCOM1A98,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/Platform/qccamplatform8350.inf,verified,QCOM1A32,QCOM1A32,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/RearSensor/qccamrearsensor8350.inf,verified,QCOM1A26,QCOM1A26,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/TelePhotoSensor/qccamtelesensor8350.inf,verified,QCOM1ACE,QCOM1ACE,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Camera/UltraWideSensor/qccamultrawidesensor8350.inf,verified,QCOM1ACF,QCOM1ACF,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/5GNRCoexistanceManager/qc5gnrcoexmgr8350.inf,verified,QCOM1AF6,QCOM1AF6,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/CCID/qcccidbridge8350.inf,verified,QCOM1AA2,QCOM1AA2,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/DPL/qcdplbridge8350.inf,verified,QCOM1A70,QCOM1A70,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/DataBus/qcdatabus8350.inf,verified,QCOM1AFF;QCOM24F1,QCOM1AFF,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/DeepStandby/qcdeepstandbymdm8350.inf,verified,QCOM1ACD,QCOM1ACD,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/DiagBridge/QCDiagBridge.inf,verified,QCOM1ADE,QCOM1ADE,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/DiagCSI/qcdiagcsi8350.inf,verified,QCOM1A12,QCOM1A12,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/DiagRouter/qcdiagrouter8350.inf,verified,QCOM1A13,QCOM1A13,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/IPA/qcipa8350.inf,verified,QCOM1A6A,QCOM1A6A,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/IPCRouter/qcipcrouter8350.inf,verified,QCOM1A0D,QCOM1A0D,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/LinkLocal/qclinklocal.wp8350.inf,verified,QCOM0EA0;QCOM1AF0;QCOM2072,QCOM1AF0,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/MBBNetAdapter/qcmbbnetadapter8350.inf,verified,QCOM1AD7,QCOM1AD7,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/ModemBridge/qcmbrg8350.inf,verified,QCOM1A07,QCOM1A07,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/PSAutoReg/qcpsautoreg8350.inf,verified,QCOM1AE1;QCOM1AF1,QCOM1AE1;QCOM1AF1,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/PowerDown/qcwwanpowerdown.inf,verified,QCOM1ADA,QCOM1ADA,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/QMUX/QmuxMdm.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/RemoteAT/qcremoteat8350.inf,verified,QCOM1A08,QCOM1A08,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/RemoteFS/qcremotefs8350.inf,verified,QCOM1A15,QCOM1A15,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/RevRmnet/qcrevrmnet8350.inf,verified,QCOM1AF8,QCOM1AF8,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/RmNetBridge/qcrmnetbridge8350.inf,verified,QCOM1A95,QCOM1A95,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/ThermalMDM/qcthermalmdm.inf,verified,QCOM05B4;QCOM05B5;QCOM05B6;QCOM05B7;QCOM05B8;QCOM05B9;QCOM05BA;QCOM05BB;QCOM05BC;QCOM05BD;QCOM05BE;QCOM05BF;QCOM05C0;QCOM05C1;QCOM05C2;QCOM05C3;QCOM05C4;QCOM05C5;QCOM05C6;QCOM05C7;QCOM05C8;QCOM05C9;QCOM05CA;QCOM05CB;QCOM05CC;QCOM05CD;QCOM05CE;QCOM1AD4,QCOM05B4;QCOM05B5;QCOM05B6;QCOM05B7;QCOM05B8;QCOM05B9;QCOM05BA;QCOM05BB;QCOM05BC;QCOM05BD;QCOM05BE;QCOM05BF;QCOM05C0;QCOM05C6;QCOM05C7;QCOM05C8;QCOM1AD4,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Cellular/UDE/qcude.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/EVA/qceva8350.inf,verified,QCOM0CF1,QCOM0CF1,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/FMRadio/qcfmtransport8350.inf,verified,QCOM056F,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/GPS/qcgnss8350.inf,verified,QCOM1A6C,QCOM1A6C,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Graphics/DXKM/qcdx8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Graphics/DXKM/qcdx_ffu8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Graphics/QDCM/qdcmlib8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/HALs/WatchDog/HalExtQCWdogTimer8350.inf,verified,QCOM1A04,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/HumanPresence/AlwaysOnCVSensor/qcAlwaysOnCVSensor.inf,verified,QCOM1AE3,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/HumanPresence/HumanPresenceSensor/qcHumanPresenceSensor.inf,verified,QCOM1AD9,QCOM1AD9,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SAR/qSarMgr.inf,verified,QCOM1AE2,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/ACPI/qcabd.inf,verified,QCOM0527,QCOM0527,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/Buses/GLINK/qcglink8350.inf,verified,QCOM1A84,QCOM1A84,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/Buses/GPI/qcgpi8350.inf,verified,QCOM1A88,QCOM1A88,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/Diagnostic/QDSS/qcqdss8350.inf,verified,QCOM1A56,QCOM1A56,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/Diagnostic/QWPP/qwpp8350.inf,verified,QCOM1A79,QCOM1A79,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/GPIO/qcgpio8350.inf,verified,QCOM1A0C,QCOM1A0C,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/HexagonLoader/PIL/qcpil.inf,verified,QCOM1AE0,QCOM1AE0,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/HexagonLoader/SecureKernel/QcSkExt8350.inf,verified,QCOM1AAC,QCOM1AAC,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/I2C/qci2c8350.inf,verified,QCOM1A10,QCOM1A10,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/IOMMU/qciommu.inf,verified,QCOM0200;QCOM1A8F,QCOM1A8F,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/IPCC/qcipcc8350.inf,verified,QCOM02FA;QCOM1AC2,QCOM1AC2,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/LED/qchwnled8350.inf,verified,QCOM1A68,QCOM1A68,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/PCIe/qcppx8350.inf,verified,QCOM1A96,QCOM1A96,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/PMIC/Apps/QcPmicApps8350.inf,verified,QCOM1A2C,QCOM1A2C,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/PMIC/Core/qcpmic8350.inf,verified,QCOM1A2B;QCOM1AD3,QCOM1A2B;QCOM1AD3,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/PMIC/GLINK/QcPmicGlink8350.inf,verified,QCOM1A8E,QCOM1A8E,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/PMIC/GPIO/qcpmicgpio8350.inf,verified,QCOM1A2D,QCOM1A2D,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/PowerManagement/qcpep.wp8350.inf,verified,QCOM1A17;QCOM1A37;QCOM1A38;QCOM1A39;QCOM1A3A;QCOM1A3B;QCOM1A3C;QCOM1A3D;QCOM1A3E;QCOM1A3F;QCOM1A40;QCOM1A41;QCOM1A42;QCOM1A43;QCOM1A44;QCOM1A45;QCOM1A46;QCOM1A47;QCOM1A48;QCOM1A49;QCOM1A4A;QCOM1A4B;QCOM1A4C;QCOM1A4D;QCOM1A4E;QCOM1A4F;QCOM1A50;QCOM1A51;QCOM1A52;QCOM1A53;QCOM1A57;QCOM1A58;QCOM1A59;QCOM1A5A;QCOM1A5D;QCOM1A5E;QCOM1A5F;QCOM1A60;QCOM1A61;QCOM1A62;QCOM1A63;QCOM1A64;QCOM1A91;QCOM1A92;QCOM1ABF;QCOM1AC0;QCOM1AC4;QCOM1AC5;QCOM1AC6;QCOM1AC8;QCOM1AC9;QCOM1ACA;QCOM1ACB;QCOM1AD6;QCOM1AD7,QCOM1A17;QCOM1A46;QCOM1A47;QCOM1A57;QCOM1A58;QCOM1A59;QCOM1A5A;QCOM1A5D;QCOM1A5E;QCOM1A5F;QCOM1A60;QCOM1A61;QCOM1A63;QCOM1A64;QCOM1A91;QCOM1ABF;QCOM1AC0;QCOM1AC4;QCOM1AC5;QCOM1AC6;QCOM1AC8;QCOM1AC9;QCOM1ACA;QCOM1ACB;QCOM1AD6;QCOM1AD7,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/Provisioning/QcSOCPartition.inf,verified,QCOM1ADD,QCOM1ADD,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/ResetPower/CrashDumpInjector/qccdi8350.inf,verified,QCOM1A2F,QCOM1A2F,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/ResetPower/ResetProtectionEnabler/qcrpen.inf,verified,QCOM1AE1,QCOM1AE1,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/SMMU/qcsmmu8350.inf,verified,QCOM0200;QCOM1A09,QCOM1A09,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/SPI/qcspi8350.inf,verified,QCOM1A0E,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/SPMI/qcspmi8350.inf,verified,QCOM1A0B,QCOM1A0B,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/System/BusAccessModule/qckmbam8350.inf,verified,QCOM1A0A,QCOM1A0A,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/System/CacheController/qcsyscache8350.inf,verified,QCOM0200;QCOM1A83,QCOM1A83,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/System/SCM/qcscm.inf,verified,QCOM05DD,QCOM05DD,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/System/SecApp/qcsecapp.inf,verified,QCOM1AE4,QCOM1AE4,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/TrEE/QcTrEE.inf,verified,QCOM05DE,QCOM05DE,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/Transports/QcTftpKmdf.inf,verified,QCOM1ADC,QCOM1ADC,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/UART/qcuart8350.inf,verified,QCOM1A16,QCOM1A16,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SOC/VoltageCurrentMonitoring/qcadc8350.inf,verified,QCOM1A11,QCOM1A11,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/SecurityProcessor/qcsp8350.inf,verified,QCOM0307;QCOM0592;QCOM1A87,QCOM1A87,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Sensors/SSC/qcSensors.inf,verified,QCOM1A67,QCOM1A67,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Shutdown/qcshutdownsvc.inf,verified,QCOM1ADB,QCOM1ADB,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Subsystems/CombinedSubsystem/qcsubsys8350.inf,verified,QCOM1A1B;QCOM1A1F;QCOM1A20;QCOM1A8D;QCOM1AB0,QCOM1A1B;QCOM1A1F;QCOM1A20;QCOM1A8D;QCOM1AB0,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Subsystems/ConnectionSecurity/qcconnectionsecurity8350.inf,verified,QCOM1AA8,QCOM1AA8,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Subsystems/ModemProcessor/qcmpss8350.inf,verified,QCOM1A1C;QCOM1A1E,QCOM1A1C;QCOM1A1E,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Subsystems/ProtectionDomainServiceRegistry/qcpdsr.inf,verified,QCOM1ADF,QCOM1ADF,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Subsystems/SSGServices/qcSSGServicesUMD.inf,verified,QCOM1AD8,QCOM1AD8,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/Subsystems/ThermalMgr/qcSubsysThermalMgr.inf,verified,QCOM1AE5;QCOMFFE0,QCOM1AE5;QCOMFFE0,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/USB/UCSI/qcusbcucsi8350.inf,verified,QCOM1AA4,QCOM1AA4,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/USBFn/Interfaces/ufnserialcomposite.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/USBFn/SuperSpeedController/qcusbfn8350.inf,verified,QCOM1A8B,QCOM1A8B,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/USBFn/SuperSpeedFilter/QcUsbFnSsFilter8350.inf,verified,QCOM1A8B;QCOM1A8C,QCOM1A8B;QCOM1A8C,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/USBHost/QcXhciFilter8350.inf,verified,QCOM1A8B;QCOM1A8C;QCOM1AA1,QCOM1A8B;QCOM1A8C,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/VibrationMotor/qchwnhaptics8350.inf,verified,QCOM1A69,QCOM1A69,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/WLAN/Core/qcwlan8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/WLAN/Notifier/qcwifinotifiersrvc.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Drivers/WLAN/SleepMgr/qcWlanSleepMgr8350.inf,verified,QCOM1AD0,QCOM1AD0,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Audio/ACDB/MTP/qcacsp_mtp8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Audio/AudMiniport/MTP/qcaudminiportMTP_Extension8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Audio/Device/MTP/qcaucd_ext_mtp8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Audio/ListenSoundModel/Calibration/QCListenSM_swc_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Audio/ListenSoundModel/ComponentExtension/QCListenSM8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Bluetooth/qcbtfmuart_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/AVStream/qccamavs_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/AuxilarySensor/qccamauxsensor_extension8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/Flash/qccamflash_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/FrontSensor/qccamfrontsensor_extension8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/ISP/qccamisp_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/JPEGEncoder/qccamjpege_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/MIPICSI/qccammipicsi_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/Platform/qccamplatform_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/RearSensor/qccamrearsensor_extension8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/TelePhotoSensor/qccamtelesensor_extension8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Camera/UltraWideSensor/qccamultrawidesensor_extension8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Cellular/5GNRCoexistanceManager/qc5gnrcoexmgr_ext8350.inf,verified,QCOM1AF6,QCOM1AF6,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Cellular/EMBComponentExtension/qcwmrilextension8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Cellular/IPA/qcipaext8350.inf,verified,QCOM1A6A;QCOM1AD7,QCOM1A6A;QCOM1AD7,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Cellular/MBBNetAdapter/qcmbbnetadapter_ext8350.inf,verified,QCOM1AD7,QCOM1AD7,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Cellular/QMUX/QmuxMdmExtension.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Cellular/RILComponentExtension/qcWMRil_mbb_ext8350.inf,verified,QCOM1AD7,QCOM1AD7,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/EVA/qceva_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/FMRadio/qcfmtransportextension8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Graphics/DXKM/MTP/qcdxext_mtp8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/HexagonLoader/PIL/qcpilext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/HexagonLoader/PILFilter/qcpilfilterext.inf,verified,QCOM1AE0,QCOM1AE0,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/HumanPresence/AlwaysOnCVSensor/qcAlwaysOnCVSensor_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/PMIC/Apps/qcpmicappsext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/PMIC/BatteryCurrentLimiter/qcfgbclext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/PMIC/Core/qcpmicext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/PowerManagement/qcpepextension8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/SOC/IOMMU/qciommuext8350.inf,verified,QCOM0200,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/SOC/TrEE/OEM/QcTreeExtOem8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/SOC/TrEE/QCOM/QcTreeExtQcom8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Sensors/MTP/qcSensorsConfig8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Subsystems/Audio/qcsubsys_ext_adsp8350.inf,verified,QCOM1A0F;QCOM1A22,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Subsystems/Compute/qcsubsys_ext_cdsp8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Subsystems/Modem/qcsubsys_ext_mpss8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Subsystems/ModemConfig/mcfg_subsys_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Subsystems/SecurityProcessor/qcsubsys_ext_spss8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/Subsystems/Sensors/qcsubsys_ext_scss8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/USB/DualRoleExtension/qcursext.inf,verified,QCOMFFE1,QCOMFFE1,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Extensions/WLAN/qcwlan_ext8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Libraries/Cellular/RadioInterfaceLayer/qcWMRil8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Libraries/Cellular/VideoOverLTESink/qcimssink_mbb_ext8350.inf,verified,QCOM1AD7,QCOM1AD7,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Libraries/Cellular/VideoOverLTESource/qcimssrc_mbb_ext8350.inf,verified,QCOM1AD7,QCOM1AD7,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Libraries/FMRadio/qcfmminiport.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+ProvisioningPkgs/qcppmsettings8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Services/Cellular/IMSData/QcIMSDataDaemon_mbb_ext8350.inf,verified,QCOM1AD7,QCOM1AD7,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Services/Cellular/IMSQMI/QcIMSQMIDaemon_mbb_ext8350.inf,verified,QCOM1AD7,QCOM1AD7,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Services/RCS/QcRCSPresSvc_mbb_ext8350.inf,verified,QCOM1AD7,QCOM1AD7,text match,NOT_TESTED,Verify per-file license; no automatic deployment
+Settings/USBFn/Interfaces/qcusbfndefaults8350.inf,verified,,,no text match,NOT_TESTED,Verify per-file license; no automatic deployment

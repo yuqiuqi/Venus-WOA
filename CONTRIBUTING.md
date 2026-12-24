@@ -1,0 +1,6 @@
+# Participation
+This is a maintainer-controlled, noncommercial research project. Public contributions are limited to issue reports, reproducible bugs, factual corrections and feature suggestions; no external pull requests, branch pushes or merges into this repository. Stars and forks are welcome under the applicable license; forks are independent and cannot represent themselves as official releases. Commercial use of original material requires authorization unless the applicable license already permits the use.
+
+Use Issues for non-sensitive reports. Include device codename, software version, source revision, observed/expected result and a sanitized reproducible description. Do not attach firmware, proprietary drivers, private logs, credentials, security exploit details, personal data, or anything you lack the right to share. Report sensitive vulnerabilities privately via SECURITY.md.
+
+Authorized maintainers use isolated branches, review diffs and evidence, run relevant offline checks before merge, avoid unnecessary CI consumption, and do not declare physical hardware support without real evidence. No unreviewed changes to main, no forced updates, no production releases without rights and safety review.

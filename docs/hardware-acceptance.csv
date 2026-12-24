@@ -1,0 +1,69 @@
+ID,Subsystem,Capability,Feasibility index (not probability),Historical/static status,Evidence and limits,Future physical acceptance criterion,Physical status,Target
+A01,Foundation,UEFI / boot to Windows desktop,90%,Historical Venus boot,Experimental boot reported; no release package verified,Pinned repeatable boot and recoverable entry,NOT_TESTED,100%
+A02,Foundation,All eight CPU cores and frequency scaling,75%,Partial reference,Mu-Qcom reports one core; Duo 2 prime frequency incomplete,"All eight cores visible, workload switching and safe scaling",NOT_TESTED,100%
+A03,Foundation,LPDDR5 memory capacity,75%,Candidate,Stock and UEFI memory descriptions; actual capacity unknown,Usable RAM matches physical unit; stress checks,NOT_TESTED,100%
+A04,Foundation,UFS 3.1 storage and partition integrity,90%,Historical Venus support,Stock UFS node and historical status,Recoverable storage and consistency; future authorized device testing only,NOT_TESTED,100%
+A05,Foundation,ACPI interrupts and resources,75%,Candidate,Venus and Haydn DSDT blobs identical,"Correct device resources, IRQs, dependencies and ACPI checks",NOT_TESTED,100%
+A06,Foundation,GPIO controller,75%,Candidate,qcgpio8350 text match,"Correct input, interrupts and power states",NOT_TESTED,100%
+A07,Foundation,I2C controller,75%,Candidate,qci2c8350 text match,"Peripheral enumeration, timing and error recovery",NOT_TESTED,100%
+A08,Foundation,SPI controller,55%,Candidate,qcspi8350 text not matched,Board bus and actual peripheral validation,NOT_TESTED,100%
+A09,Foundation,"DMA, IOMMU, clocks and subsystem boot",55%,Candidate,qciommu/qcsmmu/qcglink/qcpep text matches; board unknown,"Stable DMA mappings, no corruption, subsystem recovery",NOT_TESTED,100%
+A10,Foundation,"RTC, system time and timers",75%,Candidate,Reference UEFI timing components,"Accurate time, wake timers and retention",NOT_TESTED,100%
+A11,Foundation,Power and volume buttons,90%,Historical Venus support,Historical status lists buttons,"All buttons, press duration and wake function",NOT_TESTED,100%
+A12,Foundation,Dual boot and full stock recovery,75%,Historical approach,Old guide exists; release download not verified,Preserve Android and a validated recovery path; no physical writes now,NOT_TESTED,100%
+P01,Power,"Battery level, capacity and health",90%,Historical Venus support,Reference battery identifiers and historical support,Compare readings and health to stock,NOT_TESTED,100%
+P02,Power,Standard wired charging,75%,Historical partial,Slow charging reported; candidate UCSI/USB/battery,"Safe plug/unplug, shutdown and low-battery behavior",NOT_TESTED,100%
+P03,Power,55 W wired fast charging,55%,Research,Original specification and Android reference; Windows path unverified,"Original charger comparable safe charging curve, no exceeded limits",NOT_TESTED,100%
+P04,Power,50 W wireless fast charging,30%,Key dependency,Original capability; controller and firmware rights unresolved,"Compatible charger, stock-equivalent thermal and fault protection",NOT_TESTED,100%
+P05,Power,10 W reverse wireless charging,30%,Key dependency,Wireless firmware and power-role interfaces unresolved,"Compatible receiver, safe role switching and protection",NOT_TESTED,100%
+P06,Power,"Battery, port and SoC temperature sensing",75%,Candidate,Thermal reference identifiers; Duo 2 sensors,Readings comparable to stock; fault reporting,NOT_TESTED,100%
+P07,Power,Thermal throttling and protection,55%,Safety critical,Reference thermal INF and ACPI framework; board behavior unknown,Protection under loads; fail-safe on sensor failure,NOT_TESTED,100%
+P08,Power,"Sleep, standby and resume",75%,Same-SoC reference,Duo 2 Modern Standby reported,Repeated suspend/resume with peripherals restored,NOT_TESTED,100%
+P09,Power,"Power consumption, endurance and shutdown",55%,Candidate,Power candidates; actual consumption unknown,"Safe standby, workload, charging and shutdown",NOT_TESTED,100%
+P10,Power,Battery UI and power events,75%,Candidate,Microsoft ACPI battery framework and candidate drivers,"Plug events, accurate estimate and status",NOT_TESTED,100%
+U01,Connectivity,USB-C data transfer (MTP or WinUSB),55%,Historical missing,USB function failure in detailed status; text match,Host recognition and reliable transfer,NOT_TESTED,100%
+U02,Connectivity,USB OTG and peripherals,75%,Historical partial,Limited Venus OTG; same-SoC host reference,"Stable keyboard, mouse, storage and role switching",NOT_TESTED,100%
+U03,Connectivity,USB-C UCSI / PD / roles,55%,Candidate,qcusbcucsi8350 text match; not fast-charge proof,Safe role negotiation and fallback,NOT_TESTED,100%
+U04,Connectivity,USB-C audio accessories,75%,Same-SoC reference,USB audio framework and Duo 2 reference,Stock-compatible listening and recording adapters,NOT_TESTED,100%
+V01,Display and graphics,AMOLED display at native resolution,90%,Historical Venus support,Experimental display output; 2K stock specification,3200x1440 display and color without artifacts,NOT_TESTED,100%
+V02,Display and graphics,"Brightness, HBM and auto-brightness",55%,Historical missing,Old Venus status lacks brightness; panel variation,"Correct brightness, light-sensor integration and protections",NOT_TESTED,100%
+V03,Display and graphics,Adaptive 30/60/90/120 Hz refresh,30%,Key dependency,"Display controller, panel and graphics stack interaction",Stable supported refresh modes and switching,NOT_TESTED,100%
+V04,Display and graphics,Multitouch and palm rejection,55%,Historical missing,Xiaomi-touch DTBO; exact controller unconfirmed,"Accurate gestures, ten contacts and edge rejection",NOT_TESTED,100%
+V05,Display and graphics,Rotation and orientation lock,55%,Candidate,Depends on orientation sensors and Windows stack,"Correct rotation, lock and coordinate mapping",NOT_TESTED,100%
+V06,Display and graphics,Adreno 660 WDDM / Direct3D acceleration,30%,Key dependency,Duo 2 GPU incomplete; vendor binary restrictions,"Real graphics acceleration, stability and signing",NOT_TESTED,100%
+V07,Display and graphics,"HDR, 10-bit and color",30%,Key dependency,Panel/WDDM chain; stock HDR10+,"Supported color gamut, depth, HDR validation",NOT_TESTED,100%
+V08,Display and graphics,Hardware video encode/decode,30%,Key dependency,SoC media subsystem and Windows driver needed,Hardware media processing and stability,NOT_TESTED,100%
+V09,Display and graphics,x86/x64 application compatibility,55%,Historical missing,Old Venus x64 support missing; Windows supports emulation,Representative applications; kernel drivers remain ARM64,NOT_TESTED,100%
+N01,Networking,Dual-band Wi-Fi 6,75%,Same-SoC reference,QCA6490 DTB; reference WLAN and Duo 2 support,"2.4/5 GHz, throughput, reconnection and sleep",NOT_TESTED,100%
+N02,Networking,Bluetooth 5.2,75%,Same-SoC reference,Duo 2 working; exact device and rights unresolved,"Stable input, audio and data",NOT_TESTED,100%
+N03,Networking,Wi-Fi Direct and wireless display,55%,Candidate,Depends on wireless and graphics stack,Stable peer-to-peer and wireless display,NOT_TESTED,100%
+N04,Networking,4G/5G mobile data,55%,Same-SoC partial,Modem reference identifiers; Duo 2 partial support,"Authorized SIM/network, stable data and power",NOT_TESTED,100%
+N05,Networking,Calls and VoLTE,15%,Major platform risk,"Desktop telephony, modem and operator dependencies",Legal network call support; not an emergency phone,NOT_TESTED,100%
+N06,Networking,SMS,30%,Key dependency,"Modem, operator and Windows interfaces",Ordinary SMS send/receive,NOT_TESTED,100%
+N07,Networking,Dual SIM switching,30%,Key dependency,Stock support; Windows and board reference unverified,Correct identities and lawful switching/data,NOT_TESTED,100%
+N08,Networking,"GPS, BeiDou, GLONASS and Galileo",30%,Key dependency,qcgnss8350 text match; Duo 2 modem dependency,"Accuracy, first fix and power compared to stock",NOT_TESTED,100%
+N09,Networking,NFC,30%,Key dependency,"Secure interface, controller and license unresolved",Basic supported tag/card functions; payment authorization separate,NOT_TESTED,100%
+R01,Audio,Stereo speakers and amplifier,55%,Candidate,WCD938x and audio INF; Duo 2 board-specific gap,"Channels, volume, distortion and amplifier safety",NOT_TESTED,100%
+R02,Audio,Internal microphones,55%,Candidate,"Audio DSP, board topology and endpoints","All channels, routing and recording",NOT_TESTED,100%
+R03,Audio,Earpiece and call audio,30%,Key dependency,Depends on DSP and telephony stack,Earpiece output and switching,NOT_TESTED,100%
+R04,Audio,Bluetooth audio codecs,55%,Candidate,Basic Bluetooth path; LDAC/LHDC not assumed,"Pairing, calls and supported codecs",NOT_TESTED,100%
+S01,Sensors,Accelerometer,55%,Candidate,qcSensors text match; board identity not verified,"Axes, sampling, stationary readings and wake",NOT_TESTED,100%
+S02,Sensors,Gyroscope,55%,Candidate,qcSensors reference; fusion/calibration unverified,"Axes, drift and calibration",NOT_TESTED,100%
+S03,Sensors,Magnetometer / compass,55%,Candidate,qcSensors reference; board data path unknown,Calibrated heading and refresh,NOT_TESTED,100%
+S04,Sensors,Ambient light sensor,55%,Candidate,qcSensors and Windows ALS framework,"Light response, adaptive brightness and recovery",NOT_TESTED,100%
+S05,Sensors,Proximity sensor,30%,Key dependency,Stock ultrasonic solution involves sensor/audio integration,Near/far state and notifications,NOT_TESTED,100%
+S06,Sensors,Grip sensor,30%,Key dependency,China specification; Windows interface unknown,Grip states and touch rejection,NOT_TESTED,100%
+S07,Sensors,X-axis haptic motor,30%,Key dependency,qchwnhaptics8350 match; Duo 2 haptics missing,"Strength, duration and safe limits",NOT_TESTED,100%
+S08,Sensors,Infrared remote,30%,Key dependency,Board-specific interface unknown,Compatible receiver control,NOT_TESTED,100%
+C01,Camera,108 MP main rear camera,30%,Key dependency,Reference rear/ISP identifiers; sensor and rights unverified,"Resolution, focus, capture, video",NOT_TESTED,100%
+C02,Camera,13 MP ultrawide camera,30%,Key dependency,Reference ultrawide identifiers; actual sensor unknown,"Enumeration, switching and image capture",NOT_TESTED,100%
+C03,Camera,5 MP telemacro camera,30%,Key dependency,Reference tele sensor not proof of compatible macro sensor,Macro capture and focus,NOT_TESTED,100%
+C04,Camera,20 MP front camera,30%,Key dependency,Reference front identifiers; actual camera pipeline unknown,"Preview, stills, video and permissions",NOT_TESTED,100%
+C05,Camera,Main camera OIS and autofocus,15%,Key dependency,"ISP, lens control and calibration",Stable stabilization and focus,NOT_TESTED,100%
+C06,Camera,Flash and torch,30%,Key dependency,Camera and power integration,Safe controllable flash/torch,NOT_TESTED,100%
+C07,Camera,Video capture including stock 4K/8K modes,15%,Key dependency,"Camera, ISP and encoder dependencies",Validate each supported stock mode,NOT_TESTED,100%
+E01,Security and system,In-display fingerprint and Windows Hello,15%,Key dependency,Goodix fingerprint identifier; secure interface rights unknown,Authorized biometric stack; no authentication bypass,NOT_TESTED,100%
+E02,Security and system,In-display heart-rate sensing,15%,Key dependency,Fingerprint-based stock feature; proprietary algorithm unknown,Non-medical hardware assessment only,NOT_TESTED,100%
+E03,Security and system,"Secure Boot, TPM and driver signing",30%,Key dependency,TPM not established; official Windows signing requirements,Trusted lawful boot/signing; no protection bypass,NOT_TESTED,100%
+E04,Security and system,Hardware virtualization / Hyper-V,30%,Research,"SoC, UEFI and Windows platform unknown","Verify supported hardware capability, not generic software emulation",NOT_TESTED,100%
+E05,Security and system,Windows updates and driver regression,55%,System level,Old guide warns against 24H2,"Fixed versions, update compatibility and recovery",NOT_TESTED,100%
