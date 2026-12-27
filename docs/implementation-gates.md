@@ -95,7 +95,7 @@ The [audio wake comparison](research/audio-wake.md) checks GIO0 ActiveBoth polar
 The [GPIO bank check](research/gpio-banks.md) preserves repeated interrupt entries and tests conditional audio wake routing.
 
 The [video resource comparison](research/video.md) checks GPU0 video and panel reset descriptors against the four device trees.
-The [codec screen](research/codec.md) checks five static Lahaina video limits for six codec and direction pairs.
+The [codec screen](research/codec.md) checks five static Lahaina video limits for six codec and direction pairs. The [two-stream comparison](research/capture.md) adds shared frame and rate limits for synthetic HEVC encoding.
 The [HFI comparator](research/hfi.md) separates initialization completion from exact agreement with those defaults.
 The [graphics interval checker](research/adreno.md) retains partial and duplicate coverage across the GPU0 descriptors.
 The [A660 revision comparison](research/revision.md) tracks both observed patch levels and the PDC role mismatch.
