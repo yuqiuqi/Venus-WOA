@@ -9,7 +9,8 @@ The [preview.3 candidate](docs/research/preview3.md) is for private validation. 
 
 The [beginner walkthrough](toolbox/README.md) rehearses a synthetic Xiaomi Mi 11 session. **Leave phones disconnected.** It cannot install software on a phone or change hardware. See the [preview.2 security and build record](docs/research/toolbox-security.md) for package hashes, tested platforms and distribution limits.
 
-## Current state — 2026-12-24
+## Current state
+- The [combined helper check](docs/research/platform-probe.md) tracks all 68 rows. Only P04 (50 W wireless charging) is optional. Wired charging, 10 W reverse charging and thermal protections remain in scope.
 - M0 offline evidence audit completed; 68 hardware acceptance criteria tracked.
 - 159 reference INF files checked against Git blob hashes; 96 contain a QCOM text identifier also seen in an existing Venus DSDT. This is **not** driver installation, enumeration or functional proof.
 - 0/68 physical-device acceptance tests performed. No downloadable driver package or supported system release exists yet.

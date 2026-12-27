@@ -1,0 +1,134 @@
+"""Offline integration only. No installation, PE execution or persistent images."""
+from contextlib import redirect_stdout
+import sys
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from . import evidence, link_check
+from .reverse_review import ROOT, mutant, run
+from .ufs import check, verify
+
+BUNDLE = "18e4b05c3d77f2159cf60fe7db667125b9b9b32937ccceb66c995bd03a6146b7"
+# Additional C helpers on b2fbf7d5f7c2a5fe5a640cf3e96bfa68f4436fe0.
+EXTRA = {
+    "nfc": ("venus_nfc_matches", ["N09"], "d715c2550547d3e020ba7822c4893644a287a0dbc4b1f40424a66b158ffb1206"),
+    "buttons": ("venus_button_diff", ["A11"], "3d35cde9b32e80c25e2642ff8ff154553f0c1bcdeacef495b783add38f22ffe8"),
+    "haptic": ("venus_haptic_diff", ["S07"], "0d8edd59c023ba7f2a4ce8b9a6b86cc758ba5450d7424fda33396319cc6c2116"),
+    "gpi": ("venus_gpi_pair", ["A07", "A08", "V04", "S07", "S08"],
+            "02a49bb9e2c6a29795d524c6d14b52dafa5d3891c2eb0f9e26f5c6f5f5cdcb1e"),
+    "tm7": ("venus_tm7_slot", ["P06"], "8a5daec037563d5e748eaa3c458e0e3c3381e15d7c7d9fd36a6da92e704b751e"),
+}
+
+
+def scope():
+    rows = {r["ID"]: dict(optional=r["ID"] == "P04", physical=r["Physical"], helpers=r["helpers"])
+            for r in evidence.report()["features"]}
+    for name, (_, features, _) in EXTRA.items():
+        for key in features:
+            rows[key]["helpers"].append(name)
+    return rows
+
+
+def bundle():
+    digest = sha256()
+    files = [*ROOT.glob("tools/*.c"), *ROOT.glob("tools/*.h"),
+             ROOT / "tests/linux_start.S", ROOT / "tests/platform_client.c"]
+    for path in sorted(files):
+        name = path.relative_to(ROOT).as_posix()
+        digest.update(name.encode() + b"\0" + bytes.fromhex(evidence.source_hash(name)))
+    return digest.hexdigest()
+
+
+def blocked(result, image):
+    refs = (b"\n>>> referenced by usb_irq.obj:(venus_usb_irq_diff)" * 2 +
+            b"\n>>> referenced by haptic.obj:(venus_haptic_diff)\n>>> referenced 1 more times")
+    wanted = [b"lld-link: error: undefined symbol: " + name + refs for name in link_check.COOKIES]
+    check(result.returncode == 1 and not image and not result.stdout and
+          sorted(result.stderr.rstrip(b"\n").split(b"\n\n")) == sorted(wanted),
+          "unexpected combined link outcome")
+
+
+def windows(work, pins):
+    objects = []
+    for name, digest in pins.items():
+        obj = name + ".obj"
+        run(["clang", "--driver-mode=cl", "--target=aarch64-pc-windows-msvc",
+             "/Brepro", "/O2", "/Gy-", "/Zl", "/std:c11", "/W4", "/WX",
+             "/clang:-ffreestanding", "/c", f"tools/{name}.c", "/Fo" + str(work / obj)])
+        verify((work / obj).read_bytes(), digest)
+        symbols = link_check.run(work, "llvm-nm", "--undefined-only", "--just-symbol-name", obj)
+        expected = link_check.COOKIES if name in ("usb_irq", "haptic") else set()
+        check(set(symbols.split()) == expected, "runtime symbols")
+        objects.append(obj)
+    exports = sorted(link_check.EXPORTS + [entry[0] for entry in EXTRA.values()])
+    cmd = ["lld-link", "/machine:arm64", "/dll", "/noentry", "/nodefaultlib",
+           "/timestamp:0", "/wx", "/noimplib", "/out:full.dll"]
+    result = subprocess.run(cmd + ["/export:" + n for n in exports] + objects, cwd=work,
+                            stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+    blocked(result, (work / "full.dll").exists())
+    return result.stderr.decode()
+
+
+def linux(work, names):
+    sources = [f"tools/{name}.c" for name in names]
+    for path in sources + ["tests/platform_client.c", "tests/linux_start.S"]:
+        target = work / path
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes((ROOT / path).read_bytes())
+    for name in names:
+        path = f"tools/{name}.h"
+        (work / path).write_bytes((ROOT / path).read_bytes())
+    client = "tests/platform_client.c"
+
+    def execute(rc):
+        flags = ["-O2", "-std=c11", "-Wall", "-Wextra", "-Werror"]
+        run(["gcc", *flags, "-fsanitize=undefined,bounds-strict,object-size",
+             "-fno-sanitize-recover=all", *sources, client, "-o", "host"], work)
+        run(["./host"], work, rc=rc)
+        run(["clang", "--target=aarch64-linux-gnu", *flags, "-ffreestanding", "-nostdlib",
+             "-static", "-fuse-ld=lld", "-Wl,-e,_start", *sources, client, "tests/linux_start.S",
+             "-o", "guest"], work)
+        run(["qemu-aarch64", "guest"], work, rc=rc)
+        return sha256((work / "guest").read_bytes()).hexdigest()
+
+    before = execute(0)
+    for old, new, code in [("out.red != 2", "out.red != 0", 1),
+                           ("--m.capacity", "++m.capacity", 2),
+                           ("4294967295LL", "2147483647LL", 3),
+                           ("4, 75) != 7", "4, 75) != 0", 4),
+                           ("venus_finger(NULL, 8) != -1", "venus_finger(NULL, 8) != 0", 5)]:
+        with mutant(work / client, old, new):
+            execute(code)
+    check(before == execute(0), "restored guest")
+    check(before == "15ec21d41a48b772a1d062222d489593293838f64fbb5f5b4b68861831429efb", "guest drift")
+    return before
+
+
+def inventory():
+    pins = {r["helper"]: r["arm64_coff"] for r in evidence.report()["helpers"]}
+    pins.update({name: entry[2] for name, entry in EXTRA.items()})
+    check(len(pins) == 13 and set(pins) == {p.stem for p in ROOT.glob("tools/*.c")}, "coverage")
+    return pins
+
+
+def main():
+    check(bundle() == BUNDLE, "source inventory")
+    rows = scope()
+    pins = inventory()
+    with TemporaryDirectory() as tmp:
+        work = Path(tmp).resolve()
+        diagnostic = windows(work, pins)
+        with redirect_stdout(sys.stderr):
+            guest = linux(work, pins)
+    check(bundle() == BUNDLE, "source drift")
+    print(json.dumps(dict(features=rows, bundle_sha256=BUNDLE, arm64_coff=pins, linux_arm64_elf=guest,
+                          linux_x64="PASS", qemu_user="PASS", pe_link="BLOCKED",
+                          diagnostic=diagnostic, wdk="NOT_ATTEMPTED", windows="NOT_RUN"),
+                     sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
