@@ -8,6 +8,8 @@ The [combined diagnostic](research/suite.md) joins all 68 rows and compiles the 
 
 The standalone [A06 GPIO comparison](research/gpio-domain.md) checks GIO0 pin numbering against the Linux controller domain.
 
+The [audio wake comparison](research/audio-wake.md) checks GIO0 ActiveBoth polarity declarations and camera and PCIe pin references.
+
 ## Replay the earlier 18 public C helper matrices
 
 Use the [consolidated replay](research/current.md) for the earlier 68-row join and combined link diagnostic. The earlier eight-helper snapshot remains independently reproducible below.
