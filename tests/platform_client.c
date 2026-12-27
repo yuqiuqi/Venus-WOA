@@ -4,6 +4,7 @@
 #include "../tools/camera.h"
 #include "../tools/finger.h"
 #include "../tools/gpi.h"
+#include "../tools/gamut.h"
 #include "../tools/h4.h"
 #include "../tools/haptic.h"
 #include "../tools/layout.h"
@@ -56,5 +57,11 @@ int main(void)
     static const uint8_t empty[40] = {0};
     if (venus_camera_diff(empty, sizeof empty, 0) != 536)
         return 9;
+    static const uint8_t triangle[32] = {
+        0,0,0,1, 0,0,0,1, 0,0,0,0, 0,0,0,0,
+        0,0,0,4, 0,0,0,0, 0,0,0,0, 0,0,0,4
+    };
+    if (venus_white_inside(triangle, 32) != 1)
+        return 10;
     return 0;
 }
