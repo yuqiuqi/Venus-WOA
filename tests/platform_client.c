@@ -7,6 +7,7 @@
 #include "../tools/layout.h"
 #include "../tools/nfc.h"
 #include "../tools/panel.h"
+#include "../tools/pci_intx.h"
 #include "../tools/rtc.h"
 #include "../tools/storage.h"
 #include "../tools/swr.h"
@@ -45,5 +46,7 @@ int main(void)
     stamp[3] = 1;
     if (!venus_efi_calendar(stamp, sizeof stamp))
         return 6;
+    if (venus_pci_intx(NULL, 160, 1, 0) != -1)
+        return 7;
     return 0;
 }

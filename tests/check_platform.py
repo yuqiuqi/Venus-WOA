@@ -12,6 +12,8 @@ class Contract(unittest.TestCase):
         self.assertEqual([k for k, r in rows.items() if r["optional"]], ["P04"])
         self.assertTrue(all(r["physical"] == "NOT_TESTED" for r in rows.values()))
         self.assertEqual(rows["P06"]["helpers"], ["battery", "tm7"])
+        self.assertIn("pci_intx", rows["N01"]["helpers"])
+        self.assertIn("pci_intx", rows["A05"]["helpers"])
         self.assertEqual(rows["A10"]["helpers"], ["rtc"])
         self.assertEqual(rows["A11"]["helpers"], ["buttons"])
         self.assertEqual(rows["S07"]["helpers"], ["haptic", "gpi"])
