@@ -26,15 +26,17 @@ Use the [API](../../integration/touch_packet.h) with a known idle zero state, di
 
 Run `python3 -B -m integration.packets` in the pinned [Linux x64 environment](arm64-layout.md). The first test compile stopped at the absent header. The [oracle](../../integration/packets.py) uses the prior Python dictionary model and independent struct packing. The [C test](../../integration/test_packets.c) exercises the full decoder, transition and encoder chain. It compares 5,005 cases including 4,310 expected rejections, state preservation, every packet byte and surrounding sentinels. Additional checks cover nulls, lengths 0 through 64 and SIZE_MAX, maximum feature bytes, and two contacts across three packets. When ID 0 lifts, ID 9 remains second in that packet and becomes first in the next.
 
-Linux x64 GCC 14.2.0 with undefined, bounds-strict and object-size sanitizers and Linux AArch64 Clang 19.1.7 under QEMU user 10.0.13 each caught all 17 temporary mutations at expected test exits and passed after restoration. The freestanding Windows ARM64 object defines venus_touch_max and venus_touch_packet. It still requires venus_contact_frame, __security_cookie and __security_check_cookie. This integration client is outside the historical provider inventory.
+Review of 9f22e446db6e8169cf130552c1a2fddc5c7d2e34 exposed a zero-filled guard around the maximum feature. Appending a zero at index 2 inside a larger disposable test allocation survived on both architectures (exit 0). The test now initializes all 64 bytes to 0xa5 and checks the full unused tail. The same mutation now exits 4 on both architectures. No encoder change was required.
+
+Linux x64 GCC 14.2.0 with undefined, bounds-strict and object-size sanitizers and Linux AArch64 Clang 19.1.7 under QEMU user 10.0.13 each caught all 18 temporary mutations at expected test exits and passed after restoration. The freestanding Windows ARM64 object defines venus_touch_max and venus_touch_packet. It still requires venus_contact_frame, __security_cookie and __security_check_cookie. This integration client is outside the historical provider inventory.
 
 | Subject | SHA-256 |
 | --- | --- |
 | C source | e6e096f9b77719f7608288a192d0206fe90f392181dd5a8958d57012d2847f11 |
 | Header | 21308e322149b2bae89eca328ce3759b93e38881cc975586a05af66ad7e2323b |
 | Generated cases | 4c3c22fe49b2b702eec151909c54e23135e8ace773ad1ef666f352e3f0726b71 |
-| Linux AArch64 ELF | 487697a01023ceb839d2360d19f4ff31e8dbd57be6226602c28493f6754f3395 |
+| Linux AArch64 ELF | 92275dde706ee4d280fab44593063261f238499635795b18c824a0b1263193f2 |
 | ARM64 COFF | 854707068753b3a83cbd131fd5be7f4751081cc446327c92b79adcd1107e85cc |
-| Standard output | 384d1848741ca915e554bd47a22bba1d44be5d0c78616df1a81184db29186055 |
+| Standard output | f694e83374e090dd4e7b862af0ee9f9125af8810f7c257ec92863538b88193c1 |
 
 Still required are verified active touch dimensions and orientation, actual simultaneous capacity and continuity, FIFO framing and recovery, SPI and ACPI routing, a matching descriptor checked with the Windows HID parser, WDK build and separate runtime and board validation. No ledger gate changes.

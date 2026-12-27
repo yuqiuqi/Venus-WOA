@@ -23,7 +23,9 @@ static int same(const struct venus_contacts *a, const struct venus_contacts *b)
 
 int main(void)
 {
-    uint8_t buf[64] = {0};
+    uint8_t buf[64];
+    for (unsigned i = 0; i < sizeof buf; ++i)
+        buf[i] = 0xa5;
     struct venus_contacts state = {0};
     const struct venus_contacts idle = {0};
     const uint8_t down[8] = {0x13, 1};
@@ -41,11 +43,14 @@ int main(void)
             return 2;
     }
     for (unsigned i = 0; i < sizeof buf; ++i)
-        if (buf[i] || !same(&state, &idle))
+        if (buf[i] != 0xa5 || !same(&state, &idle))
             return 3;
-    if (venus_touch_max(buf + 1, 2) != 2 || buf[0] || buf[1] != 2 ||
-        buf[2] != 10 || buf[3])
+    if (venus_touch_max(buf + 1, 2) != 2 || buf[0] != 0xa5 || buf[1] != 2 ||
+        buf[2] != 10)
         return 4;
+    for (unsigned i = 3; i < sizeof buf; ++i)
+        if (buf[i] != 0xa5)
+            return 4;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         state = rows[i].before;
         for (unsigned j = 0; j < sizeof buf; ++j)

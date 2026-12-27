@@ -73,6 +73,7 @@ def exercise(work):
     for old, new, code in [
         ("length != 2", "length < 2", 2),
         ("length != 62", "length < 62", 2),
+        ("out[1] = 10;", "out[1] = 10; out[2] = 0;", 4),
         ("out[1] = 10", "out[1] = 9", 4),
         ("out[0] = 2", "out[0] = 1", 4),
         ("count > 10", "count >= 10", 5),
