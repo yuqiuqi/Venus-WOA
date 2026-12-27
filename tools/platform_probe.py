@@ -12,7 +12,7 @@ from . import evidence, link_check
 from .reverse_review import ROOT, mutant, run
 from .ufs import check, verify
 
-BUNDLE = "d09274765b4fa22926f77d0795aeabc16d363d22a611bb2b5ca28251c3baa247"
+BUNDLE = "1536521b7bb94112a1d9b810c67be9d5dcef3f58eccdfde69cc0491c13dfffde"
 # Additional C helpers beyond the original eight.
 EXTRA = {
     "nfc": ("venus_nfc_matches", ["N09"], "d715c2550547d3e020ba7822c4893644a287a0dbc4b1f40424a66b158ffb1206"),
@@ -25,6 +25,8 @@ EXTRA = {
     "pci_intx": ("venus_pci_intx", ["A05", "N01"],
                  "ea16d067dd58ff15118b717d63ba6f07ed695a64ad51900cf4e50b246d6aeb94"),
     "h4": ("venus_h4_prefix", ["N02"], "1a180a4661aa07f2e3f5b6e55f451d669a24787068c45cb53fc1845155d19af9"),
+    "camera": ("venus_camera_diff", ["C01", "C02", "C03", "C04", "C05", "C06"],
+               "d55afd0b39bffb7cf875dabb45346db55f7906b824d574755559b2d98d5f488d"),
 }
 
 
@@ -117,18 +119,19 @@ def linux(work, names):
                            ("venus_finger(NULL, 8) != -1", "venus_finger(NULL, 8) != 0", 5),
                            ("stamp[3] = 1", "stamp[3] = 0", 6),
                            ("160, 1, 0) != -1", "160, 1, 0) != 0", 7),
-                           ("event + 3, 1) != -2", "event + 3, 1) != -1", 8)]:
+                           ("event + 3, 1) != -2", "event + 3, 1) != -1", 8),
+                           ("!= 536", "!= 0", 9)]:
         with mutant(work / client, old, new):
             execute(code)
     check(before == execute(0), "restored guest")
-    check(before == "f077549de9055c0a178f73cac11ff1f8187c3096a90f1d1915156d5c70f63c4b", "guest drift")
+    check(before == "2427dfa8db1d83b9713a5f3f31b55428891861b98763f7166b4abb2d7d9a83aa", "guest drift")
     return before
 
 
 def inventory():
     pins = {r["helper"]: r["arm64_coff"] for r in evidence.report()["helpers"]}
     pins.update({name: entry[2] for name, entry in EXTRA.items()})
-    check(len(pins) == 16 and set(pins) == {p.stem for p in ROOT.glob("tools/*.c")}, "coverage")
+    check(len(pins) == 17 and set(pins) == {p.stem for p in ROOT.glob("tools/*.c")}, "coverage")
     return pins
 
 
