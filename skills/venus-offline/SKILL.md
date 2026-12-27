@@ -32,3 +32,13 @@ Require the intended assertion failure for each mutant. Exceptions and timeouts 
 ## Independent reviewer
 
 Compare the exact candidate against pinned main. Freeze the candidate before review. Report specific reproducer, violated contract, safety impact and minimal fix. Three consecutive independent clean reviews of unchanged bytes and completed exact-head GitHub review are required for a PR. Local checks grant no authority to publish, dispatch a workflow or merge. Keep all 68 physical rows NOT_TESTED until separate authorization and evidence.
+
+## Research an uncertain binding
+
+Before proposing a resource or behavior, trace the exact board, hardware revision and firmware build through manufacturer specifications, pinned kernel and UEFI sources, the Windows API contract and maintained community implementations where available. Check upstream maintenance and license at the revision used. If device expertise or evidence is missing, investigate and name the unresolved dependency. Never fill it with another board's ACPI, panel, voltage, charging or thermal settings.
+
+Record paths, links, revision and blob IDs or digests, license limits, contrary evidence, a reproducible check and which conclusion each source can support. Distinguish product specifications, generic SoC declarations, board declarations, installed tables, builds and runtime observations. A repository target or an upstream status table cannot qualify a driver.
+
+For public video leads record URL, channel, publication date, access level, board and OS identity, timestamps and exactly what was observable. Label descriptions and thumbnails separately from watched footage. A different board or an unidentified OS supplies no Venus runtime evidence. Even exact-board footage is a lead pending matching provenance and independently authorized acceptance. Never run posted installers or import settings from a demonstration.
+
+See the [display comparison](../../docs/research/display-crosscheck.md) for an example. Measure progress by a reproduced finding, resolved dependency or narrowed blocker. Never infer compatibility from the number of pull requests or passing simulations.
