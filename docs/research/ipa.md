@@ -40,6 +40,8 @@ Run `python3 -B -m platform_checks.ipa.replay` in the [pinned environment](aggre
 
 The first compile lacked the helper. The first mutation pass stopped on an ambiguous trigger-bit replacement also matching the wrapper bit. Scoping the edit to the assignment and adding reverse adjacency yielded 575 Python oracle records, 144 fixed-field bit flips and length and null cases. GCC with sanitizers on Linux x64 and QEMU AArch64 user mode each caught all 25 mutants and passed after restoration. Freestanding Windows-target ARM64 COFF has one external definition and no undefined symbols. WDK linking, Windows enumeration, signed modem provisioning, carrier service and all physical checks remain pending.
 
+Reordering oracle rows two and three initially changed the oracle and ELF digests without failing the replay. The corrected gate enforces the source, oracle, unmutated guest ELF and COFF pins below. It rejects an altered byte in each and the same oracle reorder. A different toolchain may therefore fail the gate. The stdout hashes are separate regression receipts.
+
 | Artifact | SHA-256 |
 | --- | --- |
 | ipa.c | `8edab24079d1ac18891d1fe8c95bb4ca18c6264636bcda8d4342eacaa3cd6b6a` |

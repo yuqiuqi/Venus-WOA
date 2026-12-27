@@ -160,15 +160,38 @@ def private(samples, merged, source):
     print("Four trees, DSDT and generic DTS, 48 negatives")
 
 
+PINS = {
+    "ipa.c": "8edab24079d1ac18891d1fe8c95bb4ca18c6264636bcda8d4342eacaa3cd6b6a",
+    "oracle": "a8543a7d2965a915ecc9700edb098a1706a20d9d3c04dfa0d30d500706e27f7d",
+    "ELF": "c963982f620603ddc9f257302c78228793c47b41fd13855d14a7de822a9c0807",
+    "COFF": "b4aa39a9f55ec1322727e286500f5b5b93ba558795e37f241e644714eb65be3b",
+}
+
+
+def pinned(name, data):
+    def compare(candidate):
+        digest = sha256(candidate).hexdigest()
+        check(digest == PINS[name], f"{name} drift: {digest}")
+        return digest
+
+    result = compare(data)
+    reject(compare, data[:-1] + bytes([data[-1] ^ 1]))
+    return result
+
+
 def matrix(work):
     check(platform.system() == "Linux" and platform.machine() == "x86_64", "host")
     for name in ("ipa.c", "matrix.c"):
         (work / name).write_bytes(boot.read(ROOT / "platform_checks/ipa", name))
     (work / "linux_start.S").write_bytes(boot.read(ROOT / "tests", "linux_start.S"))
+    pinned("ipa.c", (work / "ipa.c").read_bytes())
     vectors = "".join(emit()).encode("ascii")
     check(expected(SAMPLE) == 124 and vectors.count(b"\n") == 575, "oracle")
+    lines = vectors.splitlines(keepends=True)
+    lines[1], lines[2] = lines[2], lines[1]
+    print("Oracle", pinned("oracle", vectors))
+    reject(lambda data: pinned("oracle", data), b"".join(lines))
     (work / "oracle.inc").write_bytes(vectors)
-    print("Oracle", sha256(vectors).hexdigest())
     flags = ["-O2", "-Wall", "-Wextra", "-Werror", "-std=c11"]
     host = ["gcc", "-fsanitize=undefined,bounds-strict,object-size", "-fno-sanitize-recover=all"]
     guest = ["clang", "--target=aarch64-linux-gnu", "-ffreestanding"]
@@ -183,6 +206,8 @@ def matrix(work):
                              "ipa.c", "guest.o", "linux_start.S", "-o", "guest"], work)
         elf = (work / "guest").read_bytes()
         architecture(elf, 183)
+        if code == 0:
+            pinned("ELF", elf)
         run(["qemu-aarch64", "guest"], work, rc=code)
         return sha256(elf).hexdigest()
 
@@ -227,7 +252,7 @@ def matrix(work):
     symbols = run(["llvm-nm", "--extern-only", "--defined-only", "--just-symbol-name",
                    "ipa.obj"], work)
     check(symbols.split() == ["venus_ipa_resources"], "exports")
-    print("Windows-target ARM64 COFF", sha256(obj).hexdigest())
+    print("Windows-target ARM64 COFF", pinned("COFF", obj))
 
 
 if __name__ == "__main__":
