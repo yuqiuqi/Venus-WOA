@@ -14,6 +14,7 @@ The [GPIO bank check](research/gpio-banks.md) preserves repeated interrupt entri
 
 The [video resource comparison](research/video.md) checks GPU0 video and panel reset descriptors against the four device trees.
 The [codec screen](research/codec.md) checks five static Lahaina video limits for six codec and direction pairs.
+The [HFI comparator](research/hfi.md) separates initialization completion from exact agreement with those defaults.
 
 ## Replay the earlier 18 public C helper matrices
 
