@@ -8,7 +8,7 @@ The [record checker](../../validation/inspect_record.py) ties the identifying sy
 
 Microsoft's [PE and COFF specification](https://github.com/MicrosoftDocs/win32/blob/bc82a65f74ef2c4f2f44a3d7db5f7cfebfdc3583/desktop-src/Debug/pe-format.md), Git blob `9d81b6b3ee7a65f171981a698984be200b9fa37a`, defines the file header, section headers, characteristics, symbols, auxiliary entries and string table. [CC BY 4.0](https://github.com/MicrosoftDocs/win32/blob/bc82a65f74ef2c4f2f44a3d7db5f7cfebfdc3583/LICENSE). The narrower acceptance rules below are original project policy for trusted, fresh, data-only probes.
 
-- Require machine 0xAA64, no optional header, 1–128 sections and 1–4096 symbol slots including auxiliary records. Reject out-of-range or overlapping nonempty section payloads, nonempty code or executable sections, relocations and line tables. Require a terminal string table with bounded referenced names.
+- Require machine 0xAA64, zero file characteristics, no optional header, 1–128 sections and 1–4096 symbol slots including auxiliary records. Reject out-of-range or overlapping nonempty section payloads, nonempty code or executable sections, relocations and line tables. Require a terminal string table with bounded referenced names.
 - Require one .vabi section containing only the independently pinned layout bytes. Allow initialized read-only data with explicit COFF alignment from 4 to 8192 bytes. Require the selected external marker at offset zero in that section, with no other external in the section. Synthetic expects exactly three companion names. Installed expects none.
 - This is a focused structural observation. It skips auxiliary record contents and does not interpret directives, unrelated symbol values or unrelated data. BigObj, link-time optimization, debug or alternate compiler layouts can fail these checks. Investigate rejected layouts independently before extending the profile.
 
@@ -30,14 +30,16 @@ The checker itself uses the Python standard library. A future separately authori
 2. Substituting the installed marker initially passed despite three remaining synthetic external symbols. The regression now requires their rejection. Altering the symbol classes as well can imitate the expected inventory, so even that fixture must report UNVERIFIED for headers.
 3. Putting new files inside the pinned ABI directory caused the portfolio command to reject input drift. Moving the inspector and its tests outside that directory restored the previous static JSON byte for byte without changing pins.
 
-Six tests cover all 966 proper prefixes of the synthetic object, each of 92 single-byte record changes, malformed fields, CLI status and independent LLVM observations. Six disposable checker mutations each accepted their targeted bad object. The original rejected the same input before and after every mutation. Both runs reproduced the mutation log. No ARM execution is involved in this host-only inspection.
+4. Independent review found that an image flag in the COFF file header went unchecked. Both the executable-image and DLL flag fixtures reproduced the issue. The checker now requires zero file characteristics for this narrow profile. Other compiler flag combinations need independent review.
+
+Six tests cover all 966 proper prefixes of the synthetic object, each of 92 single-byte record changes, malformed fields, CLI status and independent LLVM observations. Seven disposable checker mutations each accepted their targeted bad object. The original rejected the same input before and after every mutation. Both runs reproduced the mutation log. No ARM execution is involved in this host-only inspection.
 
 | Evidence | SHA-256 |
 | --- | --- |
 | Synthetic object | `86dae2bc7af50546878049853fce4cf0404d962be09b9993fae049ac97d1afb0` |
 | Record | `2527b46559d23de3eb8c941aa5ba7d1e8780ef4c186b417edbf83c7d88cc1109` |
-| Inspector | `58d9a8630850325e258ef71bf80e96e5f3b33423d8351ab783b3368af888900e` |
-| Test source | `768dcf9889b4e80b3146f8807603adba2fbc061f0c21b3fc95c61d39241bc835` |
-| Test stdout | `ea726fe82402cef89c3f95d9a2d2b6833986a18b8a5863275aa1b0ba363aa9d2` |
+| Inspector | `3a88240bcca6576b114e4bd85367f1d771ee965a687b98b7a510cec5f2a72357` |
+| Test source | `e2a6450123ca426c7f7954cbdba258ae45f8d1ae367d5c5f4a97b091f7827d58` |
+| Test stdout | `31fd632879750e8cf029950b35d7e1deed846d3a3f901fc7960c0cdc15cc3474` |
 
 The [native toolchain blocker](windows-replay.md) and [full link failure](portfolio.md) remain open. No WDK validation, Windows execution or physical acceptance follows from this check.

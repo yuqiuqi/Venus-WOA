@@ -63,7 +63,8 @@ class Record(unittest.TestCase):
         s, y = self.section, self.symbol
         for off, value in [
             (0, b"\x64\x86"), (2, b"\0\0"), (8, pack("<I", 375)),
-            (12, b"\xff"*4), (16, b"\x01"), (s, b".other"),
+            (12, b"\xff"*4), (16, b"\x01"), (18, b"\x02"), (19, b"\x20"),
+            (s, b".other"),
             (20, b".vabi\0\0\0"), (s+16, b"["), (s+20, pack("<I", 300)),
             (s+20, b"\xff"*4), (s+24, b"\x01"), (s+32, b"\x01"),
             (s+39, b"\xc0"), (s+39, b"\x60"), (s+39, b"\0"),
@@ -121,6 +122,7 @@ class Record(unittest.TestCase):
                                   cwd=self.work, input=blob, capture_output=True, timeout=15)
 
         for old, new, offset, value, reason in [
+            ("characteristics == 0", "characteristics >= 0", 18, 2, "file characteristics"),
             ("machine == 0xaa64", "machine != 0", 0, 0x65, "ordinary ARM64 COFF"),
             ("0x40000040 |", "0xc0000040 |", self.section+39, 0xc0, "record flags"),
             ("digest == RECORD", "digest != RECORD", 376, 9, "record digest"),

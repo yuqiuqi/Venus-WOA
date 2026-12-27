@@ -18,8 +18,9 @@ def require(condition, reason):
 def inspect(data, profile):
     require(profile in MARKERS, "profile")
     require(20 <= len(data) <= MAX_BYTES, "extent")
-    machine, sections, _, table, count, optional, _ = unpack_from("<HHIIIHH", data)
+    machine, sections, _, table, count, optional, characteristics = unpack_from("<HHIIIHH", data)
     require(machine == 0xaa64 and optional == 0, "ordinary ARM64 COFF")
+    require(characteristics == 0, "file characteristics")
     require(1 <= sections <= 128 and 1 <= count <= 4096, "inventory")
     start = 20 + 40*sections
     strings = table + 18*count
