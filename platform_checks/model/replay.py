@@ -107,7 +107,9 @@ def inspect(data):
                   "struct { __le32 property; char model[BATTMGR_STRING_LEN]; } strval;",
                   "static void qcom_battmgr_sm8350_callback(",
                   "payload_len = len - sizeof(struct pmic_glink_hdr);",
-                  "case BATTMGR_BAT_PROPERTY_GET:", "if (property == BATT_MODEL_NAME)",
+                  "if (payload_len < sizeof(__le32)) {", "return; } switch (opcode) {",
+                  "case BATTMGR_BAT_PROPERTY_GET:", "property = le32_to_cpu(resp->intval.property);",
+                  "if (property == BATT_MODEL_NAME)",
                   "payload_len != sizeof(resp->strval)", "payload_len != sizeof(resp->intval)",
                   "case BATT_MODEL_NAME:", "case BATT_TTF_AVG:", "case BATT_TTE_AVG:")
 
@@ -119,11 +121,12 @@ def private(folder):
         ("qti_battery_charger.c", ["BATT_CHG_FULL,", "[BATT_MODEL_NAME]", "MAX_STR_LEN",
                                    "len == sizeof(*model_resp_msg)", "u32"]),
         ("qcom_battmgr.c", ["BATT_TTF_AVG", "[POWER_SUPPLY_PROP_MODEL_NAME]",
-                             "BATTMGR_STRING_LEN", "sizeof(resp->strval)", "sizeof(resp->intval)"]),
+                             "BATTMGR_STRING_LEN", "if (payload_len < sizeof(__le32))",
+                             "sizeof(resp->strval)", "sizeof(resp->intval)"]),
     ]:
         for token in markers:
             reject(inspect, {**sources, key: sources[key].replace(token, "changed")})
-    print("Four pinned text inputs, ten altered-source rejections. Profile unresolved.")
+    print("Four pinned text inputs, eleven altered-source rejections. Profile unresolved.")
 
 
 PINS = {
