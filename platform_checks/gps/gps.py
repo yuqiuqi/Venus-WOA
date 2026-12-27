@@ -5,9 +5,9 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
-from . import boot, interfaces, ufs
-from .reverse_review import run
-from .ufs import check
+from tools import boot, interfaces, ufs
+from tools.reverse_review import run
+from tools.ufs import check
 
 DIGEST = "22f79a10497132a4467a92474700159e3ed5b99ed2a39fcb21d169e41d3822e7"
 CLIENTS = (15063, 16299, 19045, 22000, 22621, 22631, 26100)

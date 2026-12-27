@@ -1,6 +1,6 @@
 # N08 | GPS enumeration and reflector prerequisites
 
-The [interface inventory](audio-radio.md) found a literal ARM64 hardware ID. This [narrower check](../../tools/gps.py) follows its manufacturer, install, reflector and UMDF references. It also checks a separate GPS status declaration and one additional dependency level. All observations concern reference files only.
+The [interface inventory](audio-radio.md) found a literal ARM64 hardware ID. This [narrower check](../../platform_checks/gps/gps.py) follows its manufacturer, install, reflector and UMDF references. It also checks a separate GPS status declaration and one additional dependency level. All observations concern reference files only.
 
 ## Binding evidence
 
@@ -22,20 +22,22 @@ Use Linux, Python 3.12 and iASL 20250404. The first two commands are public. The
 
 ~~~sh
 python3 -B -m unittest discover -s tests -p check_gps.py
-python3 -B -m tools.mutate_gps
-python3 -B -m tools.gps /path/to/private-samples /path/to/private-inf
-python3 -B -m tools.mutate_gps --private /path/to/private-samples /path/to/private-inf
+python3 -B -m platform_checks.gps.mutate_gps
+python3 -B -m platform_checks.gps.gps /path/to/private-samples /path/to/private-inf
+python3 -B -m platform_checks.gps.mutate_gps --private /path/to/private-samples /path/to/private-inf
 ~~~
 
 Both inputs are SHA-256 checked before their respective projections. Only simple directives in the pinned sections and exact normalized device and scope bodies are compared. No general INF parsing, section ranking, registry interpretation, AML evaluation, SetupAPI execution or driver modeling. No platform binary is produced.
 
-The initial tests failed with the module absent. The first private run stopped on a mismatched local basename. With the inventory basename the report reproduced. Tests cover 28 architecture, identifier and build combinations plus uncertain builds and ambiguous text. After the original projections pass, 13 INF and seven disassembly token substitutions must fail. Each substitution changes all occurrences of one token in memory. Eight public and four private source mutants were detected in disposable copies with zero survivors. The original report repeated after restoration.
+The initial tests failed with the module absent. The first private run stopped on a mismatched local basename. With the inventory basename the report reproduced. The first review found that adding modules under tools changed the pinned helper inventory. The joined report failed its source check. Moving the modules to platform_checks/gps restored the exact original report without changing inventory pins. Recheck with `python3 -B -m integration.joined` and `python3 -B -m unittest integration.check_joined`.
+
+Tests cover 28 architecture, identifier and build combinations plus uncertain builds and ambiguous text. After the original projections pass, 13 INF and seven disassembly token substitutions must fail. Each substitution changes all occurrences of one token in memory. Eight public and four private source mutants were detected in disposable copies with zero survivors. The original report repeated after restoration.
 
 | Evidence | SHA-256 |
 | --- | --- |
 | Original INF | 22f79a10497132a4467a92474700159e3ed5b99ed2a39fcb21d169e41d3822e7 |
 | Original DSDT | e474748af8de9acbe3a58d9d472241a9bcec936e39bd777fd7349f894df56266 |
-| gps.py | 4cd387ed49f41a3ba4a445992bc01807c9093a9f618b7bb60229c114c0d72b5c |
-| mutate_gps.py | 00c8a785adc038b78be3b11a60e2bd1f201543f05a0bee4a83958a7ea8f3751e |
-| check_gps.py | 0756b4c10d642082bed23375f3c4ff0da7da6e2341241b59f2d4f1deb3afa92e |
+| gps.py | 61e91318af2e056383663e51e503b9e88475440a91f303ff64d6c2996d53fe0f |
+| mutate_gps.py | 621a20130a5195f388c647a4700591c975e451f86fa6f20f29c9d525fe6d0fc3 |
+| check_gps.py | 473d64e4de3c14d5bc1aa3e6e1c09c3839c6eb8b9ca18a1df1de1a7f5d531851 |
 | Private JSON stdout | cfa5243ff61c5ea7f222124daeba39d98075bb7a629741723a12d193e9ace32a |

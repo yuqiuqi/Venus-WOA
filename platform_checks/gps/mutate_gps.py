@@ -4,8 +4,8 @@ from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 
-from .reverse_review import PY, ROOT, mutant, run
-from .ufs import check
+from tools.reverse_review import PY, ROOT, mutant, run
+from tools.ufs import check
 
 PUBLIC = [
     ("build >= MINIMUM", "build > MINIMUM"),
@@ -30,9 +30,10 @@ def replay(inputs):
         root = Path(tmp)
         (root / "tools").mkdir()
         (root / "tests").mkdir()
-        for p in [*ROOT.glob("tools/*.py"), ROOT / "tests/check_gps.py"]:
+        (root / "platform_checks/gps").mkdir(parents=True)
+        for p in [*ROOT.glob("tools/*.py"), *ROOT.glob("platform_checks/gps/*.py"), ROOT / "tests/check_gps.py"]:
             copyfile(p, root / p.relative_to(ROOT))
-        target = root / "tools/gps.py"
+        target = root / "platform_checks/gps/gps.py"
         public = PY + ["unittest", "discover", "-s", "tests", "-p", "check_gps.py"]
         run(public, root)
         for before, after in PUBLIC:
@@ -40,7 +41,7 @@ def replay(inputs):
                 result = run(public, root, rc=1)
                 check("AssertionError" in result and "errors=" not in result, "unexpected failure")
         if inputs:
-            private = PY + ["tools.gps", *(str(p.resolve()) for p in inputs)]
+            private = PY + ["platform_checks.gps.gps", *(str(p.resolve()) for p in inputs)]
             expected = run(private, root)
             for before, after, token in PRIVATE:
                 with mutant(target, before, after):

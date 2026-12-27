@@ -2,7 +2,7 @@
 from itertools import product
 import unittest
 
-from tools import gps
+from platform_checks.gps import gps
 
 
 class GPS(unittest.TestCase):
