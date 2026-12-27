@@ -43,7 +43,8 @@ class Portfolio(unittest.TestCase):
             p.report(True)
 
     def test_provider(self):
-        p.provider(CompletedProcess([], 1, b"", p.MISSING), False)
+        observed = p.provider(CompletedProcess([], 1, b"", p.MISSING), False)
+        self.assertEqual(observed, p.sha256(p.MISSING).hexdigest())
         for rc, out, err, exists in [(0, b"", p.MISSING, False), (1, b"extra", p.MISSING, False),
                                      (1, b"", p.MISSING, True), (1, b"", p.MISSING+b"x", False),
                                      (1, b"", b"", False)]:
@@ -51,8 +52,15 @@ class Portfolio(unittest.TestCase):
                 p.provider(CompletedProcess([], rc, out, err), exists)
 
 
+    def test_missing_observation(self):
+        old = (p.j.p.prior.LINK, p.SUBSET, 59, 62, 6, 5)
+        for value in (old, old + ("altered",)):
+            with patch.object(p, "exercise", return_value=(value, (p.HOST, p.GUEST, 42))):
+                with self.assertRaises(ValueError):
+                    p.report(True)
+
     def test_combined_receipts(self):
-        win = (p.j.p.prior.LINK, p.SUBSET, 59, 62, 6, 5)
+        win = (p.j.p.prior.LINK, p.SUBSET, 59, 62, 6, 5, p.sha256(p.MISSING).hexdigest())
         linux = (p.HOST, p.GUEST, 42)
         with patch.object(p, "exercise", return_value=(win, linux)):
             data = p.report(True)

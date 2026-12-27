@@ -27,7 +27,9 @@ python3 -B -m integration.portfolio --combined > combined.json 2> results.log
 sha256sum static.json combined.json results.log
 ```
 
-Omitting zones.obj from the new five-object group must leave exactly one unresolved reference from venus_zone_snapshot to venus_zone_pair. Restoring the provider gives a temporary ARM64 DLL with five exports, zero entry point and no imports. The DLL is never loaded or shipped. Four unit tests cover row mapping, changed pins, incomplete receipts and the missing-provider failure including unexpected output or success.
+Omitting zones.obj from the new five-object group must leave exactly one unresolved reference from venus_zone_snapshot to venus_zone_pair. Restoring the provider gives a temporary ARM64 DLL with five exports, zero entry point and no imports. The DLL is never loaded or shipped. Five unit tests cover row mapping, changed pins, incomplete receipts and the missing-provider failure including unexpected output or success.
+
+Independent review identified a missing observation in the initial six-field Windows receipt. The new regression reproduced acceptance of that receipt. The provider check now returns the observed stderr digest and the report requires it as a seventh field. A missing or altered digest fails closed.
 
 The 101 Linux translation units plus dispatch exercise 42 synthetic matrix entry points. Each inverted dispatch must return its own index. Both the sanitized native x64 run and QEMU AArch64 user-mode run killed 42 of 42 dispatch mutants and restored their original executable hashes. This tests dispatch sensitivity only. No Windows execution, SM8350 simulation, driver loading or physical testing took place.
 

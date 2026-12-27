@@ -72,6 +72,7 @@ def bundle():
 def provider(result, exists):
     check(result.returncode == 1 and not exists and result.stdout == b"" and
           result.stderr == MISSING, "zone provider diagnostic")
+    return sha256(result.stderr).hexdigest()
 
 
 def windows(work):
@@ -110,7 +111,7 @@ def windows(work):
     verify(diagnostic.encode(), j.p.prior.LINK)
     subset = ["/out:extension.dll"] + ["/export:"+x for x in sorted(exports)] + group
     output = work/"extension.dll"
-    provider(attempt(subset), output.exists())
+    missing = provider(attempt(subset), output.exists())
     run(base + subset + ["zones.obj"], work)
     image = read(output)
     verify(image, SUBSET)
@@ -121,7 +122,7 @@ def windows(work):
           "AddressOfEntryPoint: 0x0\n" in info and "Import {" not in info and
           info.count("Export {") == 5 and names == sorted(exports), "PE profile")
     return (sha256(diagnostic.encode()).hexdigest(), sha256(image).hexdigest(),
-            len(objects), len(functions), len(group)+1, len(names))
+            len(objects), len(functions), len(group)+1, len(names), missing)
 
 
 def linux(work):
@@ -169,14 +170,14 @@ def report(combined=False):
     data = baseline()
     if combined:
         receipt = exercise()
-        expected = (j.p.prior.LINK, SUBSET, 59, 62, 6, 5)
+        expected = (j.p.prior.LINK, SUBSET, 59, 62, 6, 5, sha256(MISSING).hexdigest())
         check(receipt == (expected, (HOST, GUEST, 42)), "combined receipts")
         data["combined"] = dict(arm64_objects=59, requested_functions=62, pe_link="BLOCKED",
                                 blockers=["__security_check_cookie", "__security_cookie"],
                                 providers={"pair": ["gpio"], "capacity": ["battery"],
                                            "first": ["buttons", "polarity"], "thermal": ["zones"]},
                                 affected=["usb_irq", "haptic"], link_diagnostic_sha256=j.p.prior.LINK,
-                                missing_provider_sha256={"zones": sha256(MISSING).hexdigest()},
+                                missing_provider_sha256={"zones": receipt[0][-1]},
                                 subset_sha256=SUBSET, subset_objects=6, subset_exports=5,
                                 linux_native=HOST, linux_qemu_user=GUEST,
                                 dispatch_mutants_killed_per_target=42, wdk="NOT_ATTEMPTED",
