@@ -14,11 +14,16 @@ from tools.reverse_review import ROOT
 from tools.ufs import check, verify
 
 PINS = (
-    ("adcb75a632b57bd2f6c93e61bef303b1b0dbe1b8", "a06b181d898badec8f495e9adbac71957a38752eed1803a534baee7116b3f67b"),
-    ("395096b33dd58958b3d01fa7c7aa0b01b3c77dc9", "6d54ebea7ddb2218d6029a6956951b8dba9379eec1842a1a43879895cad07206"),
-    ("79e90d1a3836fe2477b51089e5c4f2743c7171a2", "3da76509d508a776fb921e798c29e47aa886f5044a63db30e2553f8fc2c5954f"),
-    ("f880b920328e50490b070b89284256c44f0d5dfb", "bc946d0ddcbc4addfc1550d78b504faf9920a16e80697490e730efe0ab806731"),
-    ("b15ff64d04a3b7ba3bc11d554f899c751ccf6435", "0772bf6e82dabc89499b9ed3d82cc6d6e818e85f27c9c4c9655d2b405e08cbf1"),
+    ("adcb75a632b57bd2f6c93e61bef303b1b0dbe1b8", "37869810c24f7918d67af92cd0321a06fc2c61db",
+     "a06b181d898badec8f495e9adbac71957a38752eed1803a534baee7116b3f67b"),
+    ("395096b33dd58958b3d01fa7c7aa0b01b3c77dc9", "baa97dcc67ffd3e416b82c6163f7718c7ce9cc13",
+     "6d54ebea7ddb2218d6029a6956951b8dba9379eec1842a1a43879895cad07206"),
+    ("79e90d1a3836fe2477b51089e5c4f2743c7171a2", "6fc4b1acc5146246fdb74aa1350033fb736c8741",
+     "3da76509d508a776fb921e798c29e47aa886f5044a63db30e2553f8fc2c5954f"),
+    ("f880b920328e50490b070b89284256c44f0d5dfb", "848721a522b999e9877d511fb21472135da7e3a3",
+     "bc946d0ddcbc4addfc1550d78b504faf9920a16e80697490e730efe0ab806731"),
+    ("b15ff64d04a3b7ba3bc11d554f899c751ccf6435", "a62bc39a5138dab281c8221cd1dc19de1ed9882b",
+     "0772bf6e82dabc89499b9ed3d82cc6d6e818e85f27c9c4c9655d2b405e08cbf1"),
 )
 I2C = "Drivers/SOC/I2C/"
 APO = "Extensions/Audio/APO/"
@@ -31,8 +36,8 @@ BUS = {
 }
 
 
-def inventory(data, revision):
-    check(data["sha"] == revision and data['truncated'] is False, "tree identity")
+def inventory(data, revision, root):
+    check(data["sha"] in (revision, root) and data['truncated'] is False, "tree identity")
     result, seen = {}, set()
     for item in data["tree"]:
         path, oid = item["path"], item["sha"]
@@ -49,9 +54,9 @@ def inventory(data, revision):
     return result
 
 
-def snapshot(folder, revision, digest):
+def snapshot(folder, revision, root, digest):
     data = json.loads(boot.read(folder, revision+".json"))
-    result = inventory(data, revision)
+    result = inventory(data, revision, root)
     rows = sorted("%s\t%s\t%s\t%s\n" % (x["mode"], x["sha"], x.get("size", "-"), x["path"])
                   for x in data["tree"])
     verify("".join(rows).encode(), digest)

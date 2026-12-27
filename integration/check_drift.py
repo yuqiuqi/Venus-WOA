@@ -73,15 +73,17 @@ class Drift(unittest.TestCase):
     def test_tree(self):
         row = dict(type="blob", mode="100644", size=3, path="A.inf", sha="a"*40)
         data = dict(sha="b"*40, truncated=False, tree=[row])
-        self.assertEqual(drift.inventory(data, "b"*40), {"A.inf": ("a"*40, 3)})
+        self.assertEqual(drift.inventory(data, "b"*40, "c"*40), {"A.inf": ("a"*40, 3)})
+        self.assertEqual(drift.inventory(dict(data, sha="c"*40), "b"*40, "c"*40),
+                         {"A.inf": ("a"*40, 3)})
         for bad in [dict(data, truncated=True), dict(data, sha="a"*40),
                     dict(data, tree=[row, row]), dict(data, tree=[row, dict(row, path="a.inf")])]:
             with self.assertRaises(ValueError):
-                drift.inventory(bad, "b"*40)
+                drift.inventory(bad, "b"*40, "c"*40)
         for change in [dict(mode="120000"), dict(path="../a"), dict(sha="f"*39),
                        dict(size=-1), dict(size=True), dict(type="commit")]:
             with self.assertRaises(ValueError):
-                drift.inventory(dict(data, tree=[dict(row, **change)]), "b"*40)
+                drift.inventory(dict(data, tree=[dict(row, **change)]), "b"*40, "c"*40)
 
     def test_mutations(self):
         with TemporaryDirectory() as tmp:
@@ -94,6 +96,7 @@ class Drift(unittest.TestCase):
                 ("rollback", "r0 == r1 == r4", "r0 == r1", self.test_sequence),
                 ("rollback", "len(set(cats)) == 4", "True", self.test_sequence),
                 ("identity", "tuple(row) == tuple(candidate)", "tuple(row)[:3] == tuple(candidate)[:3]", self.test_identity),
+                ("inventory", 'data["sha"] in (revision, root)', 'True', self.test_tree),
                 ("inventory", "data['truncated'] is False", "True", self.test_tree),
                 ("inventory", "path.casefold() not in seen", "True", self.test_tree),
             ]:

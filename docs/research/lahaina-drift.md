@@ -30,14 +30,16 @@ Use Python 3.12.16 from a clean checkout. Only original checks, facts and synthe
 
 Run `python3 -B -m unittest integration.check_drift` for synthetic cases. For private replay use `python3 -B -m integration.drift FOLDER` with a trusted flat folder containing:
 
-* Five unchanged recursive tree JSON responses named by full revision followed by .json from the public GitHub git/trees endpoint with recursive=1. The checker pins SHA-256 over sorted mode, blob or tree ID, size or dash and path records with tab separators and LF endings. Other response metadata is ignored.
+* Five unchanged recursive tree JSON responses named by full commit ID followed by .json from the public GitHub git/trees endpoint with recursive=1. The checker pins SHA-256 over sorted mode, blob or tree ID, size or dash and path records with tab separators and LF endings. Use the commit ID or its corresponding root tree ID from PINS in the endpoint. The checker requires the matching response identifier, a false truncation flag and the same pinned inventory digest for either form.
 * Final-revision INF text files by basename for the 13 TSV paths and five BUS paths in the checker. Preserve the UTF-16LE BOM and line endings. Each file must match size and Git blob before parsing. The section walk is restricted to literal fields in these exact inputs. It cannot expand tokens, rank drivers or validate arbitrary INF files.
 
-The initial tests stopped at the missing module and later at the missing tuple comparator. Five tests now cover malformed metadata, ambiguous component references and all 32 synthetic tuples. They detected seven disposable mutations. Require successful exit and these SHA-256 values for stdout.
+The initial tests stopped at the missing module and later at the missing tuple comparator. Review of 3bb98c96a704a7aaa02b22d2767f91543b462599 exposed a response identity assumption. Requests by commit echoed commit IDs, but the original replay rejected all five equivalent root tree identifiers. I obtained the separate root IDs from the [Git commit API](https://docs.github.com/en/rest/git/commits#get-a-commit) and repeated the [tree requests](https://docs.github.com/en/rest/git/trees#get-a-tree) by those IDs. The corrected replay produced identical output with both sets of five responses. A different identifier still fails.
+
+Five tests now cover malformed metadata, ambiguous component references and all 32 synthetic tuples. They detected eight disposable mutations. Require successful exit and these SHA-256 values for stdout.
 
 | Replay | SHA-256 |
 | --- | --- |
-| Tests | 9abd6314502af13acee0ec73bed76475c467d3e6113a1b2b938f3e82cbde6629 |
+| Tests | 438bc6d5658f9c5c90cf796201fe6d88a37bbd50e0ad27eefaa9d188054d3684 |
 | Private | ea2b7e3ea935a1a147a7bbafcd0a96160f47cd7d14c29cd7b56709a6ee337cce |
 
 No target executable is generated. WDK build, runtime enumeration, clock voting and physical gates remain open.
