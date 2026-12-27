@@ -39,6 +39,9 @@ class Cases(unittest.TestCase):
         self.assertEqual(a.observe(chosen(b"a"*4095+b"\0")), "ABSENT")
 
     def test_nodes(self):
+        duplicate = "/elsewhere/"+VALUE[:-1].decode()+"@0"
+        with self.assertRaises(ValueError):
+            a.observe({**chosen(b"x=1\0"), duplicate: {}})
         for path in ("/chosen@0", "/elsewhere/"+VALUE[:-1].decode()+"@0"):
             with self.assertRaises(ValueError):
                 a.observe({**chosen(ITEM+b"\0"), path: {}})

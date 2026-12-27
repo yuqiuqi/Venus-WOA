@@ -35,11 +35,9 @@ def observe(tree):
         if key.replace(b"-", b"_") == primary:
             check(not present and key == primary and value == expected, "unexpected selector")
             present = True
-    if not present:
-        return "ABSENT"
     matches = [p for p in tree if p.rsplit("/", 1)[1].split("@", 1)[0] == leaf]
     check(matches == [MP], "ambiguous or missing leaf")
-    return "MP_REFERENCE"
+    return "MP_REFERENCE" if present else "ABSENT"
 
 
 def budget(hz, mdp):
