@@ -15,6 +15,11 @@ class Pins(unittest.TestCase):
                 ' }) Method (_STA, 0, NotSerialized) { If ((PRP0 == One)) { Return (0x0F) } '
                 'Else { Return (Zero) } } }')
         self.assertEqual(p.routes(text, 0), [181, 182, 183, 184])
+        swapped = text.replace("0x02,", "TEMP,").replace("0x03,", "0x02,").replace("TEMP,", "0x03,")
+        self.assertEqual(swapped.count("0x02,"), 1)
+        self.assertEqual(swapped.count("0x03,"), 1)
+        with self.assertRaisesRegex(ValueError, "hardwired pin"):
+            p.routes(swapped, 0)
         for old, new in [("PRP0 ==", "PRP1 =="), ("_SEG, Zero", "_SEG, One"),
                          ("QPPX", "OTHER"), ("0xB6", "0xB5"), ("0x03,", "0x02,"),
                          ("Zero, 0xB5", "One, 0xB5"), ("0xFFFFFFFF", "Zero")]:
