@@ -18,6 +18,8 @@ The [A03 and A01 memory audit](research/ddr.md) checks both DDR source branches 
 
 The [A01 and A03 pre-PI audit](research/handoff.md) traces stack calculations and memory descriptor selection before DXE.
 
+The [DXE conflict audit](research/gcd.md) follows these descriptors to the add-space check and distinguishes whole-request rejection from overlap size.
+
 ## Replay helper evidence
 
 Run these commands from a trusted Linux x64 checkout with LF line endings. Use the [pinned compiler and emulator environment](research/arm64-layout.md) and trusted PATH from the individual reports. Replay executes local code and compilers. It assumes an isolated, unchanged checkout and toolchain throughout.
