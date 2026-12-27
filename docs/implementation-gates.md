@@ -8,6 +8,8 @@ Use the [consolidated replay](research/current.md) for the current 68-row join a
 
 The standalone V02 and P07 audits for [clone observations](research/clone.md) and [ordinary connector notifications](research/ordinary.md) use separate synthetic matrices and leave that snapshot unchanged.
 
+The standalone [U04 analog switch audit](research/accessory.md) compares IC14 and CFSA with the pinned device trees.
+
 ## Replay helper evidence
 
 Run these commands from a trusted Linux x64 checkout with LF line endings. Use the [pinned compiler and emulator environment](research/arm64-layout.md) and trusted PATH from the individual reports. Replay executes local code and compilers. It assumes an isolated, unchanged checkout and toolchain throughout.
