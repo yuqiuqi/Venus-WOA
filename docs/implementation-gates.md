@@ -2,9 +2,13 @@
 
 The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c95cdd5d891f149b23f46a87c7779fd5d84/docs/offline-ledger.tsv) and its linked reports are the baseline. Use each row's NextEvidence for the feature-specific input. The [ARM64 helper experiment](research/arm64-layout.md) exercises arithmetic only. All driver stages remain NOT_BUILT, NOT_MODELED, NOT_RUN and NOT_TESTED.
 
-## Replay all 18 public C helper matrices
+## Combined diagnostic for 26 helpers
 
-Use the [consolidated replay](research/current.md) for the current 68-row join and combined link diagnostic. The earlier eight-helper snapshot remains independently reproducible below.
+The [combined diagnostic](research/suite.md) joins all 68 rows and compiles the 18 earlier helpers together with the eight standalone audits. The Windows-target link remains blocked.
+
+## Replay the earlier 18 public C helper matrices
+
+Use the [consolidated replay](research/current.md) for the earlier 68-row join and combined link diagnostic. The earlier eight-helper snapshot remains independently reproducible below.
 
 The standalone V02 and P07 audits for [clone observations](research/clone.md) and [ordinary connector notifications](research/ordinary.md) use separate synthetic matrices and leave that snapshot unchanged.
 
