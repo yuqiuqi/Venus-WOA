@@ -51,3 +51,15 @@ class Contract(unittest.TestCase):
              patch.object(p, "linux", return_value="guest"):
             with self.assertRaisesRegex(ValueError, "source drift"):
                 p.main()
+
+    def test_architecture(self):
+        x64 = b"\x7fELF\x02\x01\x01" + bytes(9) + b"\x03\x00\x3e\x00" + bytes(44)
+        arm = x64[:18] + b"\xb7\x00" + x64[20:]
+        p.architecture(x64, 62)
+        p.architecture(arm, 183)
+        for data in (arm, x64[:19], b"bad!" + x64[4:], x64[:4] + b"\x01" + x64[5:],
+                     x64[:5] + b"\x02" + x64[6:], x64[:16] + b"\x01" + x64[17:]):
+            with self.assertRaisesRegex(ValueError, "ELF architecture"):
+                p.architecture(data, 62)
+        with self.assertRaisesRegex(ValueError, "ELF architecture"):
+            p.architecture(x64, 183)

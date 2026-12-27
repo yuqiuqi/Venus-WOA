@@ -1,6 +1,7 @@
 """Offline integration only. No installation, PE execution or persistent images."""
 from contextlib import redirect_stdout
 import sys
+import platform
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -72,7 +73,15 @@ def windows(work, pins):
     return blocked(result, (work / "full.dll").exists())
 
 
+def architecture(data, machine):
+    """Require the expected little-endian ELF64 executable target before launch."""
+    check(len(data) >= 64 and data[:7] == b"\x7fELF\x02\x01\x01" and
+          int.from_bytes(data[16:18], "little") in (2, 3) and
+          int.from_bytes(data[18:20], "little") == machine, "ELF architecture")
+
+
 def linux(work, names):
+    check(platform.system() == "Linux" and platform.machine() == "x86_64", "Linux x64 host")
     sources = [f"tools/{name}.c" for name in names]
     for path in sources + ["tests/platform_client.c", "tests/linux_start.S"]:
         target = work / path
@@ -87,10 +96,12 @@ def linux(work, names):
         flags = ["-O2", "-std=c11", "-Wall", "-Wextra", "-Werror"]
         run(["gcc", *flags, "-fsanitize=undefined,bounds-strict,object-size",
              "-fno-sanitize-recover=all", *sources, client, "-o", "host"], work)
+        architecture((work / "host").read_bytes(), 62)
         run(["./host"], work, rc=rc)
         run(["clang", "--target=aarch64-linux-gnu", *flags, "-ffreestanding", "-nostdlib",
              "-static", "-fuse-ld=lld", "-Wl,-e,_start", *sources, client, "tests/linux_start.S",
              "-o", "guest"], work)
+        architecture((work / "guest").read_bytes(), 183)
         run(["qemu-aarch64", "guest"], work, rc=rc)
         return sha256((work / "guest").read_bytes()).hexdigest()
 
