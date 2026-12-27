@@ -18,6 +18,7 @@ The [HFI comparator](research/hfi.md) separates initialization completion from e
 The [graphics interval checker](research/adreno.md) retains partial and duplicate coverage across the GPU0 descriptors.
 The [A660 revision comparison](research/revision.md) tracks both observed patch levels and the PDC role mismatch.
 The [GPU0 revision check](research/hrv.md) separates the ACPI result from the updater field limits.
+The [GPIO pair comparison](research/pair.md) preserves differences between repeated declarations and tests a two-object ARM64 link.
 
 ## Replay the earlier 18 public C helper matrices
 
