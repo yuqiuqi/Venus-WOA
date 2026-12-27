@@ -21,25 +21,27 @@ UCSI declares 48 bytes at 0x808A0000. PMGK exposes a 384-bit GenericSerialBus fi
 | 4 | MSGI | 16 | 16 | reply 18 |
 | 5 | MSGO | 32 | 16 | before 32 |
 
-OPMR copies VERS, CCI, MSGI. PMGK.USBN copies VERS, MSGI, CCI before notifying UCSI. Neither sequence checks BSTA and BSIZ locally before those copies. This says nothing about lower-layer checks or atomicity. The [helper](../../platform_checks/ucopy/diff.c) requires stable, readable copies and no concurrent changes. It returns -1 on null or inexact sizes or outside the synthetic success profile (status zero, count 48). This profile is local test policy. Otherwise it returns the OR of mismatch bits. Zero only indicates matching bytes. Even a stale snapshot or unsupported version can match. Never pass live memory.
+OPMR copies VERS, CCI, MSGI. PMGK.USBN copies VERS, MSGI, CCI before notifying UCSI. Neither sequence checks BSTA and BSIZ locally before those copies. This says nothing about lower-layer checks or atomicity. The [helper](../../validation/ucopy/diff.c) requires stable, readable copies and no concurrent changes. It returns -1 on null or inexact sizes or outside the synthetic success profile (status zero, count 48). This profile is local test policy. Otherwise it returns the OR of mismatch bits. Zero only indicates matching bytes. Even a stale snapshot or unsupported version can match. Never pass live memory.
 
 ## Reproduce
 
 From the trusted root with Python 3.12.16, GCC 14.2.0, LLVM/LLD 19.1.7 and QEMU user 10.0.13 run the first command. The second additionally requires iASL 20250404 and the private inputs from the [partner audit](ucsi.md). It pins normalized device bodies and checks selected sequences and field offsets. The dispatch meaning and Microsoft rule were reviewed manually. No AML is executed.
 
 ```sh
-python3 -B -m platform_checks.ucopy.replay
-python3 -B -m platform_checks.ucopy.replay --private "$samples" "$merged" "$sources"
+python3 -B -m validation.ucopy.replay
+python3 -B -m validation.ucopy.replay --private "$samples" "$merged" "$sources"
 ```
 
 The initial C test failed syntax checking without diff.h. Adding the contract and implementation allowed the harness to compare a Python struct oracle with sanitized Linux x64 and static Linux ARM64 under QEMU. Both passed 2,001 cases with seed 144 including every single-bit flip across three snapshots, all 64 masks, both header sweeps and random triples. Separate guards exercise null, lengths 0 through 51 and SIZE_MAX. Both killed 12 of 12 temporary mutants with expected failure codes and passed after restoration. Private checks also reproduced four reciprocal endpoint pairs and rejected 16 topology faults.
+
+Regression at b427c06d0d884ee359df67080629e763d6034c86 failed in integration/requirements.py expand with inventory digest dc675ad0b4c7073c23d242aa0961c27a080d5b02a8231d773ca8c4cf0250041f. That snapshot includes even excluded C paths in platform_checks. Moving this standalone experiment to validation restored the original inventory without changing any pins. Repeating python3 -B -m integration.registers succeeded. Both replay outputs stayed byte-identical.
 
 SHA-256 receipts in this environment
 
 ```text
 ca237cc867be566f875aa733bd8647890f259ce4d53e7a728886267bd9986b94  diff.c
 d72578f2eafd86970913a607ec57c46037a8d6b3314c8b0c421046dfe2c839c8  diff.h
-b9ae71dfdc7946b9dcf0477e8e2daee7787d984b672005c0555dd80f371daea5  replay.py
+671dd79cabc2ce9b44befc8f51ba0479e2e0a1730e66e007a8c9df53ff1e8254  replay.py
 0349dfbdd0429a652d79d0af4133e1c643099cb1e36ecf7f26cd6fdb5f66c9c9  test_diff.c
 0d4f7995e364d50bcbdabadfad9509cce71bf839f28d3bbbcfcf8f10ec905040  frames.inc
 779a64f9a15f874c2e2ecc25e89b8a382151842d850754b430bc6464573ea808  Linux ARM64 test ELF

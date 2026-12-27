@@ -13,7 +13,7 @@ from tools.platform_probe import architecture
 from tools.reverse_review import ROOT, mutant, run
 from tools.ufs import check, verify
 
-BASE = "platform_checks/ucopy/"
+BASE = "validation/ucopy/"
 LAYOUT = Struct("<HHIQ16s16s")
 
 
