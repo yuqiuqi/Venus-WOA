@@ -67,9 +67,9 @@ def emit():
 
 PINS = {
     "notify.c": "815663a91bb0e1103dd430760d5d5413ab48f95b620dfa32b02318db37aea97d",
-    "matrix.c": "f08b8ba5d9a3e44dc2c12e60e58e298ded4e974f43d900b4264c1a75d51fe63e",
+    "matrix.c": "00ff1ab0eb6835b629b1a9d2931bf7cfca372c9d716b685c9ad4bff6b09fad66",
     "oracle": "b33d148b241d9bad2001bc2a7ddb702ae1068249ed3b79247a9f8c59e55c2dfb",
-    "ELF": "c7def755824f7bb672a2fc8d6a52fef071c720b77df67585fcc9922d2f225c47",
+    "ELF": "478ca5280df98655b7cf116b36e891e8b599e6af803af7c83e35a73be5172a89",
     "COFF": "c6ff87fdfae9adf01f4c44d1f8ce07f7c7a41380185c61331323dbc82a71439f",
 }
 
@@ -122,7 +122,7 @@ def matrix(work):
     for old, new, code in [
         ("count != 6", "count != 7", 1),
         ("count != 11", "count != 12", 1),
-        ("!v[0]", "v[0] == 9", 2),
+        ("!v[0] ||", "", 3),
         ("v[0] != v[1]", "v[0] == 0", 2),
         ("v[2] > 1", "v[2] > 2", 2),
         ("v[3] > 1", "v[3] > 2", 2),
@@ -138,8 +138,8 @@ def matrix(work):
         ("!v[7]", "v[7] == 16", 2),
         ("v[7] > 15", "v[7] > 16", 2),
         ("v[8] > v[9]", "v[8] >= v[9]", 2),
-        ("v[9] == UINT32_MAX", "v[9] == UINT32_MAX-1", 2),
-        ("v[10] == UINT32_MAX", "v[10] == UINT32_MAX-1", 2),
+        ("v[9] == UINT32_MAX ||", "", 2),
+        (" || v[10] == UINT32_MAX", "", 2),
         ("bits | 64", "64", 2),
         ("v[5] & ~v[7]", "v[5] != v[7]", 2),
         ("v[10] < v[8]", "v[10] <= v[8]", 2),

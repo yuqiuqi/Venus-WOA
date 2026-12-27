@@ -21,6 +21,9 @@ int main(void)
         if (venus_notify_delta(input,n) != expected)
             return 1;
     }
+    input[0] = input[1] = 0;
+    if (venus_notify_delta(input,6) != -1 || venus_notify_delta(input,11) != -1)
+        return 3;
     for (size_t i=0; i<sizeof cases/sizeof cases[0]; ++i)
         if (venus_notify_delta(cases[i].facts,cases[i].count) != cases[i].expected)
             return 2;
