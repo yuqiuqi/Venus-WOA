@@ -35,20 +35,20 @@ python3 -B -m validation.routes.replay --private "$samples" "$merged" "$texts"
 
 The [helper](../../validation/routes/audit.h) consumes detached host-order observations after the caller establishes the SMMU scope and component labels. Require all four distinct component/input keys, zero counts and flags, reference 48 and four distinct 16-bit outputs. Reject other shapes with -1. For 1–128 tuples, count matches per key using [masked matching](../../tools/storage.c). Each nibble records 0 for none, 1 for UFS, 2 for SD, 3 for another client or 4 for multiple tuples even with the same label. Read from the least significant nibble in table order. The results 0x0012 and 0x0210 differ even though both output sets match. No completeness, status, enablement or provider identity can be inferred from these arrays alone.
 
-The test first failed compilation without audit.h. The independent Python oracle sorts by key and compares individual unmasked bits. Public cases cover every permutation of four outputs crossed with every row order, invalid fields, duplicate mappings, ambiguous tuples and seed 148 random inputs. The private run adds two profiles for each of four trees. Sanitized Linux x64 and QEMU Linux ARM64 passed 1,438 public and 1,446 combined cases plus pointer and count checks. Both killed 14 mutants with expected codes and passed after restoration. The Windows-target COFF exposes venus_route_hits and still requires venus_mask_match. No WDK link, Windows execution or physical test.
+The test first failed compilation without audit.h. The independent Python oracle sorts by key and compares individual unmasked bits. Public cases cover every permutation of four outputs crossed with every row order, invalid fields, duplicate mappings, ambiguous tuples and seed 148 random inputs. The private run adds two profiles for each of four trees. Sanitized Linux x64 and QEMU Linux ARM64 passed 1,438 public and 1,446 combined cases plus pointer and count checks. At c0c3edf68e10263fb0538f85e328572f5b685571 the 129-tuple rejection used invalid padding, so relaxing the upper bound survived. A separate array of valid tuples now yields 0x4444 for 128 and rejection for 129. Placing the positive assertion before the matrix initially masked another mutant's expected exit 3 with exit 2. Checking it after the matrix preserves both diagnostics. Both architectures killed 15 mutants with expected codes and passed after restoration. The Windows-target COFF exposes venus_route_hits and still requires venus_mask_match. No WDK link, Windows execution or physical test.
 
 SHA-256 receipts
 
 ```text
 57881ecc8da118451969c807213f3149b5c82654490bd6e873d8735218b4234f  audit.c
 8eb9d3108a8694e32ecc1ac5401977e94ab2ef81adf18a88f7b431178a21e064  audit.h
-668ac78ef9fbf2842aa10745904c100e9fbb0c74d2f3423f78efb0008fe3437b  replay.py
-3817e73e1f50b123bc78f83ac669cf235e92425035c1130f5de345bec844175f  test_audit.c
+3cb5786e6a9a0fce5f6cccab287c02bed08c7b315d98e4e4c9f266f611a49f0a  replay.py
+9ff34c3f9aa1fc447ecf6a6a8df717126e1793bcb4785cdc2441590c161d1e96  test_audit.c
 ef1bf10d276b3320b9d33d188477fc70766e7be18f08f9a8fd23c276606056fb  public cases
 802d21710e9b5af5529e40209aebdba193e8a67e9e2edb3af441d12077e81548  combined cases
-de4f8f2c4b6889eba79a06d0dc99f29f03576fd8c91b31dc4cad4c507e47a1ba  public ARM64 Linux ELF
-aece54f263f03686974be750cd89662f5ed99859177aec996a811a19907fda0b  combined ARM64 Linux ELF
+15f9d192e4d481c2a2ef24b5a42d42c9706dfca99e0be680d3af600df15e42ba  public ARM64 Linux ELF
+5cfd3157e9d03b893f481c3eb0302c8c8b790a1788bed2b8bc73a5e5c6d171cd  combined ARM64 Linux ELF
 c33e314be44384a0e712944867e05d8f7e3c7b986510e57505d264ee6ffa4c20  ARM64 COFF
-38b523026c6efab9608b3d69f7afd24c51a5924315b13684de9967747b6ebd90  public stdout
-4c243a2e418302e4e330aee9d02a49f358e3de8da80af78dfd7846d9ad172076  combined stdout
+62a45da95e6646e3e2405f7fc989e2f5c70fb5aefb48f27868eda1506c3fa3de  public stdout
+6626044ef0e854b42e3b19400962e1fcd89df9f0141550a9a6e7211d89250cf1  combined stdout
 ```

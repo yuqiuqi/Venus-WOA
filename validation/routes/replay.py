@@ -163,6 +163,7 @@ def exercise(work, vectors):
 
     baseline = test(0)
     for old, new, code in [
+        ("n > 128", "n > 129", 2),
         ("total != 4", "total > 4", 2),
         ("n > 128", "n >= 128", 3),
         ("component != 2", "component != 3", 3),
