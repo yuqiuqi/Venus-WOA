@@ -113,6 +113,19 @@ int main(void)
         if (!fault && (p->queue.d.accepted.tip || p->queue.d.phase != VENUS_READY))
             return 9;
     }
+    static Pump late;
+    h[8] = 1;
+    t[8] = 0;
+    if (venus_pump_load(&late, first, (struct venus_read){t,9,1}, 3) != 0 ||
+        venus_pump_ready(&late) != 1 || !packet(&late, 1, 41, 1) ||
+        venus_pump_result(&late, 1, 0) != 0 || !packet(&late, 1, 41, 1) ||
+        late.queue.d.accepted.xy[0] != (41u<<16)+7 ||
+        venus_pump_ready(&late) != 1 || !packet(&late, 2, 42, 1) ||
+        venus_pump_result(&late, 2, 0) != 0 || late.queue.d.phase != VENUS_WAIT ||
+        late.queue.d.accepted.xy[0] != (42u<<16)+7)
+        return 11;
+    h[8] = 31;
+    t[8] = 30;
     t[241] = 0;
     if (venus_pump_ready(&malformed) || venus_pump_load(&malformed, first, rest, UINT32_MAX) != -1 ||
         !packet(&malformed, 0, 0, 0) || venus_pump_ready(&malformed) != -1)

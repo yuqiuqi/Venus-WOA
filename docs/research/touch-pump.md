@@ -29,18 +29,18 @@ Run `python3 -B -m validation.vhf.pump` from the trusted root with Python 3.12.1
 
 - All 46,656 six-event words over ready, single-frame load, success, nonzero result, wrong serial and gap ran on sanitized Linux x64 and QEMU ARM64. This finite domain includes terminal suffixes. It excludes concurrent execution.
 - Separate 32-frame drains exercise early readiness, final lift with last coordinates, failure at each position and attempted replay. A malformed final event prevents the first reservation.
-- Initial syntax checking failed before pump.h existed. The first test (SHA-256 93c66a314685ddb4d5f842ec0ff4b3700ba60322cffdd10c1ef86510e081d9c7) missed the result mutant that retained only the low 16 bits. Status 0xc0000001 still yielded nonzero. The revised drain test alternates that value with 0x80000000, which would become success after truncation. Both architectures now reject that mutant at exit 7. All 12 mutants were killed with expected codes and clean replay after restoration.
+- Initial syntax checking failed before pump.h existed. The first test (SHA-256 93c66a314685ddb4d5f842ec0ff4b3700ba60322cffdd10c1ef86510e081d9c7) missed the result mutant that retained only the low 16 bits. Status 0xc0000001 still yielded nonzero. The revised drain test alternates that value with 0x80000000, which would become success after truncation. Both architectures now reject that mutant at exit 7. Review of 0658ca18303949dacdbbbe7940ab02d33ef990b2 identified a second gap. Dropping late readiness with frames still queued survived the single-frame traces and early-ready drains. Added a two-frame load, ready, success, ready, success case expecting 0, 1, 0, 1, 0 and serials 1 and 2. This kills the new mutant at exit 11. All 13 mutants were killed with expected codes and clean replay after restoration.
 
 SHA-256 in this environment
 
 ```text
 c1691312be95895ca22cbbb830d7e8d03216171aed365b33c1786fc400506f08  pump.c
 e8edfd7edbd55deb157659d99197824166712fda898d4c44ab01432370532434  pump.h
-31b687073d6ec879e3d46467fabdbe11cd2dba215899645e5e6ee5df6e7b84b6  pump.py
-dd53c0c9445ea13c8be9d7676b91e066c88830ac4e39929a514b25084eef4b3a  test_pump.c
+ca893b47661d02800050a2e3a4f67bc47dfe81d161a49928248453ddabb8d1dc  pump.py
+fd71adbaff17c3aaa94c298b5d2d6846963de20478fffc3beb908ab61b46d7f9  test_pump.c
 83841f5147a4fcf542d2f11b8c77e6e44d0b5224b10e767c3985fceafd481113  dependency manifest
-8777c41dfe0e23b61a1338784abbf4695a6a786c9da8b3ba9eefd0577de33ef0  replay stdout
-cda6ca67853596fd722428ff9299814cc5fc5ac8971fd0e7719dcb8a44def35f  Linux ARM64 test ELF
+822d715fe178f1a2114cfaaad556769a298d8d5303eb964271a478be3ab35c53  replay stdout
+320978c966162af8fdda352e9a96731d4354b435f727cdd6a2fa014acde24824  Linux ARM64 test ELF
 52c654491f8ba2a76bf4355d33b061e222c1d017c5aa92ddaaa998f764fd36e6  ARM64 model COFF
 ```
 

@@ -54,6 +54,8 @@ def exercise(work):
 
     baseline = test(0)
     for old, new, code in [
+        ("if (!p || venus_ready", "if (p && p->queue.cursor && p->queue.cursor < p->queue.count && "
+         "p->queue.d.phase == VENUS_WAIT) return 0;\n    if (!p || venus_ready", 11),
         ("q->d.phase != VENUS_READY", "q->d.phase == VENUS_WAIT", 6),
         ("q->cursor == q->count", "q->cursor > q->count", 2),
         ("q->d.phase != VENUS_READY", "q->d.phase == VENUS_STOP", 2),
