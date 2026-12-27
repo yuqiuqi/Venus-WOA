@@ -1,4 +1,4 @@
-#include "../integration/contact_frame.h"
+#include "contact_frame.h"
 
 typedef struct venus_contacts frame;
 static const struct {

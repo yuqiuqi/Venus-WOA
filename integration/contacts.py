@@ -103,21 +103,21 @@ def matrix():
 
 def exercise(work):
     for name in ("integration/contact_frame.c", "integration/contact_frame.h", "tools/finger.c",
-                 "tools/finger.h", "tests/contact_frames.c", "tests/linux_start.S"):
+                 "tools/finger.h", "integration/contact_frames.c", "tests/linux_start.S"):
         dest = work/name
         dest.parent.mkdir(exist_ok=True)
         dest.write_bytes(boot.read(ROOT/dest.parent.name, dest.name))
     rows = list(matrix())
     check(len(rows) == 5005, "case count")
     data = "".join(rows).encode("ascii")
-    (work/"tests/frames.inc").write_bytes(data)
+    (work/"integration/frames.inc").write_bytes(data)
     print("cases", len(rows), "input", sha256(data).hexdigest())
     flags = ["-std=c11", "-O2", "-Werror", "-Wall", "-Wextra"]
     host = ["gcc", "-fsanitize=undefined,bounds-strict,object-size", "-fno-sanitize-recover=all"]
     guest = ["clang", "--target=aarch64-linux-gnu", "-ffreestanding"]
     source = "integration/contact_frame.c"
     for cc, obj in [(host, "host.o"), (guest, "guest.o")]:
-        run(cc + flags + ["-c", "tests/contact_frames.c", "-o", obj], work)
+        run(cc + flags + ["-c", "integration/contact_frames.c", "-o", obj], work)
 
     def test(code):
         run(host + flags + ["host.o", source, "tools/finger.c", "-o", "host"], work)
