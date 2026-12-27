@@ -1,4 +1,4 @@
-"""Offline integration of 44 helpers. No driver loads or device operations."""
+"""Offline integration of 48 helpers. No driver loads or device operations."""
 import argparse
 from contextlib import redirect_stdout
 from hashlib import sha256
@@ -16,12 +16,12 @@ from tools import platform_probe as probe
 from tools.reverse_review import ROOT, mutant, run
 from tools.ufs import check, verify
 
-SOURCE = "b9ac4b627094563311ea45403cc67cd09c9cf33b"
-BUNDLE = "b720621f1752595672c005bf34ed63ecc2a38644d579bb936f24962dbccfbd2e"
+SOURCE = "05f90d8568b315da8505ca06201f2b189e0a49cc"
+BUNDLE = "fee563a24b733a0b3a6675b332afe2356225e54953239c78f5ac34ccf81756e2"
 PRIOR = "ec5f83bc1abf476bbe76452b998d67f3b72671cfa43389424c03e096e1948486"
-HOST = "082957e481433d55df0489205b2392f2912d01c68e4b3317d373bd5d7ccc4702"
-GUEST = "dfe373e8aa12b6ca4ff28adbb9d58623a22389be3cf9bae147a1ca78b4e1f04e"
-SUBSET = "060dd447f5f2cc3e8e2e4004e8b2897ab2b770f95eaea8a4304d54dda6622cae"
+HOST = "7127a37bd241beab5ef12b1cd0c347d5011946ce0cc6c5bd48fbdbe9c63f13e4"
+GUEST = "66101099e9e87e81127a22429e9c933639758709e901b1ec55f6a36ce460752f"
+SUBSET = "7a87c663594e677c5c48095466381e695bdba221bb56046a627262eb29c99db2"
 MISSING = (b"lld-link: error: undefined symbol: venus_battery_sample\n"
            b">>> referenced by capacity.obj:(venus_capacity_consensus)\n")
 BASE = ROOT / "platform_checks"
@@ -60,6 +60,22 @@ PINS = {
         "bdd90a33587ffc8b64c19a2aa0b1159dbc25ec8cc60acb10d916d09fa0cf88e3",
         "ba5a91f872cf66f581a1ffa1c1a023b5f0aaf689616dafd8b19c481873cc67d8",
         "83616861c3ebb432215096b58232b1554ee08660b16827b46fb0b54184b33977"),
+    "amps": ("R01,R03", "amplifiers.md", "venus_amp_pair",
+        "71c326c636a4eee447d2760f19832372d59094e7698f084c1ffb02ad78a17443",
+        "35040f19ebb8aaeb56caf7348649ed3ff59b3c381bddd002b0a64190f767311b",
+        "8d47e56bcac6ee42d945c8a2d2dd6a61afe63366d258b1a23104926e70229805"),
+    "epss": ("A02", "epss.md", "venus_epss_compare",
+        "fc74fbe79effcda4fac5332792c56cc2d19b068fd5f3761abae47972fecaaf77",
+        "1c64b793f9f8c8856fbc73bb64f8cd7170454a9669151f07018e3bb13fb10a9e",
+        "d76332869c39340e8f7ee12943a7f397280cb3ad04155e64bef75582e6b838ba"),
+    "ipa": ("N04", "ipa.md", "venus_ipa_resources",
+        "c963982f620603ddc9f257302c78228793c47b41fd13855d14a7de822a9c0807",
+        "b4aa39a9f55ec1322727e286500f5b5b93ba558795e37f241e644714eb65be3b",
+        "03bb9186c7d55d50549f791e99be65295a78d4c4ebd71c55ca60c678fb5115a4"),
+    "smmu": ("A09,V06", "smmu.md", "venus_smmu_position",
+        "34fdd8d45fc4e1e2eae37ed0e00174bdbf538a12e033f604197474a920b9955c",
+        "4e48148ce5f45ce24d52ea07a6f1892e63108af877d6e4aab66e0f0a34db113a",
+        "d77af3c2f726075940d75a05b844c9e7b138fb555707b6b788e89809b4e9ad28"),
 }
 
 
@@ -69,9 +85,10 @@ def module(name):
 
 def bundle():
     digest = sha256()
+    digest.update(json.dumps([SOURCE, PINS], sort_keys=True, separators=(",", ":")).encode())
     paths = [ROOT / "integration/aggregate.py"]
     check(not BASE.is_symlink(), "platform root")
-    for name in PINS:
+    for name in sorted(PINS):
         folder = BASE / name
         check(not folder.is_symlink() and folder.is_dir(), "platform directory")
         paths.extend(folder.iterdir())
@@ -96,7 +113,7 @@ def windows(work, helpers):
     objects = [name + ".obj" for name in prior.FUNCTIONS]
     functions = " ".join(prior.FUNCTIONS.values()).split()
     additions, group = [], []
-    for name, (_, _, symbol, _, digest, _) in PINS.items():
+    for name, (_, _, symbol, _, digest, _) in sorted(PINS.items()):
         obj = module(name) + ".obj"
         src = BASE / name / (module(name) + ".c")
         run(["clang", "--driver-mode=cl", "--target=aarch64-pc-windows-msvc",
@@ -109,7 +126,7 @@ def windows(work, helpers):
         group.append(obj)
     functions.extend(additions)
     objects.extend(group)
-    check(len(set(objects)) == len(objects) == 44 and len(set(functions)) == len(functions) == 47,
+    check(len(set(objects)) == len(objects) == 48 and len(set(functions)) == len(functions) == 51,
           "joint link inventory")
     base = ["lld-link", "/machine:arm64", "/dll", "/noentry", "/nodefaultlib",
             "/timestamp:0", "/wx", "/noimplib"]
@@ -132,7 +149,7 @@ def windows(work, helpers):
     exports = [s.strip()[6:] for s in info.splitlines() if s.strip().startswith("Name: ")]
     check("Machine: IMAGE_FILE_MACHINE_ARM64 " in info and
           "AddressOfEntryPoint: 0x0\n" in info and "Import {" not in info and
-          info.count("Export {") == 8 and exports == sorted(additions), "PE profile")
+          info.count("Export {") == 12 and exports == sorted(additions), "PE profile")
     return (sha256(diagnostic.encode()).hexdigest(), sha256(image).hexdigest(), observed,
             len(objects), len(functions), len(providers), len(exports))
 
@@ -144,7 +161,7 @@ def stage(work):
     end = "return 0;}\n"
     check(body.endswith(end), "prior dispatch")
     body = body[:-len(end)]
-    for i, name in enumerate(PINS, 20):
+    for i, name in enumerate(sorted(PINS), 20):
         src = BASE / name
         dest = work / src.relative_to(ROOT)
         dest.mkdir(parents=True)
@@ -152,7 +169,11 @@ def stage(work):
         if name == "capacity":
             replay.oracle(dest)
             (dest / "battery.h").write_bytes(read(work / "tools/battery.h"))
-        elif name != "events":
+        elif name in ("ipa", "smmu"):
+            vectors = "".join(replay.emit()).encode("ascii")
+            replay.pinned("oracle", vectors)
+            (dest / "oracle.inc").write_bytes(vectors)
+        elif name not in ("amps", "epss", "events"):
             replay.generate(dest)
         unit = module(name) + ".c"
         (dest / unit).write_bytes(read(src / unit))
@@ -161,7 +182,7 @@ def stage(work):
         (dest / "client.c").write_text(text.replace("int main(void)", f"int test{i}(void)"))
         sources.extend(str((dest / x).relative_to(work)) for x in (unit, "client.c"))
         body = f"int test{i}(void);\n" + body + f"if(test{i}()) return {i};\n"
-    check(len(sources) == len(set(sources)) == 71, "source inventory")
+    check(len(sources) == len(set(sources)) == 79, "source inventory")
     entry.write_text(body + end)
     return sources
 
@@ -194,11 +215,11 @@ def linux(work):
 
         original = execute(0)
         killed = 0
-        for i in range(1, 28):
+        for i in range(1, 32):
             with mutant(work / "entry.c", f"if(test{i}())", f"if(!test{i}())"):
                 check(execute(i) != original, "unchanged executable")
                 killed += 1
-        check(execute(0) == original and killed == 27, "restoration")
+        check(execute(0) == original and killed == 31, "restoration")
         results.append(original)
     return (*results, killed)
 
@@ -221,8 +242,8 @@ def report(combined=False):
     data = baseline()
     receipt = exercise(data["helpers"]) if combined else None
     if combined:
-        expected = (prior.LINK, SUBSET, sha256(MISSING).hexdigest(), 44, 47, 9, 8)
-        check(receipt == (expected, (HOST, GUEST, 27)), "combined receipts")
+        expected = (prior.LINK, SUBSET, sha256(MISSING).hexdigest(), 48, 51, 13, 12)
+        check(receipt == (expected, (HOST, GUEST, 31)), "combined receipts")
         (full, subset, negative, count, functions, providers, exports), (host, guest, kills) = receipt
         data["combined"] = dict(arm64_objects=count, requested_functions=functions, pe_link="BLOCKED",
                                 blockers=["__security_check_cookie", "__security_cookie"],
@@ -234,7 +255,7 @@ def report(combined=False):
                                 dispatch_mutants_killed_per_target=kills, wdk="NOT_ATTEMPTED",
                                 windows="NOT_RUN", physical="NOT_TESTED")
     features = {row["ID"]: row for row in data["features"]}
-    for name, (ids, doc, _, guest, obj, stdout) in PINS.items():
+    for name, (ids, doc, _, guest, obj, stdout) in sorted(PINS.items()):
         source = read(BASE / name / (module(name) + ".c"))
         check((ROOT / "docs/research" / doc).is_file(), "report")
         keys = ids.split(",")
@@ -244,7 +265,7 @@ def report(combined=False):
                                     command=["python3", "-B", "-m", f"platform_checks.{name}.replay"]))
         for key in keys:
             features[key]["helpers"].append(name)
-    check(len(features) == 68 and sum(bool(r["helpers"]) for r in features.values()) == 42,
+    check(len(features) == 68 and sum(bool(r["helpers"]) for r in features.values()) == 46,
           "evidence references")
     data["input_commit"] = SOURCE
     data["prior_report_sha256"] = PRIOR

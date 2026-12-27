@@ -42,9 +42,9 @@ The [S08 comparison](research/infrared.md) tests nominal clock observations. The
 
 The [P06/P07 comparison](research/thermal-routing.md) checks the PDC path and 29 controller and sensor pairs separately. The [zone comparison](research/thermal-zones.md) rejects conflicting TZ59 and TZ38 status observations. Firmware ownership and the Windows zone map remain unknown.
 
-## Combined diagnostic for 36 helpers
+## Combined helper diagnostics
 
-The [44-helper report](research/platform-integration.md) runs 27 joint synthetic test entry points. The 44-object ARM64 link remains blocked on security runtime symbols. The nine-object diagnostic resolves the battery parser dependency separately.
+The [48-helper report](research/platform-integration.md) runs 31 joint synthetic test entry points. The 48-object ARM64 link remains blocked on security runtime symbols. The 13-object diagnostic resolves the battery parser dependency separately.
 
 The [36-helper report](research/aggregate.md) joins all 68 requirements, checks 39 external functions and exercises all 19 synthetic test entry points together. The full Windows-target link remains blocked on the security runtime. Only the ten newer objects link in a separate freestanding comparison.
 
