@@ -47,13 +47,18 @@ def generate(work):
         other = 32 if number == 1019 else number + 1
         add(a, reverse[other, edge])
         add(a, reverse[other, not edge])
+    for edge in (True, False):
+        for gsi in (31, 1020):
+            add(pack("<BHBBIBB", 137, 6, 3 if edge else 1, 1, gsi, 121, 0), reverse[198, edge])
+        for spi in (988, 0xffffffff):
+            add(RESOURCE, pack(">III", 0, spi, 1 if edge else 4))
     base = RESOURCE + pack(">III", 0, 166, 4)
     for i, initial in enumerate(base):
         for value in range(256):
             if value != initial:
                 altered = base[:i] + bytes([value]) + base[i+1:]
                 add(altered[:11], altered[11:])
-    check(len(rows) == 13769 and outcomes == {-1, 0, 1, 2, 3}, "case count")
+    check(len(rows) == 13777 and outcomes == {-1, 0, 1, 2, 3}, "case count")
     ranges = ",".join("{%d,%d,%d}" % r for r in pdc.RANGES)
     (work / "cases.inc").write_text(
         "static const uint32_t ranges[][3] = {" + ranges + "};\n"
@@ -179,6 +184,8 @@ def matrix(work):
     before = test(0)
     for old, new, code in [
         ("return delta;", "return delta == 1 ? 0 : delta;", 3),
+        ("gsi > 1019", "gsi > 1020", 3),
+        ("spi > 987", "spi > 988", 3),
         ("na != 11", "na < 11", 1),
         ("nd != 12", "nd < 12", 1),
         ("a[0] != 137", "a[0] == 138", 3),
@@ -197,7 +204,7 @@ def matrix(work):
             test(code)
     check(test(0) == before, "restoration")
     verify((work / "guest").read_bytes(),
-           "08addf2e9856180bf3cc9954d900fdeac84565b751dd3834e6f01d0e1db7d90c")
+           "37e7161b967bbd0f65545f4cce97e6a57dc7f9b0558226d6a6878e40f742889c")
     print("Linux ARM64 ELF", before)
     run(["clang", "--driver-mode=cl", "--target=aarch64-pc-windows-msvc",
          "/Brepro", "/O2", "/Gy-", "/Zl", "/std:c11", "/W4", "/WX",

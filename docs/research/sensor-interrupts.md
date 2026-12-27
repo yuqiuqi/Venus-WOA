@@ -32,14 +32,14 @@ Return -1 for unsupported encodings. Bit 0 indicates number disagreement and bit
 
 Review found that the original 9,817 cases never expected a number-only mismatch. A temporary change returning zero for result 1 survived on x64. The expanded oracle now requires all five outcomes. Both targets rejected that same change at stage 3. The expanded set includes GSI 198 versus SPI 167 with matching triggers.
 
-The first replay failed with the comparator absent. iASL independently compiled two synthetic trigger templates. A Python oracle generated 7,904 paired cases across all supported numbers and trigger combinations using both the same number and its cyclic successor plus 5,865 single-byte changes to the reference-shaped pair. Linux x64 GCC with sanitizers and QEMU AArch64 user mode each passed these 13,769 cases, the route comparisons and input guards. Each caught 14 temporary code mutations at the expected failure stage. Both restored runs passed and the restored ARM64 ELF digest matched. The standalone Windows-target object excludes the test client and PDC helper. It has one external definition and no undefined symbols.
+The first replay failed with the comparator absent. iASL independently compiled two synthetic trigger templates. A Python oracle generated 7,904 paired cases across all supported numbers and trigger combinations using both the same number and its cyclic successor plus 5,865 single-byte changes to the reference-shaped pair and eight explicit out-of-range inputs. A second review showed that single-byte changes from this pair cannot reach GSI 1020 or SPI 988. Both permissive boundary mutations survived on both targets before adding these inputs. The explicit cases cover GSIs 31 and 1020 and SPIs 988 and 0xFFFFFFFF with both DT trigger types across the SPI cases. Both boundary mutations now fail at stage 3. Linux x64 GCC with sanitizers and QEMU AArch64 user mode each passed these 13,777 cases, the route comparisons and input guards. Each caught 16 temporary code mutations at the expected failure stage. Both restored runs passed and the restored ARM64 ELF digest matched. The standalone Windows-target object excludes the test client and PDC helper. It has one external definition and no undefined symbols.
 
 | Artifact | SHA-256 |
 | --- | --- |
 | scss.c | `79721444b2a7813bbea76c89d17f91b412963f6c7c9f733fd90976e3a8678c5d` |
-| Linux ARM64 ELF | `08addf2e9856180bf3cc9954d900fdeac84565b751dd3834e6f01d0e1db7d90c` |
+| Linux ARM64 ELF | `37e7161b967bbd0f65545f4cce97e6a57dc7f9b0558226d6a6878e40f742889c` |
 | Windows-target ARM64 COFF | `738427cf536e64e28ffac3036565bb4d768bec5b929698b80764aca21bb29c41` |
-| Public stdout | `12b33bf672b0ea30a3ac5406fbfe65dbfb2572c4fc11c8d9f13628a8bac6b98a` |
-| Private stdout | `df821838584d672d7c0dc5ca2e983434865944eae68dee14e495e32a956a76b2` |
+| Public stdout | `3938b69bf1c40c022f19fa65a3f0f69560632ea05bca1ad42d79e71252f04809` |
+| Private stdout | `1acc937861ae6792d5e11113924e9361c77160b8162492702de7f30b47b2e0ba` |
 
 The installed ACPI namespace, interrupt ownership and trigger contract, authorized subsystem services, individual sensor identities, calibration and microphone routing remain missing. No WDK build, Windows execution or device test occurred.
