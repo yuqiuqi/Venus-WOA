@@ -12,6 +12,8 @@ The [audio wake comparison](research/audio-wake.md) checks GIO0 ActiveBoth polar
 
 The [GPIO bank check](research/gpio-banks.md) preserves repeated interrupt entries and tests conditional audio wake routing.
 
+The [video resource comparison](research/video.md) checks GPU0 video and panel reset descriptors against the four device trees.
+
 ## Replay the earlier 18 public C helper matrices
 
 Use the [consolidated replay](research/current.md) for the earlier 68-row join and combined link diagnostic. The earlier eight-helper snapshot remains independently reproducible below.
