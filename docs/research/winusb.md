@@ -21,15 +21,15 @@ Our original local OS 1.0 profile requires a complete readable span of 16 + 24 Ã
 
 ## Repeatable synthetic test
 
-Run `python3 -B -m platform_checks.winusb.replay` from the root. The initial test stopped at the absent helper. The [Python generator](../../platform_checks/winusb/replay.py) packs canonical bytes independently of the C field checks. The [matrix](../../platform_checks/winusb/matrix.c) checks 255 positive sets, 510 changed expectations, 208 truncated lengths, 1,664 single-bit changes and eight directed cases plus null and SIZE_MAX guards. All 2,645 rows matched on Linux x64 GCC 14.2.0 with undefined, bounds-strict and object-size sanitizers and Linux AArch64 Clang 19.1.7 under QEMU user 10.0.13. Review exposed a surviving mutant on x64. Allowing equal consecutive starts still rejected [0, 0] because its expected bitmap was 3. Replacing that expectation with 1 isolates the ordering check. All 12 disposable comparison and boundary mutants failed on both. Restoration reproduced the ELF. The freestanding Clang ARM64 Windows-target object has one external definition and no undefined symbols.
+Run `python3 -B -m platform_checks.winusb.replay` from the root. The initial test stopped at the absent helper. The [Python generator](../../platform_checks/winusb/replay.py) packs canonical bytes independently of the C field checks. The [matrix](../../platform_checks/winusb/matrix.c) checks 255 positive sets, 510 changed expectations, 208 truncated lengths, 1,664 single-bit changes 24 out-of-range starts paired with their own bits and eight directed cases plus null and SIZE_MAX guards. All 2,669 rows matched on Linux x64 GCC 14.2.0 with undefined, bounds-strict and object-size sanitizers and Linux AArch64 Clang 19.1.7 under QEMU user 10.0.13. Review exposed a surviving mutant on x64. Allowing equal consecutive starts still rejected [0, 0] because its expected bitmap was 3. Replacing that expectation with 1 isolates the ordering check. The next review found a second survivor on x64. Allowing start 8 only becomes visible with its own expected bit 256. We added that pair and extended it through bit 31. All 14 disposable comparison and boundary mutants failed on both. Restoration reproduced the ELF. The freestanding Clang ARM64 Windows-target object has one external definition and no undefined symbols.
 
 | Input or output | SHA-256 |
 | --- | --- |
 | winusb.c | 6fda0121636cbe0d048eac9c7a1fc3db82b4042d55c2cbc0ceea726c1507b711 |
 | matrix.c | c9339451c61006a220796d160b94eb0471c97fdfc672a2a75176c77aa210bf4d |
-| replay.py | 152d27ddd7c85fe8fecc4676a0ae700d8ff50067d905b9b3b10336c6f7b56f4c |
-| Generated oracle | d65f25d8e76b9f7997d6f0a9240bca1ef1b9c17892bdaf6b5fdcf5f8d962eab2 |
-| Linux ARM64 ELF | 4225a2f1acdc7f1591f888ec85f98015d9a254c5044d4b8a7782d21c368f3b6c |
+| replay.py | 941817182cae362a53719cc6c86e359c9a2f6fc0e2a846396d3a66d2fc9820b2 |
+| Generated oracle | 8ead09ecf26ef979b59016823e063533feeb348a7cc71663075f2c9e24b909bd |
+| Linux ARM64 ELF | abf17647f8bb05250b130c7554077aea7172bb88d4bfe69685ed7c4178b97085 |
 | ARM64 COFF | e5cdd2aff08d0cad7c3f1eea7a7118b03e745e29ca868e16dec869c1c40c0ff6 |
 
 U01 stays in conflict. Still missing are authorized Venus composition and configuration evidence, role and DMA resolution, signed stack selection, OS string and property evidence, actual host binding and transfer results. No MTP validation, WDK link, Windows execution, SM8350 model, USB access or physical acceptance.

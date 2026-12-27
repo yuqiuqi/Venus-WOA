@@ -34,7 +34,9 @@ def observations():
     yield 0, build([])
     yield 3, build([1, 0])
     yield 1, build([0, 0])
-    yield 255, build(range(9))
+    for start in range(8, 32):
+        yield 1 << start, build([start])
+    yield 511, build(range(9))
     yield 1, build([255])
     yield 1, build([32])
     yield 1, build([0]).replace(b"WINUSB", b"MTP\0\0\0")
@@ -54,7 +56,7 @@ def matrix(work):
         (work / name).write_bytes(boot.read(ROOT / "platform_checks/winusb", name))
     (work / "linux_start.S").write_bytes(boot.read(ROOT / "tests", "linux_start.S"))
     vectors = "".join(emit()).encode("ascii")
-    check(len(vectors.splitlines()) == 2645, "case count")
+    check(len(vectors.splitlines()) == 2669, "case count")
     print("Oracle", sha256(vectors).hexdigest())
     (work / "oracle.inc").write_bytes(vectors)
     flags = ["-O2", "-Wall", "-Wextra", "-Werror", "-std=c11"]
@@ -76,6 +78,7 @@ def matrix(work):
 
     before = test(0)
     for old, new, code in [
+        ("length < 40", "length < 16", 1),
         ("length != 16 +", "length < 16 +", 1),
         ("p[1] ||", "0 ||", 1),
         ("p[5] != 1", "p[5] != 0", 1),
@@ -85,6 +88,7 @@ def matrix(work):
         ("j < 6", "j < 5", 1),
         ("j < 24", "j < 23", 1),
         ("q[0] >= 8", "q[0] >= 7", 1),
+        ("q[0] >= 8", "q[0] > 8", 1),
         ("bit <= last", "bit < last", 1),
         ("bit <= last", "bit == last", 1),
         ("seen == expected", "seen == (expected & 255)", 1),
