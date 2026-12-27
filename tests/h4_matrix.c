@@ -37,5 +37,9 @@ int main(void)
         venus_h4_prefix(stream + 11, sizeof stream - 11) != -2 ||
         venus_h4_prefix(stream + 12, sizeof stream - 12) != 3)
         return 5;
+    /* The out-of-profile length is unknowable until byte five arrives. */
+    const uint8_t oversized[] = {2, 0, 0, 0xfe, 3};
+    if (venus_h4_prefix(oversized, 4) != 0 || venus_h4_prefix(oversized, 5) != -1)
+        return 6;
     return 0;
 }

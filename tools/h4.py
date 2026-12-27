@@ -55,6 +55,7 @@ def matrix(work):
 
     before = test(0)
     for old, new, code in [
+        ("bytes < 5", "bytes < 4", 6),
         ("if (!p)", "if (!p && bytes)", 1),
         ("case 0xfd:", "case 0xfb:", 2),
         ("return -2;", "return -1;", 2),
