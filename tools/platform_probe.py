@@ -12,8 +12,8 @@ from . import evidence, link_check
 from .reverse_review import ROOT, mutant, run
 from .ufs import check, verify
 
-BUNDLE = "18e4b05c3d77f2159cf60fe7db667125b9b9b32937ccceb66c995bd03a6146b7"
-# Additional C helpers on b2fbf7d5f7c2a5fe5a640cf3e96bfa68f4436fe0.
+BUNDLE = "fc291208df42996f21751899a466a95e9f58790feb135b708c319233ec103aa0"
+# Additional C helpers beyond the original eight.
 EXTRA = {
     "nfc": ("venus_nfc_matches", ["N09"], "d715c2550547d3e020ba7822c4893644a287a0dbc4b1f40424a66b158ffb1206"),
     "buttons": ("venus_button_diff", ["A11"], "3d35cde9b32e80c25e2642ff8ff154553f0c1bcdeacef495b783add38f22ffe8"),
@@ -21,6 +21,7 @@ EXTRA = {
     "gpi": ("venus_gpi_pair", ["A07", "A08", "V04", "S07", "S08"],
             "02a49bb9e2c6a29795d524c6d14b52dafa5d3891c2eb0f9e26f5c6f5f5cdcb1e"),
     "tm7": ("venus_tm7_slot", ["P06"], "8a5daec037563d5e748eaa3c458e0e3c3381e15d7c7d9fd36a6da92e704b751e"),
+    "rtc": ("venus_efi_calendar", ["A10"], "4316ef17de8f6a1a1601bb7ab1c8e72e881963074723547d3d770aa3631c2dd5"),
 }
 
 
@@ -110,18 +111,19 @@ def linux(work, names):
                            ("--m.capacity", "++m.capacity", 2),
                            ("4294967295LL", "2147483647LL", 3),
                            ("4, 75) != 7", "4, 75) != 0", 4),
-                           ("venus_finger(NULL, 8) != -1", "venus_finger(NULL, 8) != 0", 5)]:
+                           ("venus_finger(NULL, 8) != -1", "venus_finger(NULL, 8) != 0", 5),
+                           ("stamp[3] = 1", "stamp[3] = 0", 6)]:
         with mutant(work / client, old, new):
             execute(code)
     check(before == execute(0), "restored guest")
-    check(before == "15ec21d41a48b772a1d062222d489593293838f64fbb5f5b4b68861831429efb", "guest drift")
+    check(before == "aa5b0a0b72a8861e0d8808a0ea1f51e0fcc9e891855a3135d759faf681bf8ae8", "guest drift")
     return before
 
 
 def inventory():
     pins = {r["helper"]: r["arm64_coff"] for r in evidence.report()["helpers"]}
     pins.update({name: entry[2] for name, entry in EXTRA.items()})
-    check(len(pins) == 13 and set(pins) == {p.stem for p in ROOT.glob("tools/*.c")}, "coverage")
+    check(len(pins) == 14 and set(pins) == {p.stem for p in ROOT.glob("tools/*.c")}, "coverage")
     return pins
 
 
