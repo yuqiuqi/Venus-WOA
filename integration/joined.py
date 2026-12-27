@@ -87,15 +87,20 @@ def symbols(name, defined, refs):
     check(refs == expected, "references " + name)
 
 
+def prior_inventory():
+    objects = [name + ".obj" for name in p.prior.FUNCTIONS]
+    objects.extend(p.module(name) + ".obj" for name in sorted(p.PINS))
+    functions = " ".join(p.prior.FUNCTIONS.values()).split()
+    functions.extend(row[2] for row in p.PINS.values())
+    return objects, functions
+
+
 def windows(work):
     # The previous builder expects the 36-helper input to its own expansion.
     earlier = p.windows(work, p.baseline()["helpers"])
     check(earlier == (p.prior.LINK, p.SUBSET, sha256(p.MISSING).hexdigest(), 48, 51, 13, 12),
           "prior link probes")
-    objects = [name + ".obj" for name in p.prior.FUNCTIONS]
-    objects.extend(p.module(name) + ".obj" for name in sorted(p.PINS))
-    functions = " ".join(p.prior.FUNCTIONS.values()).split()
-    functions.extend(row[2] for row in p.PINS.values())
+    objects, functions = prior_inventory()
     additions, group = [], []
     for name, (_, symbol, _, digest, _) in sorted(PINS.items()):
         obj = name + ".obj"
@@ -171,14 +176,17 @@ def stage(work):
 
 
 def linux(work):
-    sources = stage(work)
+    return run_matrices(work, stage(work), HOST, GUEST, 37)
+
+
+def run_matrices(work, sources, host, guest, total):
     results = []
     for cc, opts, launch, machine, pin in [
             ("gcc", ["-fsanitize=undefined,bounds-strict,object-size", "-fno-sanitize-recover=all"],
-             ["./app"], 62, HOST),
+             ["./app"], 62, host),
             ("clang", ["--target=aarch64-linux-gnu", "-ffreestanding", "-nostdlib",
                        "-static", "-fuse-ld=lld", "-Wl,-e,_start", "tests/linux_start.S"],
-             ["qemu-aarch64", "app"], 183, GUEST)]:
+             ["qemu-aarch64", "app"], 183, guest)]:
         flags = [cc, "-O2", "-Wall", "-Wextra", "-Werror", "-std=c11", "-I."]
         objects = []
         for index, src in enumerate(sources):
@@ -198,11 +206,11 @@ def linux(work):
 
         original = execute(0)
         killed = 0
-        for i in range(1, 38):
+        for i in range(1, total+1):
             with mutant(work / "entry.c", f"if(test{i}())", f"if(!test{i}())"):
                 check(execute(i) != original, "unchanged executable")
                 killed += 1
-        check(execute(0) == original and killed == 37, "restoration")
+        check(execute(0) == original and killed == total, "restoration")
         results.append(original)
     return (*results, killed)
 
