@@ -130,6 +130,68 @@ def snapshot():
     return result
 
 
+EXPANDED_HEADER = "integration/expanded.h"
+EXPANDED_PIN = "2ef249b479ba4917dd2c93036e97ccafcd9f3d58c0fa7f66bc88748b757b99d1"
+RECENT = {
+    "history": ("battery-history", "P01 P06", "venus_battery_history",
+                [*RUNTIME, "venus_battery_sample"],
+                "476a742ace0161087fef23f3ff22974d40d751ebc840a9c054a376149df67d64"),
+    "dsi": ("dsi-route", "V01 V03", "venus_dsi_ranges", [],
+            "b89e41a03aa6f14569cb2143135de6aa18202b003ca05103280d7ea6a23e4307"),
+    "winusb": ("winusb", "U01", "venus_winusb_profile", [],
+               "e5cdd2aff08d0cad7c3f1eea7a7118b03e745e29ca868e16dec869c1c40c0ff6"),
+}
+RELATED = {"panel-selection": "V01 V03", "display-crosscheck": "V01 V03",
+           "urs-models": "U01 U02 U03"}
+
+
+def sources(root):
+    found = set()
+    check(root.is_dir() and not root.is_symlink(), "invalid source root")
+    for child in root.iterdir():
+        check(not child.is_symlink(), "symlink in source tree")
+        if child.is_dir():
+            found.update(child.name + "/" + path for path in sources(child))
+        elif child.suffix == ".c":
+            check(child.is_file(), "invalid C file")
+            found.add(child.name)
+    return found
+
+
+def expand(data):
+    objects, rows, files = data["objects"], data["rows"], data["files"]
+    files[EXPANDED_HEADER] = digest(EXPANDED_HEADER)
+    for name, (report, ids, symbol, needs, pin) in RECENT.items():
+        folder = f"platform_checks/{name}"
+        path = f"{folder}/{name}.c"
+        item = dict(source=path, source_sha256=digest(path), features=ids.split(),
+                    report=f"docs/research/{report}.md", symbols=[symbol], needs=list(needs),
+                    arm64_coff=pin, test_entry=folder+"/replay.py")
+        objects[name] = item
+        for field in ("report", "test_entry"):
+            files[item[field]] = digest(item[field])
+        for key in item["features"]:
+            rows[key]["helpers"].append(name)
+    for study, ids in RELATED.items():
+        path = f"docs/research/{study}.md"
+        files[path] = digest(path)
+        for key in ids.split():
+            rows[key]["studies"].append(study)
+    for row in rows.values():
+        row["studies"].sort()
+        row["order"], row["runtime_symbols"] = resolve(objects, row["helpers"])
+
+    found = {folder + "/" + p for folder in ("tools", "audits", "contracts", "platform_checks")
+             for p in sources(ROOT/folder)}
+    registered = {item["source"] for item in objects.values()}
+    check(len(registered) == len(objects) == 71 and registered <= found, "source inventory")
+    data["excluded_c"] = sorted(found - registered)
+    data["source_revision"] = "ce8f6c63240587c3e9e2d6cc49628dc1ad0d1d25"
+    measured = sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    check(measured == EXPANDED_PIN, "expanded drift " + measured)
+    return data
+
+
 def select(data, key):
     if key is None:
         return resolve(data["objects"], sorted(data["objects"]))[0]
@@ -137,7 +199,7 @@ def select(data, key):
     return data["rows"][key]["order"]
 
 
-def compile_set(data, order, work):
+def compile_set(data, order, work, header=HEADER):
     for path, pin in data["files"].items():
         if path.endswith(".h"):
             dest = work/path
@@ -151,7 +213,7 @@ def compile_set(data, order, work):
         dest.write_bytes(verify(api.read(ROOT/src), item["source_sha256"]))
         name = "helper.obj"
         check(not (work/name).exists(), "stale object")
-        run(api.CL + ["/FI"+HEADER, "/clang:-Wmissing-prototypes", src, "/Fo"+name], work)
+        run(api.CL + ["/FI"+header, "/clang:-Wmissing-prototypes", src, "/Fo"+name], work)
         raw = verify(api.read(work/name), item["arm64_coff"])
         check(raw[:2] == b"\x64\xaa", "machine")
         nm = run(["llvm-nm", "--extern-only", "--defined-only", name], work)
@@ -159,14 +221,14 @@ def compile_set(data, order, work):
         (work/name).unlink()
 
 
-def report(key=None, compile_objects=False):
-    data = snapshot()
+def report(key=None, compile_objects=False, *, expanded=False):
+    data = expand(snapshot()) if expanded else snapshot()
     order = select(data, key)
     state = "NOT_RUN"
     if compile_objects:
         if order:
             with TemporaryDirectory() as tmp:
-                compile_set(data, order, Path(tmp))
+                compile_set(data, order, Path(tmp), EXPANDED_HEADER if expanded else HEADER)
             state = "VERIFIED_COFF"
         else:
             state = "NO_HELPERS"
@@ -210,10 +272,11 @@ def summary(data):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--id", choices=[r["ID"] for r in ledger.load()[1]])
+    parser.add_argument("--expanded", action="store_true", help="include history, DSI and WinUSB")
     parser.add_argument("--compile", action="store_true")
     parser.add_argument("--summary", action="store_true", help="print a compact text view")
     args = parser.parse_args()
-    result = report(args.id, args.compile)
+    result = report(args.id, args.compile, expanded=args.expanded)
     if args.summary:
         print(summary(result))
     else:
