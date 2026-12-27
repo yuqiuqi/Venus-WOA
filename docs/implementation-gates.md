@@ -4,6 +4,8 @@ The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c9
 
 The [59-helper integration report](research/portfolio.md) maps offline checks to these rows and reproduces the full Windows-target link failure. The [shared C declaration check](research/signatures.md) covers 65 providers at object level and emits an updated feature index.
 
+The [A01/P09 reset trace](research/reset-path.md) distinguishes the Venus volume entries from the common PSCI component.
+
 ## Temperature wait semantics
 
 The [P06/P07 wait comparison](research/wait.md) checks detached intervals, including the timeout arithmetic boundary in Microsoft's simulated sensor sample. Actual Windows temperature reporting remains unverified.
