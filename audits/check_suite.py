@@ -5,6 +5,12 @@ from unittest.mock import patch
 from audits import suite
 
 
+REFS = ("\n>>> referenced by usb_irq.obj:(venus_usb_irq_diff)" * 2 +
+        "\n>>> referenced by haptic.obj:(venus_haptic_diff)\n>>> referenced 1 more times")
+DIAGNOSTIC = "\n\n".join("lld-link: error: undefined symbol: " + name + REFS
+                         for name in ("__security_cookie", "__security_check_cookie")) + "\n"
+
+
 class Suite(unittest.TestCase):
     def test_static(self):
         with patch.object(suite, "combined", side_effect=AssertionError):
@@ -47,7 +53,7 @@ class Suite(unittest.TestCase):
             with self.assertRaises(ValueError):
                 suite.undefined(name, symbols)
 
-    @patch.object(suite, "windows", return_value="synthetic failure diagnostic")
+    @patch.object(suite, "windows", return_value=(DIAGNOSTIC, 26, 29))
     def test_incomplete(self, windows):
         for result in [None, (suite.HOST, suite.GUEST, 8), ("bad", suite.GUEST, 9),
                        (suite.HOST, "bad", 9)]:
@@ -56,10 +62,17 @@ class Suite(unittest.TestCase):
         with patch.object(suite, "linux", side_effect=InterruptedError), self.assertRaises(InterruptedError):
             suite.report(True)
 
-    @patch.object(suite, "windows", return_value="synthetic failure diagnostic")
+    @patch.object(suite, "windows", return_value=(DIAGNOSTIC, 26, 29))
     def test_dispatch(self, windows):
         with patch.object(suite, "linux", return_value=(suite.HOST, suite.GUEST, 9)) as called:
             combined = suite.report(True)["combined"]
         called.assert_called_once()
         windows.assert_called_once()
         self.assertEqual(combined["killed"], 9)
+
+    @patch.object(suite, "linux", return_value=(suite.HOST, suite.GUEST, 9))
+    def test_missing_link(self, linux):
+        for result in [None, (None, 26, 29), ("", 26, 29), (DIAGNOSTIC + "extra", 26, 29),
+                       (DIAGNOSTIC, 25, 29), (DIAGNOSTIC, 26, 28)]:
+            with patch.object(suite, "windows", return_value=result), self.assertRaises(ValueError):
+                suite.report(True)

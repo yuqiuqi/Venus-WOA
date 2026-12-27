@@ -54,6 +54,9 @@ HOST = "910753cc9eb7328cc3bb5e0af33580476372cf5ad484d67dffef4c7c98369772"
 GUEST = "d0e1f0520bd036150de9655d311c699cfb87b5215fea92638d6808f9a54048d5"
 
 
+LINK = "194860ed1a97f9969021e7fa34e05bff426ee1262293a7a39c23ce68f0bbe39b"
+
+
 def read(path):
     return boot.read(path.parent, path.name)
 
@@ -103,7 +106,8 @@ def windows(work, helpers):
             "/wx", "/noimplib", "/out:full.dll"]
     result = subprocess.run(args + ["/export:" + symbol for symbol in sorted(exports)] + objects,
                             cwd=work, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
-    return probe.blocked(result, (work / "full.dll").exists())
+    diagnostic = probe.blocked(result, (work / "full.dll").exists())
+    return diagnostic, len(objects), len(exports)
 
 
 def linux(work):
@@ -184,12 +188,16 @@ def combined(helpers):
         (parent / "tools/battery.h").write_text("#error unexpected_outer_header\n")
         work = parent / "build"
         work.mkdir()
-        diagnostic = windows(work, helpers)
+        link = windows(work, helpers)
+        check(isinstance(link, tuple) and len(link) == 3 and isinstance(link[0], str)
+              and link[1:] == (26, 29), "missing link receipt")
+        diagnostic, objects, _ = link
+        verify(diagnostic.encode(), LINK)
         observed = linux(work)
     check(observed == (HOST, GUEST, 9), "missing Linux receipts")
     host, guest, killed = observed
     return dict(linux_x64=host, linux_arm64=guest, qemu_user="PASS", linux_native="PASS",
-                killed=killed, arm64_objects=26, pe_link="BLOCKED", diagnostic=diagnostic,
+                killed=killed, arm64_objects=objects, pe_link="BLOCKED", diagnostic=diagnostic,
                 wdk="NOT_ATTEMPTED", windows="NOT_RUN")
 
 
