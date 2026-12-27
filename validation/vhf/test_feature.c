@@ -8,6 +8,7 @@ struct probe {
     uint8_t *storage;
     unsigned expected, calls, bad, nested, seed;
     NTSTATUS result;
+    HID_XFER_PACKET original;
 };
 
 static int scenario(unsigned id, uint32_t size, unsigned absent,
@@ -22,6 +23,10 @@ NTSTATUS mock_finish(VHFOPERATIONHANDLE token, NTSTATUS status)
     }
     if (++p->calls != 1)
         return -1;
+    if (p->packet && (p->packet->reportId != p->original.reportId ||
+                      p->packet->reportBuffer != p->original.reportBuffer ||
+                      p->packet->reportBufferLen != p->original.reportBufferLen))
+        p->bad = 1;
     if ((uint32_t)status != p->expected)
         p->bad = 1;
     if (p->storage[1] != (p->expected ? p->seed : 2) ||
@@ -33,9 +38,6 @@ NTSTATUS mock_finish(VHFOPERATIONHANDLE token, NTSTATUS status)
         p->bad = 1;
     /* Model invalidation of metadata before returning to the caller. */
     if (p->packet) {
-        if (p->packet->reportBuffer && p->packet->reportBufferLen == 2 &&
-            !p->expected && p->packet->reportId != 2)
-            p->bad = 1;
         p->packet->reportId = 0;
         p->packet->reportBuffer = NULL;
         p->packet->reportBufferLen = 0;
@@ -51,7 +53,7 @@ static int scenario(unsigned id, uint32_t size, unsigned absent,
     unsigned expected = 0xc000000du;
     if (!absent && size == 2)
         expected = id == 2 ? 0 : 0xc00000bbu;
-    struct probe p = {absent == 2 ? NULL : &packet, storage, expected, 0, 0, nested, seed, result};
+    struct probe p = {absent == 2 ? NULL : &packet, storage, expected, 0, 0, nested, seed, result, packet};
     NTSTATUS rc = venus_get_feature(&p, p.packet);
     if (p.calls != 1 || p.bad || rc != result)
         return 1;
@@ -65,7 +67,12 @@ int main(void)
 {
     const uint32_t lengths[] = {0, 1, 2, 3, 62, 258, UINT32_MAX};
     const NTSTATUS results[] = {0, 0x103, 0x40000000, INT32_MIN, -1};
-    if ((uint32_t)venus_get_feature(NULL, NULL) != 0xc000000du || missing_token)
+    uint8_t untouched[2] = {17, 19};
+    HID_XFER_PACKET valid = {untouched, 2, 2};
+    if ((uint32_t)venus_get_feature(NULL, NULL) != 0xc000000du ||
+        (uint32_t)venus_get_feature(NULL, &valid) != 0xc000000du || missing_token ||
+        untouched[0] != 17 || untouched[1] != 19 || valid.reportBuffer != untouched ||
+        valid.reportId != 2 || valid.reportBufferLen != 2)
         return 3;
     for (unsigned id = 0; id < 256; ++id)
         for (unsigned n = 0; n < sizeof lengths / sizeof lengths[0]; ++n)

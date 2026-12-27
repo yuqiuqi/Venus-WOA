@@ -24,9 +24,9 @@ These error choices and the exact length rule are local policy. Output stays unt
 
 ## Reproduce
 
-Run `python3 -B -m validation.vhf.replay > feature.log` on Linux x64 with Python 3.12.16, GCC 14.2.0, Clang and LLVM 19.1.7, LLD and QEMU user 10.0.13. The first test compile failed at the absent model header. The [test](../../validation/vhf/test_feature.c) covers all 256 IDs, seven lengths including 258 and UINT32_MAX, three packet presence cases, five completion returns and six initial byte values. That gives 161280 combinations per target plus 256 nested pairs and a null token check. Oversized lengths are deliberately inconsistent metadata over bounded test storage and must be rejected without accessing the claimed range.
+Run `python3 -B -m validation.vhf.replay > feature.log` on Linux x64 with Python 3.12.16, GCC 14.2.0, Clang and LLVM 19.1.7, LLD and QEMU user 10.0.13. The first test compile failed at the absent model header. The [test](../../validation/vhf/test_feature.c) covers all 256 IDs, seven lengths including 258 and UINT32_MAX, three packet presence cases, five completion returns and six initial byte values. That gives 161280 combinations per target plus 256 nested pairs and two null token checks. Oversized lengths are deliberately inconsistent metadata over bounded test storage and must be rejected without accessing the claimed range.
 
-Sanitized native Linux x64 and QEMU Linux ARM64 passed. Thirteen disposable mutations were killed on both, including truncating length, suppressing or duplicating completion, replacing its return status and writing after completion. Zero survived. The harness checks restored source and repeated guest digest.
+Sanitized native Linux x64 and QEMU Linux ARM64 passed. Review of b6df5f1 found two gaps. A null-token guard that only worked with a null packet and a length cleared before completion both survived on x64. The test now pairs a valid packet with a missing token and snapshots the complete packet metadata for comparison inside the mock. Seventeen disposable mutations were killed on both, including truncating length, suppressing or duplicating completion, replacing its return status and writing after completion. Zero survived. The harness checks restored source and repeated guest digest.
 
 | Source or result | SHA-256 |
 | --- | --- |
@@ -34,10 +34,10 @@ Sanitized native Linux x64 and QEMU Linux ARM64 passed. Thirteen disposable muta
 | installed.c | a1af2b1467ebc006b6a42857f01f5839673601c3e9860db3ec552cbf81c39b95 |
 | model.h | 4aefe471a13f295be0cb876543eda8f87aca07207c18290f1c9481210be1e98a |
 | synthetic.c | 981544163bb0122a96b9b7a8a58ca3b8edc0fda30a3f3734295b6b416c9b6a57 |
-| test_feature.c | 3b395527f5fd69fe76b0527485772cff726be812f3672d7f6b374d61921e4956 |
-| replay.py | e6041bc47472fdf18bbc9f98df84309f48f1e9d3f7e7478f3b86f8eb2162a4e3 |
-| Linux ARM64 ELF | 38925d4cb0c5d1fe39ed24f1059af1f0866280c8d02ad3cb6650a4db1a49786a |
+| test_feature.c | de4926347879dcc854335370d69c73edb0524131696f449187d5e7cdb636ae91 |
+| replay.py | 9841ddc2cc75ce34996c148f4d6ca60730254a994f6f128d958f94d5b68da63e |
+| Linux ARM64 ELF | 025988387b2fe908cda84e4b890170e78bcf4c12ac7c6ac5b7312bce916af388 |
 | Synthetic ARM64 COFF | a26ab2cd1e4e618a85cd4ea304fce475ba84d448008c1bdc8a844dace79b041c |
-| feature.log | 5086625af9d0df229e6bf1723a5502b7514d9928408f7f252c3230d4c8d419a4 |
+| feature.log | 2e85bb6f8553bd48266cdf84480c9e6b3f09b038ec3c5e889ccc825bc7508373 |
 
 The synthetic COFF defines venus_get_feature and needs mock_finish and venus_touch_max. The [installed-kit translation unit](../../validation/vhf/installed.c) remains uncompiled. In a separately authorized [compatible environment](windows-replay.md), compile it only as C11 for native ARM64 with kernel headers and a matching SDK and WDK. Verify the packet offsets, types, unresolved completion and encoder references and IRQL requirements. No callback registration, device creation, WDK link, Windows execution or physical test here.

@@ -42,6 +42,13 @@ def exercise(work):
     baseline = test(0)
     for old, new, code in [
         ("if (!op)", "if (!op && packet)", 3),
+        ("if (!op)", "if (!op && !packet)", 3),
+        ("return VENUS_FINISH(op, status);",
+         "if (packet) { packet->reportBufferLen = 0; } return VENUS_FINISH(op, status);", 4),
+        ("return VENUS_FINISH(op, status);",
+         "if (packet) { packet->reportBuffer = NULL; } return VENUS_FINISH(op, status);", 4),
+        ("return VENUS_FINISH(op, status);",
+         "if (packet) { packet->reportId = 0; } return VENUS_FINISH(op, status);", 4),
         ("reportBufferLen == 2", "reportBufferLen >= 2", 4),
         ("reportBufferLen == 2", "reportBufferLen <= 2", 4),
         ("packet->reportBufferLen == 2", "(uint8_t)packet->reportBufferLen == 2", 4),
