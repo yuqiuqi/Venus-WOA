@@ -14,7 +14,7 @@ The [P07 zone comparison](research/thermal.md) checks five detached fields again
 
 ## ACPI support response
 
-The [A11 V1 output parser](research/mask.md) checks a detached support byte against PM01. [Installed WDK type checks](research/abi.md), completion provenance and Windows runtime remain unverified.
+The [A11 V1 output parser](research/mask.md) checks a detached support byte against PM01. The [layout object inspector](research/layout-record.md) checks symbol binding. [Installed WDK type checks](research/abi.md), completion provenance and Windows runtime remain unverified.
 
 ## First button interrupt
 
