@@ -33,7 +33,7 @@ def observations():
     yield 1, build([0]) + b"\0"
     yield 0, build([])
     yield 3, build([1, 0])
-    yield 3, build([0, 0])
+    yield 1, build([0, 0])
     yield 255, build(range(9))
     yield 1, build([255])
     yield 1, build([32])
@@ -85,6 +85,7 @@ def matrix(work):
         ("j < 6", "j < 5", 1),
         ("j < 24", "j < 23", 1),
         ("q[0] >= 8", "q[0] >= 7", 1),
+        ("bit <= last", "bit < last", 1),
         ("bit <= last", "bit == last", 1),
         ("seen == expected", "seen == (expected & 255)", 1),
     ]:
