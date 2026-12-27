@@ -9,6 +9,10 @@ The [preview.3 candidate](docs/research/preview3.md) is for private validation. 
 
 The [beginner walkthrough](toolbox/README.md) rehearses a synthetic Xiaomi Mi 11 session. **Leave phones disconnected.** It cannot install software on a phone or change hardware. See the [preview.2 security and build record](docs/research/toolbox-security.md) for package hashes, tested platforms and distribution limits.
 
+## Find evidence by requirement
+
+Run `python3 -B -m integration.requirements --id C07 --summary` from a trusted Linux checkout to see the camera capture dependencies and missing evidence. The [dependency guide](docs/research/requirements.md) explains how to select any of the 68 rows and optionally compile just its freestanding ARM64 helpers.
+
 ## Current state
 - The [combined helper check](docs/research/platform-probe.md) tracks all 68 rows. Only P04 (50 W wireless charging) is optional. Wired charging, 10 W reverse charging and thermal protections remain in scope.
 - M0 offline evidence audit completed; 68 hardware acceptance criteria tracked.
