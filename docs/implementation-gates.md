@@ -4,6 +4,8 @@ The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c9
 
 ## Audio endpoint identity
 
+The [IPA comparison](research/ipa.md) records N04 interrupt trigger and range conflicts. Windows modem enumeration remains unverified.
+
 The [amplifier comparison](research/amplifiers.md) distinguishes two amplifier declarations from the USB-C switch. Windows routing and speaker protection remain unverified.
 
 ## CPU frequency domains
