@@ -68,6 +68,8 @@ The [P06/P07 comparison](research/thermal-routing.md) checks the PDC path and 29
 
 ## Combined helper diagnostics
 
+The [54-helper report](research/joined.md) runs 37 synthetic test entry points and maps partial evidence to 49 of 68 ledger rows. The full link remains blocked on security runtime dependencies. An eight-object subset checks the two providers for the first-interrupt comparison separately.
+
 The [48-helper report](research/platform-integration.md) runs 31 joint synthetic test entry points. The 48-object ARM64 link remains blocked on security runtime symbols. The 13-object diagnostic resolves the battery parser dependency separately.
 
 The [36-helper report](research/aggregate.md) joins all 68 requirements, checks 39 external functions and exercises all 19 synthetic test entry points together. The full Windows-target link remains blocked on the security runtime. Only the ten newer objects link in a separate freestanding comparison.
