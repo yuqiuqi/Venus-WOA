@@ -84,6 +84,22 @@ def exercise(work):
         return sha256(elf).hexdigest()
 
     baseline = test(0)
+    # Instrument only the disposable copy. If the primary extent check
+    # disappears, stop before a short read or advancing past the span.
+    path = work/"extent.c"
+    original = path.read_bytes()
+    before = b"result = records[80] + 256 * records[81];"
+    after = (b"result = count < 82 ? -3 : records[80] + 256 * records[81];\n"
+             b"        if (length > count) return result == -3 ? -3 : -1;")
+    check(original.count(before) == 1, "probe location")
+    try:
+        path.write_bytes(original.replace(before, after))
+        test(0)
+        with mutant(path, " || length > count", ""):
+            test(10)
+    finally:
+        path.write_bytes(original)
+        check(path.read_bytes() == original, "probe restoration")
     for old, new, code in [
         ("uid > 7", "uid > 8", 1),
         ("int result = -2", "int result = 0", 2),

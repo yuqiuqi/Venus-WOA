@@ -31,17 +31,17 @@ The [text check](../../validation/gicc/replay.py) compares selected numeric offs
 
 Return -1 for invalid shape including a duplicate or out-of-range UID, even after finding the target. Return -2 for a target in an 80-byte record. Otherwise return the unsigned raw 16-bit field, including zero. A value alone grants no authority to use it. Never use this helper on live memory.
 
-Initial syntax testing failed without extent.h. The synthetic oracle chooses field presence per UID before constructing records. Sanitized Linux x64 and static Linux ARM64 under QEMU passed 256 length masks × 8 cyclic rotations × 8 targets, the full 16-bit raw value sweep, all truncations of the longest sequence, trailing bytes, invalid lengths, types, IDs, upper UID bytes and null or extreme arguments. All 13 mutants failed with the expected code on both architectures, including checking remaining stream length in place of record length. Restored tests passed. The ARM64 Windows-target object defines only venus_gicc_trbe with no undefined externals. No WDK build, Windows execution or hardware test.
+Initial syntax testing failed without extent.h. The synthetic oracle chooses field presence per UID before constructing records. Sanitized Linux x64 and static Linux ARM64 under QEMU passed 256 length masks × 8 cyclic rotations × 8 targets, the full 16-bit raw value sweep, all truncations of the longest sequence, trailing bytes, invalid lengths, types, IDs, upper UID bytes and null or extreme arguments. The initial truncation sweep targeted UID 0 and missed a guard removal before reading UID 7. At 4a6d7d94f4a07efb4546f4b4c28b3fe310617f5c a disposable instrumented variant still exited zero when the expected failure was 10. An exploratory AddressSanitizer run failed at LeakSanitizer under tracing and is excluded. The harness uses GCC undefined, bounds-strict and object-size checks plus a separate pre-read probe on both architectures. The probe substitutes a sentinel for a short field read and stops before invalid pointer advancement. The unmutated instrumented copy must pass first. Exact 654- and 655-byte arrays now target the last UID. Removing the length guard in the instrumented copy triggers exit 10. All 14 mutants failed with the expected code on both architectures, including checking remaining stream length in place of record length. Restored tests passed. The ARM64 Windows-target object defines only venus_gicc_trbe with no undefined externals. No WDK build, Windows execution or hardware test.
 
 SHA-256 receipts
 
 ```text
 728da69ee80289e4d358e5f7f514cf5ae5ef593ac3bcea0458d6ce9a64a08512  extent.c
 bff5bebcd36774a36fbb5997ee7647310a817ca7fd74bf5420106f0cc9ee6b89  extent.h
-e01de7b2bfa0fcaf0ea2c17f1237d63f92e581bde69cb32ef247d661227b447f  replay.py
-52e20a6b2a4d1e4c4daaca4dbcabebb28afae5449b006c0f382629156cc7f70b  test_extent.c
-8700c7a7aa452658d2cb4cc0d5ca01b8188e59172c83234b17af63f95176aa28  Linux ARM64 ELF
+d09f983e811be91bf120b8a6c074626c001c9cc9ebe97a5d8d008d86328f68a1  replay.py
+d205bdd7e2671afae4ffedc4ea69e0b8d20d2952f0b105e32805ae5013b7f946  test_extent.c
+b03ed959ea5e2a11a7bd901ced9f2daa4140f92fd49865f3761c9ec0b1ae474a  Linux ARM64 ELF
 88e876f1429edd5e1e39e3fca928e5e11b55f2fed6042747c09c6e8c8412486f  ARM64 COFF
-4f84034e2eed1dd770d1b34369e837af91e78e803d774d0761170dbbdc6c91ba  public stdout
+31ba8ecf8e914b15b142e7d160224571152e684b6ff6dd1332b3ce6b25b16686  public stdout
 6d4ee4f2a1b6a4816f152fed05285fdcd764d727e55b4aeefe9ce07369d41132  private stdout
 ```

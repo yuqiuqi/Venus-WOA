@@ -45,6 +45,15 @@ int main(void)
     for (size_t i = 0; i < n; ++i)
         if (venus_gicc_trbe(p, i, 0) != -1)
             return 3;
+    static uint8_t missing_both[654], missing_high[655];
+    for (size_t i = 0; i < sizeof missing_high; ++i) {
+        missing_high[i] = p[i];
+        if (i < sizeof missing_both)
+            missing_both[i] = p[i];
+    }
+    if (venus_gicc_trbe(missing_both, sizeof missing_both, 7) != -1 ||
+        venus_gicc_trbe(missing_high, sizeof missing_high, 7) != -1)
+        return 10;
     for (unsigned word = 0; word < 65536; ++word) {
         p[n-2] = (uint8_t)word;
         p[n-1] = (uint8_t)(word>>8);
