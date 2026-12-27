@@ -21,7 +21,10 @@ class Contract(unittest.TestCase):
             b"\n>>> referenced by usb_irq.obj:(venus_usb_irq_diff)" * 2 +
             b"\n>>> referenced by haptic.obj:(venus_haptic_diff)\n>>> referenced 1 more times"
             for name in (b"__security_check_cookie", b"__security_cookie")) + b"\n"
-        p.blocked(CompletedProcess([], 1, b"", raw), False)
+        canonical = b"\n\n".join(reversed(raw.rstrip(b"\n").split(b"\n\n"))) + b"\n"
+        for msg in (raw, canonical, raw.rstrip(b"\n"), canonical + b"\n"):
+            self.assertEqual(p.blocked(CompletedProcess([], 1, b"", msg), False),
+                             canonical.decode("ascii"))
         for rc, out, err, image in [
             (0, b"", raw, False), (2, b"", raw, False), (1, b"x", raw, False),
             (1, b"", raw, True), (1, b"", raw.replace(b"haptic", b"other"), False),

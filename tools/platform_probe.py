@@ -49,6 +49,7 @@ def blocked(result, image):
     check(result.returncode == 1 and not image and not result.stdout and
           sorted(result.stderr.rstrip(b"\n").split(b"\n\n")) == sorted(wanted),
           "unexpected combined link outcome")
+    return (b"\n\n".join(sorted(wanted, reverse=True)) + b"\n").decode("ascii")
 
 
 def windows(work, pins):
@@ -68,8 +69,7 @@ def windows(work, pins):
            "/timestamp:0", "/wx", "/noimplib", "/out:full.dll"]
     result = subprocess.run(cmd + ["/export:" + n for n in exports] + objects, cwd=work,
                             stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
-    blocked(result, (work / "full.dll").exists())
-    return result.stderr.decode()
+    return blocked(result, (work / "full.dll").exists())
 
 
 def linux(work, names):
