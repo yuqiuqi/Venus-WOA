@@ -13,7 +13,7 @@ def histories():
     # Logical oracle uses a credit and an outstanding call independently.
     # Position zero means no live contact. An up retains the old X in the packet.
     def walk(path, credit=False, pending=False, seq=0, live=0, staged=0, x=0):
-        for action in "RDMUSFPTGX":
+        for action in "RDMUSFPTGXNILB":
             valid = False
             c, p, n, a, b, pos = credit, pending, seq, live, staged, x
             if action == "R" and not credit:
@@ -42,7 +42,7 @@ def exercise(work):
         dest.write_bytes(boot.read(ROOT/dest.parent.name, dest.name))
     rows = list(histories())
     data = "".join(rows).encode("ascii")
-    verify(data, "d5d7e4dfd2c263ed34fd605644715ff81156b28cbf8d4aa504200facb3cb2fc6")
+    verify(data, "decec7140b16965e9f32dca31b0b76f5bb0351a754b5e897b664da9bb53b0cda")
     (work/"integration/histories.inc").write_bytes(data)
     print(len(rows), "traces", sum(row.split(",")[1] == "4" for row in rows), "terminal")
     flags = ["-std=c11", "-O2", "-Werror", "-Wall", "-Wextra"]
@@ -80,6 +80,9 @@ def exercise(work):
         ("d->phase = VENUS_CALL;", "d->phase = VENUS_READY;", 3),
         ("d->phase != VENUS_CALL && ", "", 2),
         (" && d->phase != VENUS_CALL_READY", "", 2),
+        ("d->serial != serial", "d->serial > serial", 2),
+        ("status != 0", "status > 1", 2),
+        ("d->serial == UINT32_MAX", "d->serial >= UINT32_MAX-1u", 12),
         ("d->serial != serial", "d->serial < serial", 2),
         ("status != 0", "status > 0xffff", 2),
         ("status != 0", "status == 0x103", 2),

@@ -21,6 +21,10 @@ static int step(struct venus_delivery *d, char op)
     case 'F': return venus_return(d, d->serial, 0xc0000001u);
     case 'P': return venus_return(d, d->serial, 0x103u);
     case 'T': return venus_return(d, d->serial - 1u, 0);
+    case 'N': return venus_return(d, d->serial + 1u, 0);
+    case 'I': return venus_return(d, d->serial, 1);
+    case 'L': return venus_stage(d, NULL, 8);
+    case 'B': return venus_stage(d, down, SIZE_MAX);
     case 'G': return venus_gap(d);
     default: return venus_stage(d, down, 7);
     }
@@ -57,9 +61,12 @@ int main(void)
             return 6;
     }
     struct venus_delivery max = {0};
-    max.serial = UINT32_MAX;
-    if (step(&max, 'R') || step(&max, 'D') != -1 ||
-        max.phase != 4 || max.serial != UINT32_MAX || max.packet[0])
+    max.serial = UINT32_MAX-1u;
+    if (step(&max, 'R') || step(&max, 'D') || max.serial != UINT32_MAX ||
+        step(&max, 'S') || max.accepted.tip != 1)
+        return 12;
+    if (step(&max, 'R') || step(&max, 'M') != -1 ||
+        max.phase != 4 || max.serial != UINT32_MAX || max.packet[3] != 5 || max.accepted.xy[0] != 0x50000)
         return 7;
     if (venus_ready(NULL) != -1 || venus_stage(NULL, NULL, 0) != -1 ||
         venus_return(NULL, 0, 0) != -1 || venus_gap(NULL) != -1)
