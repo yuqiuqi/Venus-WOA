@@ -2,6 +2,10 @@
 
 The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c95cdd5d891f149b23f46a87c7779fd5d84/docs/offline-ledger.tsv) and its linked reports are the baseline. Use each row's NextEvidence for the feature-specific input. The [ARM64 helper experiment](research/arm64-layout.md) exercises arithmetic only. All driver stages remain NOT_BUILT, NOT_MODELED, NOT_RUN and NOT_TESTED.
 
+## CPU frequency domains
+
+The [EPSS comparison](research/epss.md) checks domain resources and the vendor boost predicate. Actual frequency scaling and Windows power policy remain unknown.
+
 ## Messaging controller
 
 The [capacity comparison](research/capacity.md) links the scalar parser with a rounding check. The shipped gauge configuration remains unknown.
