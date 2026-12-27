@@ -16,6 +16,7 @@ The [video resource comparison](research/video.md) checks GPU0 video and panel r
 The [codec screen](research/codec.md) checks five static Lahaina video limits for six codec and direction pairs.
 The [HFI comparator](research/hfi.md) separates initialization completion from exact agreement with those defaults.
 The [graphics interval checker](research/adreno.md) retains partial and duplicate coverage across the GPU0 descriptors.
+The [A660 revision comparison](research/revision.md) tracks both observed patch levels and the PDC role mismatch.
 
 ## Replay the earlier 18 public C helper matrices
 
