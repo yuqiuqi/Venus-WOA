@@ -2,6 +2,10 @@
 
 The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c95cdd5d891f149b23f46a87c7779fd5d84/docs/offline-ledger.tsv) and its linked reports are the baseline. Use each row's NextEvidence for the feature-specific input. The [ARM64 helper experiment](research/arm64-layout.md) exercises arithmetic only. All driver stages remain NOT_BUILT, NOT_MODELED, NOT_RUN and NOT_TESTED.
 
+## First button interrupt
+
+The [A11 Windows comparison](research/first.md) joins PM01 polarity with three ACPI0011 button associations. Installed resources, interrupt capture and driver selection remain unverified.
+
 ## Volume-up debounce
 
 The [A11 fallback comparison](research/debounce.md) checks synthetic requested work delays and key reporting. The installed input provider, wake policy and actual timing remain unverified.
