@@ -22,6 +22,7 @@ PRIOR = "836ae05e7f0c3dc18b6958baa820da5211f7d6e58427605514f587d7e01505a2"
 BUNDLE = "0254272f0f27dfb983320e1edd7de57d4e91f135341ebbfb7f5d35a924f2738f"
 SUBLINK = "2ab64ee672926c72393cb147b79532a57c1a1effff67f4d312802185d6152a99"
 LINK = suite.LINK
+EXPECTED_LINK = (LINK, 36, 39, SUBLINK, 10, 10)
 HOST = "44cc3df045cb0eb6f163b99a9f55fc6e406ad6ab1b286569b563080f51ab2081"
 GUEST = "3855b7d14418db9c105e7da0f7f24f7b129d6f8c30eb69f77f62c4cde33a05bd"
 
@@ -161,7 +162,7 @@ def definitions(name, text):
 
 
 def windows(work, rows):
-    objects, exports, group = [], [], []
+    objects, exports, group, group_objects = [], [], [], []
     for row in rows:
         name = row["helper"]
         src = f"tools/{name}.c"
@@ -179,8 +180,9 @@ def windows(work, rows):
         objects.append(obj)
         if name in PINS:
             group.extend(names)
+            group_objects.append(obj)
     check(len(set(objects)) == len(objects) == 36 and len(set(exports)) == len(exports) == 39
-          and len(group) == 10, "link inventory")
+          and len(group) == 10 and set(group_objects) == {name + ".obj" for name in PINS}, "link inventory")
     args = ["lld-link", "/machine:arm64", "/dll", "/noentry", "/nodefaultlib",
             "/timestamp:0", "/wx", "/noimplib"]
     result = subprocess.run(args + ["/out:full.dll"] + ["/export:" + x for x in sorted(exports)]
@@ -189,7 +191,7 @@ def windows(work, rows):
     verify(diagnostic.encode(), LINK)
 
     run(args + ["/out:contracts.dll"] + ["/export:" + x for x in sorted(group)]
-        + [name + ".obj" for name in PINS], work)
+        + group_objects, work)
     data = verify(read(work / "contracts.dll"), SUBLINK)
     opt = unpack_from("<I", data, 60)[0] + 24
     check(data[opt-24:opt-18] == b"PE\0\0\x64\xaa" and
@@ -200,7 +202,8 @@ def windows(work, rows):
     observed = [s.strip()[6:] for s in info.splitlines() if s.strip().startswith("Name: ")]
     check("Import {" not in info and info.count("Export {") == 10 and observed == sorted(group),
           "contract exports")
-    return sha256(diagnostic.encode()).hexdigest()
+    return (sha256(diagnostic.encode()).hexdigest(), len(objects), len(exports),
+            sha256(data).hexdigest(), len(group_objects), len(observed))
 
 
 def stage(work):
@@ -288,11 +291,11 @@ def exercise(rows):
     check(platform.system() == "Linux" and platform.machine() == "x86_64", "host")
     with TemporaryDirectory() as tmp, redirect_stdout(sys.stderr):
         work = Path(tmp).resolve()
-        diagnostic = windows(work, rows)
-        check(diagnostic == LINK, "link receipt")
+        links = windows(work, rows)
+        check(links == EXPECTED_LINK, "link receipt")
         observed = linux(work)
         check(observed == (HOST, GUEST, 19), "Linux receipts")
-    return diagnostic, observed
+    return links, observed
 
 
 def report(combined=False):
@@ -312,13 +315,16 @@ def report(combined=False):
     data["contracts_bundle"] = BUNDLE
     data["prior_report_sha256"] = PRIOR
     if combined:
-        check(exercise(helpers) == (LINK, (HOST, GUEST, 19)), "missing aggregate receipt")
-        data["combined"] = dict(arm64_objects=36, requested_functions=39, pe_link="BLOCKED",
+        receipt = exercise(helpers)
+        check(receipt == (EXPECTED_LINK, (HOST, GUEST, 19)), "missing aggregate receipt")
+        (full, objects, functions, subset, linked, exports), (host, guest, killed) = receipt
+        data["combined"] = dict(arm64_objects=objects, requested_functions=functions, pe_link="BLOCKED",
                                 blockers=["__security_check_cookie", "__security_cookie"],
                                 providers={"pair": "gpio"}, affected=["usb_irq", "haptic"],
-                                link_diagnostic_sha256=LINK, contract_only_pe_sha256=SUBLINK,
-                                contract_only_objects=10, linux_native=HOST, linux_qemu_user=GUEST,
-                                dispatch_mutants_killed_per_target=19, wdk="NOT_ATTEMPTED",
+                                link_diagnostic_sha256=full, contract_only_pe_sha256=subset,
+                                contract_only_objects=linked, contract_only_exports=exports,
+                                linux_native=host, linux_qemu_user=guest,
+                                dispatch_mutants_killed_per_target=killed, wdk="NOT_ATTEMPTED",
                                 windows="NOT_RUN", physical="NOT_TESTED")
     check(bundle() == BUNDLE, "changed inputs")
     validate(helpers)

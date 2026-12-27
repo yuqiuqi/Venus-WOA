@@ -66,7 +66,7 @@ class Aggregate(unittest.TestCase):
                          "\n".join("4 R " + x for x in a.CONSTANTS["camera"])), ["venus_camera_diff"])
 
     def test_complete(self):
-        with patch.object(a, "windows", return_value=a.LINK) as win, patch.object(
+        with patch.object(a, "windows", return_value=(a.LINK, 36, 39, a.SUBLINK, 10, 10)) as win, patch.object(
                 a, "linux", return_value=(a.HOST, a.GUEST, 19)) as linux:
             data = a.report(True)
         win.assert_called_once()
@@ -74,9 +74,22 @@ class Aggregate(unittest.TestCase):
         self.assertEqual(data["combined"]["pe_link"], "BLOCKED")
         self.assertEqual(data["combined"]["arm64_objects"], 36)
         self.assertEqual(data["combined"]["contract_only_objects"], 10)
+        self.assertEqual(data["combined"]["contract_only_exports"], 10)
+        self.assertEqual(data["combined"]["contract_only_pe_sha256"], a.SUBLINK)
         self.assertEqual(data["combined"]["windows"], "NOT_RUN")
         self.assertEqual(data["combined"]["physical"], "NOT_TESTED")
         self.assertTrue(all(h["replay"] == "NOT_RUN" for h in data["helpers"]))
+
+    def test_missing_sublink(self):
+        valid = (a.LINK, 36, 39, a.SUBLINK, 10, 10)
+        bad = [a.LINK, valid[:3], valid[:-1]]
+        for i, replacement in enumerate(("bad", 35, 38, "bad", 9, 9)):
+            bad.append(valid[:i] + (replacement,) + valid[i+1:])
+        for result in bad:
+            with self.subTest(result=result), patch.object(a, "windows", return_value=result), \
+                    patch.object(a, "linux", return_value=(a.HOST, a.GUEST, 19)), \
+                    self.assertRaises(ValueError):
+                a.report(True)
 
     def test_receipt(self):
         with patch.object(a, "exercise", return_value=None), self.assertRaises(ValueError):
@@ -85,7 +98,7 @@ class Aggregate(unittest.TestCase):
             a.report(True)
         for bad in (None, (), ("bad", a.GUEST, 19), (a.HOST, a.GUEST, 18)):
             with patch.object(a, "linux", return_value=bad), patch.object(
-                    a, "windows", return_value=a.LINK), self.assertRaises(ValueError):
+                    a, "windows", return_value=(a.LINK, 36, 39, a.SUBLINK, 10, 10)), self.assertRaises(ValueError):
                 a.exercise([])
         for bad in (None, "", "unexpected"):
             with patch.object(a, "linux", return_value=(a.HOST, a.GUEST, 19)), patch.object(
