@@ -4,6 +4,8 @@ The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c9
 
 ## Messaging controller
 
+The [battery notification comparison](research/battery-events.md) detects disagreements over upper bytes and event identifiers. Transport and cache freshness remain unverified.
+
 The [IPCC comparison](research/ipcc.md) checks nine selected routes. Three additional ACPI interrupt assignments and the Windows transport contract remain unknown.
 
 ## DSP reservations
