@@ -2,6 +2,10 @@
 
 The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c95cdd5d891f149b23f46a87c7779fd5d84/docs/offline-ledger.tsv) and its linked reports are the baseline. Use each row's NextEvidence for the feature-specific input. The [ARM64 helper experiment](research/arm64-layout.md) exercises arithmetic only. All driver stages remain NOT_BUILT, NOT_MODELED, NOT_RUN and NOT_TESTED.
 
+## Messaging controller
+
+The [IPCC comparison](research/ipcc.md) checks nine selected routes. Three additional ACPI interrupt assignments and the Windows transport contract remain unknown.
+
 ## DSP reservations
 
 The [A09 comparison](research/dsp-reservations.md) checks ADSP, SLPI and CDSP ownership. The outer reservation contains incompatible layouts. Installed assignments remain unknown.
