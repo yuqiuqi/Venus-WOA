@@ -7,6 +7,7 @@
 #include "../tools/layout.h"
 #include "../tools/nfc.h"
 #include "../tools/panel.h"
+#include "../tools/rtc.h"
 #include "../tools/storage.h"
 #include "../tools/swr.h"
 #include "../tools/tm7.h"
@@ -38,5 +39,11 @@ int main(void)
         venus_ufs_clocks(NULL, 144) || venus_nfc_matches(0, NULL, 65) ||
         venus_gpi_pair(NULL, 48, 1, 1, 1))
         return 5;
+    uint8_t stamp[16] = {0xe3, 7, 1, 0};
+    if (venus_efi_calendar(stamp, sizeof stamp))
+        return 6;
+    stamp[3] = 1;
+    if (!venus_efi_calendar(stamp, sizeof stamp))
+        return 6;
     return 0;
 }
