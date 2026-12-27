@@ -10,6 +10,8 @@ The standalone V02 and P07 audits for [clone observations](research/clone.md) an
 
 The standalone [U04 analog switch audit](research/accessory.md) compares IC14 and CFSA with the pinned device trees.
 
+The [U04 and U03 partner notification audit](research/ucsi.md) checks the associated Linux source path separately.
+
 ## Replay helper evidence
 
 Run these commands from a trusted Linux x64 checkout with LF line endings. Use the [pinned compiler and emulator environment](research/arm64-layout.md) and trusted PATH from the individual reports. Replay executes local code and compilers. It assumes an isolated, unchanged checkout and toolchain throughout.
