@@ -4,7 +4,7 @@ The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c9
 
 ## Thermal interrupts
 
-The [P06/P07 comparison](research/thermal-routing.md) checks the PDC path and 29 controller and sensor pairs separately. Firmware ownership and the Windows zone map remain unknown.
+The [P06/P07 comparison](research/thermal-routing.md) checks the PDC path and 29 controller and sensor pairs separately. The [zone comparison](research/thermal-zones.md) rejects conflicting TZ59 and TZ38 status observations. Firmware ownership and the Windows zone map remain unknown.
 
 ## Combined diagnostic for 36 helpers
 
