@@ -113,7 +113,7 @@ def matrix(fields):
 
 
 def fixture(work):
-    source = "tests/synthetic_hid.c"
+    source = "integration/test_synthetic_hid.c"
 
     def compile_one(target):
         run(["clang", "-target", target, "-ffreestanding", "-std=c11", "-Wall", "-Werror",
@@ -152,7 +152,7 @@ def fixture(work):
 def exercise(work):
     for name in ("integration/contact_frame.c", "integration/contact_frame.h", "tools/finger.c",
                  "tools/finger.h", "integration/test_packets.c", "integration/touch_packet.c",
-                 "integration/touch_packet.h", "tests/linux_start.S", "tests/synthetic_hid.c"):
+                 "integration/touch_packet.h", "tests/linux_start.S", "integration/test_synthetic_hid.c"):
         dest = work/name
         dest.parent.mkdir(exist_ok=True)
         dest.write_bytes(boot.read(ROOT/dest.parent.name, dest.name))

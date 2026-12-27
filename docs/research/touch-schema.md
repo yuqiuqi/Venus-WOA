@@ -1,6 +1,6 @@
 # V04 | Does the declared touch layout match the packet encoder?
 
-The [test-only C fixture](../../tests/synthetic_hid.c) and [offline reader](../../integration/hid_schema.py) reproduce the exact input matrix from the [parallel packet audit](touch-packets.md). The 647-byte descriptor describes 62-byte input and two-byte maximum feature reports. **The fictional 10 × 20 cm surface is deliberately larger than the phone. Never register this fixture.** The [physical scale conflict](touch-fifo.md#physical-scale-remains-unresolved) remains unresolved. A production descriptor requires measured active dimensions and validated orientation and bounds.
+The [test-only C fixture](../../integration/test_synthetic_hid.c) and [offline reader](../../integration/hid_schema.py) reproduce the exact input matrix from the [parallel packet audit](touch-packets.md). The 647-byte descriptor describes 62-byte input and two-byte maximum feature reports. **The fictional 10 × 20 cm surface is deliberately larger than the phone. Never register this fixture.** The [physical scale conflict](touch-fifo.md#physical-scale-remains-unresolved) remains unresolved. A production descriptor requires measured active dimensions and validated orientation and bounds.
 
 ## Independent requirements
 
@@ -22,12 +22,14 @@ Run `python3 -B -m integration.hid_schema > schema.log` from the trusted checkou
 
 | Input or result | SHA-256 |
 | --- | --- |
-| tests/synthetic_hid.c | bf105f767cbb3e0471915176541b5400835cdb865a6b0361b8a0a70dabddca77 |
-| integration/hid_schema.py | 56ee5841353c66344a53e00bf681af993eac9d34e8186c3ed3c7189e5d98a4bd |
+| integration/test_synthetic_hid.c | bf105f767cbb3e0471915176541b5400835cdb865a6b0361b8a0a70dabddca77 |
+| integration/hid_schema.py | 0d54094d872c4efd6aaa9393f628f249bb57ee2cbc52aed221f7ac1efc63fc9c |
 | Descriptor section on all three targets | e69e85b8eb05d255527b88875dea781e8735a1a968b5443d50eb999a90176c9e |
 | Packet test matrix | 4c3c22fe49b2b702eec151909c54e23135e8ace773ad1ef666f352e3f0726b71 |
 | Packet Linux ARM64 ELF | 92275dde706ee4d280fab44593063261f238499635795b18c824a0b1263193f2 |
 | Packet Windows ARM64 freestanding COFF | 854707068753b3a83cbd131fd5be7f4751081cc446327c92b79adcd1107e85cc |
-| schema.log | 04db074010ee1b3f307ebcc232e0879aebd78cb2cc577024865ef37b253f5747 |
+| schema.log | bfdb25e3504ed5aba7fe47c77388e0b84710a2678e87ec6b6508e29d1f0c21b1 |
+
+Initial regression at 7ce0c8c failed the tools.current source inventory because tests/*.c belongs to a pinned earlier suite. Moving the fixture alongside the other integration tests restored the original inventory without changing a pin. The 24 checks across audits.check_suite, integration.check_platforms and tests/check_current.py passed on replay. The changed log names the relocated fixture.
 
 The packet object still requires venus_contact_frame and the two security cookie symbols. No WDK link, Windows execution, SM8350 emulation or physical validation.
