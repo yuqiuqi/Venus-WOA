@@ -32,7 +32,7 @@ python3 -B -m unittest platform_checks.sensor.check_audit
 python3 -B -m platform_checks.sensor.audit "$SAMPLES" "$INPUTS"
 ```
 
-The initial unit run lacked the audit module. Five tests now cover synthetic IDs, duplicate models, inventories, build boundaries and nine disposable code mutations. Each mutation had to fail its named test without an exception in the harness. The private replay rejects four disassembly alterations, two truncated files and eleven altered INF text observations. Matching whole-file hashes are required before the narrow parser is used. The parser deliberately supports only these files. The report is a host-side text comparison with no Windows APIs, ARM execution or hardware operations.
+The initial unit run lacked the audit module. Five tests now cover synthetic IDs, duplicate models, inventories, build boundaries and nine disposable code mutations. Each mutation had to fail its named test without an exception in the harness. The private replay rejects four disassembly alterations, two truncated files and twelve altered INF text observations (seven base and five extension). Matching whole-file hashes are required before the narrow parser is used. The parser deliberately supports only these files. The report is a host-side text comparison with no Windows APIs, ARM execution or hardware operations.
 
 | Evidence | SHA-256 |
 | --- | --- |
