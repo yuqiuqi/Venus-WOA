@@ -12,7 +12,7 @@ from . import evidence, link_check
 from .reverse_review import ROOT, mutant, run
 from .ufs import check, verify
 
-BUNDLE = "ba1236b4a1c2e18ba009899dc512c0c5736d44433c7cfb022cda696089198ca8"
+BUNDLE = "d09274765b4fa22926f77d0795aeabc16d363d22a611bb2b5ca28251c3baa247"
 # Additional C helpers beyond the original eight.
 EXTRA = {
     "nfc": ("venus_nfc_matches", ["N09"], "d715c2550547d3e020ba7822c4893644a287a0dbc4b1f40424a66b158ffb1206"),
@@ -24,6 +24,7 @@ EXTRA = {
     "rtc": ("venus_efi_calendar", ["A10"], "4316ef17de8f6a1a1601bb7ab1c8e72e881963074723547d3d770aa3631c2dd5"),
     "pci_intx": ("venus_pci_intx", ["A05", "N01"],
                  "ea16d067dd58ff15118b717d63ba6f07ed695a64ad51900cf4e50b246d6aeb94"),
+    "h4": ("venus_h4_prefix", ["N02"], "1a180a4661aa07f2e3f5b6e55f451d669a24787068c45cb53fc1845155d19af9"),
 }
 
 
@@ -115,18 +116,19 @@ def linux(work, names):
                            ("4, 75) != 7", "4, 75) != 0", 4),
                            ("venus_finger(NULL, 8) != -1", "venus_finger(NULL, 8) != 0", 5),
                            ("stamp[3] = 1", "stamp[3] = 0", 6),
-                           ("160, 1, 0) != -1", "160, 1, 0) != 0", 7)]:
+                           ("160, 1, 0) != -1", "160, 1, 0) != 0", 7),
+                           ("event + 3, 1) != -2", "event + 3, 1) != -1", 8)]:
         with mutant(work / client, old, new):
             execute(code)
     check(before == execute(0), "restored guest")
-    check(before == "18e8da18ffb13cccfbf23616a4fd1770d270311d0ab2f66293a6d7ac6305835d", "guest drift")
+    check(before == "f077549de9055c0a178f73cac11ff1f8187c3096a90f1d1915156d5c70f63c4b", "guest drift")
     return before
 
 
 def inventory():
     pins = {r["helper"]: r["arm64_coff"] for r in evidence.report()["helpers"]}
     pins.update({name: entry[2] for name, entry in EXTRA.items()})
-    check(len(pins) == 15 and set(pins) == {p.stem for p in ROOT.glob("tools/*.c")}, "coverage")
+    check(len(pins) == 16 and set(pins) == {p.stem for p in ROOT.glob("tools/*.c")}, "coverage")
     return pins
 
 
