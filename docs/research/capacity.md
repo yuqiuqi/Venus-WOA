@@ -29,7 +29,7 @@ The [gauge option](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0a
 
 Run `python3 -B -m platform_checks.capacity.replay` in the [pinned environment](aggregate.md). The initial replay stopped at the missing helper. After implementation the [matrix](../../platform_checks/capacity/matrix.c) checked all 65,536 unsigned 16-bit values through complete synthetic frames, high-bit probes, UINT32_MAX, trace substitutions, individual non-value bit flips, nulls, length and timeout boundaries. A Python decimal oracle marks 5,000 of 10,001 in-range inputs as ambiguous. Ten disposable mutations were caught on both Linux x64 with GCC sanitizers and QEMU Linux AArch64 user mode. Restored runs passed.
 
-The Windows-target capacity object references only venus_battery_sample. The pinned parser satisfies it in a freestanding two-object diagnostic DLL with one export, no imports and no entry point. No image was loaded. This leaves the separate [eight-object link](../implementation-gates.md), WDK, Windows runtime and physical gates unchanged.
+The Windows-target capacity object references only venus_battery_sample. The pinned parser satisfies it in a freestanding two-object diagnostic DLL with one export, no imports and no entry point. No image was loaded. This leaves the separate [eight-object link](helper-link.md), WDK, Windows runtime and physical gates unchanged.
 
 | Artifact | SHA-256 |
 | --- | --- |
