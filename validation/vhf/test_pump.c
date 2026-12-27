@@ -69,6 +69,14 @@ static int trace(Pump *p, unsigned word)
     return 0;
 }
 
+static int retained(const Pump *p, unsigned i)
+{
+    const struct venus_contacts *c = &p->queue.d.accepted;
+    return p->queue.d.phase == VENUS_STOP && c->tip == (i != 1) &&
+           c->reported == c->tip && c->xy[0] == (i == 1 ? 0 : ((39+i)<<16)+7) &&
+           packet(p, i, i == 32 ? 71 : 40+i, i != 32);
+}
+
 int main(void)
 {
     struct venus_read empty = {0};
@@ -102,8 +110,7 @@ int main(void)
                 return 6;
             if (i == fault) {
                 if (venus_pump_result(p, i, i & 1u ? 0xc0000001u : 0x80000000u) != -1 ||
-                    venus_pump_result(p, i, 0) != -1 || !packet(p, i, x, i != 32) ||
-                    p->queue.d.accepted.xy[0] != (i == 1 ? 0 : ((39+i)<<16)+7))
+                    !retained(p, i) || venus_pump_result(p, i, 0) != -1 || !retained(p, i))
                     return 7;
                 break;
             }
