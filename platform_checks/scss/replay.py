@@ -29,6 +29,7 @@ def generate(work):
           for spi, gsi in enumerate(range(32, 1020)) for flags in (1, 4)}
     reverse = {v: k for k, v in dt.items()}
     rows = []
+    outcomes = set()
 
     def add(a, b):
         if a not in aml or b not in dt:
@@ -37,18 +38,22 @@ def generate(work):
             x, y = aml[a]
             u, v = dt[b]
             result = int(x != u) + 2*int(y != v)
+        outcomes.add(result)
         rows.append("{{" + ",".join(map(str, a + b)) + "}," + str(result) + "},")
 
     for a, (number, edge) in aml.items():
         add(a, reverse[number, edge])
         add(a, reverse[number, not edge])
+        other = 32 if number == 1019 else number + 1
+        add(a, reverse[other, edge])
+        add(a, reverse[other, not edge])
     base = RESOURCE + pack(">III", 0, 166, 4)
     for i, initial in enumerate(base):
         for value in range(256):
             if value != initial:
                 altered = base[:i] + bytes([value]) + base[i+1:]
                 add(altered[:11], altered[11:])
-    check(len(rows) == 9817, "case count")
+    check(len(rows) == 13769 and outcomes == {-1, 0, 1, 2, 3}, "case count")
     ranges = ",".join("{%d,%d,%d}" % r for r in pdc.RANGES)
     (work / "cases.inc").write_text(
         "static const uint32_t ranges[][3] = {" + ranges + "};\n"
@@ -173,6 +178,7 @@ def matrix(work):
 
     before = test(0)
     for old, new, code in [
+        ("return delta;", "return delta == 1 ? 0 : delta;", 3),
         ("na != 11", "na < 11", 1),
         ("nd != 12", "nd < 12", 1),
         ("a[0] != 137", "a[0] == 138", 3),
@@ -191,7 +197,7 @@ def matrix(work):
             test(code)
     check(test(0) == before, "restoration")
     verify((work / "guest").read_bytes(),
-           "a357278d30c779d8b87be0febc73ced2c0b90f83b93e8e2a040f816a3acaf2a0")
+           "08addf2e9856180bf3cc9954d900fdeac84565b751dd3834e6f01d0e1db7d90c")
     print("Linux ARM64 ELF", before)
     run(["clang", "--driver-mode=cl", "--target=aarch64-pc-windows-msvc",
          "/Brepro", "/O2", "/Gy-", "/Zl", "/std:c11", "/W4", "/WX",

@@ -30,14 +30,16 @@ The [C helper](../../platform_checks/scss/scss.c) consumes exactly one 11-byte A
 
 Return -1 for unsupported encodings. Bit 0 indicates number disagreement and bit 1 indicates trigger disagreement. A zero result cannot establish ownership. The [matrix](../../platform_checks/scss/matrix.c) separately calls the previously reviewed PDC helper for pins 9 and 130 and checks both parent cells before comparison. The direct TX result is 2. The two board PDC projections each return 3 against SCSS.
 
-The first replay failed with the comparator absent. iASL independently compiled two synthetic trigger templates. A Python oracle generated 3,952 paired cases across all supported numbers and trigger combinations plus 5,865 single-byte changes to the reference-shaped pair. Linux x64 GCC with sanitizers and QEMU AArch64 user mode each passed these 9,817 cases, the route comparisons and input guards. Each caught 13 temporary code mutations at the expected failure stage. Both restored runs passed and the restored ARM64 ELF digest matched. The standalone Windows-target object excludes the test client and PDC helper. It has one external definition and no undefined symbols.
+Review found that the original 9,817 cases never expected a number-only mismatch. A temporary change returning zero for result 1 survived on x64. The expanded oracle now requires all five outcomes. Both targets rejected that same change at stage 3. The expanded set includes GSI 198 versus SPI 167 with matching triggers.
+
+The first replay failed with the comparator absent. iASL independently compiled two synthetic trigger templates. A Python oracle generated 7,904 paired cases across all supported numbers and trigger combinations using both the same number and its cyclic successor plus 5,865 single-byte changes to the reference-shaped pair. Linux x64 GCC with sanitizers and QEMU AArch64 user mode each passed these 13,769 cases, the route comparisons and input guards. Each caught 14 temporary code mutations at the expected failure stage. Both restored runs passed and the restored ARM64 ELF digest matched. The standalone Windows-target object excludes the test client and PDC helper. It has one external definition and no undefined symbols.
 
 | Artifact | SHA-256 |
 | --- | --- |
 | scss.c | `79721444b2a7813bbea76c89d17f91b412963f6c7c9f733fd90976e3a8678c5d` |
-| Linux ARM64 ELF | `a357278d30c779d8b87be0febc73ced2c0b90f83b93e8e2a040f816a3acaf2a0` |
+| Linux ARM64 ELF | `08addf2e9856180bf3cc9954d900fdeac84565b751dd3834e6f01d0e1db7d90c` |
 | Windows-target ARM64 COFF | `738427cf536e64e28ffac3036565bb4d768bec5b929698b80764aca21bb29c41` |
-| Public stdout | `25cb1322d2ce205b1de21efce8a200421b11e8ea462c0a2e31ee641030a8457f` |
-| Private stdout | `371e18dd1369240cff62c943bbb8fdeaae603a95218cd3efc8339c86f4db2e79` |
+| Public stdout | `12b33bf672b0ea30a3ac5406fbfe65dbfb2572c4fc11c8d9f13628a8bac6b98a` |
+| Private stdout | `df821838584d672d7c0dc5ca2e983434865944eae68dee14e495e32a956a76b2` |
 
 The installed ACPI namespace, interrupt ownership and trigger contract, authorized subsystem services, individual sensor identities, calibration and microphone routing remain missing. No WDK build, Windows execution or device test occurred.
