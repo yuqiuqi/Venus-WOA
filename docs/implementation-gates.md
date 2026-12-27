@@ -18,7 +18,7 @@ The [A11 V1 output parser](research/mask.md) checks a detached support byte agai
 
 ## First button interrupt
 
-The [A11 Windows comparison](research/first.md) joins PM01 polarity with three ACPI0011 button associations. Installed resources, interrupt capture and driver selection remain unverified.
+The [A11 Windows comparison](research/first.md) joins PM01 polarity with three ACPI0011 button associations. The [SPMI route](research/spmi.md) compares the controller interrupt separately. Installed resources, interrupt capture and driver selection remain unverified.
 
 ## Volume-up debounce
 
