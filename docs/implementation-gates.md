@@ -4,6 +4,8 @@ The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c9
 
 The [59-helper integration report](research/portfolio.md) maps offline checks to these rows and reproduces the full Windows-target link failure. The [shared C declaration check](research/signatures.md) covers 65 providers at object level and emits an updated feature index.
 
+The [ARM64 unwind comparison](research/unwind.md) found 15 stack-using functions without decoded unwind records in the original freestanding objects. Verify the final driver build separately.
+
 The [A01/P09 reset trace](research/reset-path.md) distinguishes the Venus volume entries from the common PSCI component.
 
 ## Temperature wait semantics
