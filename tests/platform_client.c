@@ -1,6 +1,7 @@
 /* One synthetic process exercises the helper ABI across translation units. */
 #include "../tools/battery.h"
 #include "../tools/buttons.h"
+#include "../tools/camera.h"
 #include "../tools/finger.h"
 #include "../tools/gpi.h"
 #include "../tools/h4.h"
@@ -52,5 +53,8 @@ int main(void)
     static const uint8_t event[] = {4, 1, 1, 0xfd};
     if (venus_h4_prefix(event, sizeof event) != 4 || venus_h4_prefix(event + 3, 1) != -2)
         return 8;
+    static const uint8_t empty[40] = {0};
+    if (venus_camera_diff(empty, sizeof empty, 0) != 536)
+        return 9;
     return 0;
 }

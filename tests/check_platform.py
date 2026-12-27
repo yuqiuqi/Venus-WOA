@@ -14,6 +14,8 @@ class Contract(unittest.TestCase):
         self.assertEqual(rows["P06"]["helpers"], ["battery", "tm7"])
         self.assertIn("pci_intx", rows["N01"]["helpers"])
         self.assertIn("pci_intx", rows["A05"]["helpers"])
+        for i in range(1, 7):
+            self.assertEqual(rows[f"C0{i}"]["helpers"], ["camera"])
         self.assertEqual(rows["N02"]["helpers"], ["h4"])
         self.assertEqual(rows["A10"]["helpers"], ["rtc"])
         self.assertEqual(rows["A11"]["helpers"], ["buttons"])

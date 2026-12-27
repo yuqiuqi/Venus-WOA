@@ -39,7 +39,7 @@ AMSS (QCOM1A1C) shares eight of ADSP's nine listed dependencies, replacing ARPC 
 ## Other independent observations
 
 - DT secure-loader declarations name modem, adsp and slpi. SCSS (QCOM1A1F) lists seven dependencies. An SSC sensor node does not provide individual sensor IDs, axes, calibration, timestamps or wake behavior.
-- Four enabled generic camera slots have EEPROM references. Slot 0 has an OIS link, slots 0 and 3 have actuators, and 0, 2 and 3 link flash nodes. CAMP (QCOM1A32) lists PEP0, PMIC, PML0, ARPC, NSP0 and GIO0. Do not map slots to retail lenses without authorized identities and sensor, ISP, calibration and image pipeline contracts. No EEPROM contents were read.
+- Four enabled generic camera slots have EEPROM references. The [camera capability check](camera.md) compares their projected fields and missing accessory IDs. Slot 0 has an OIS link, slots 0 and 3 have actuators, and 0, 2 and 3 link flash nodes. CAMP (QCOM1A32) lists PEP0, PMIC, PML0, ARPC, NSP0 and GIO0. Do not map slots to retail lenses without authorized identities and sensor, ISP, calibration and image pipeline contracts. No EEPROM contents were read.
 - AW8697 haptic, IR SPI and Goodix fingerprint candidates are present. Driver protocols, protected biometric integration, enrolled data and Windows Hello support are outside this evidence. No biometric data was accessed.
 
 The MiCode and Linux links are GPL source references. No upstream code is incorporated. Reference INF files remain subject to their own terms. Only original analysis, tests, identifiers and hashes are published under the [project policy](../../THIRD_PARTY.md).
