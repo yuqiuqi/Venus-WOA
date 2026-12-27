@@ -6,6 +6,8 @@ The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c9
 
 The [combined diagnostic](research/suite.md) joins all 68 rows and compiles the 18 earlier helpers together with the eight standalone audits. The Windows-target link remains blocked.
 
+The standalone [A06 GPIO comparison](research/gpio-domain.md) checks GIO0 pin numbering against the Linux controller domain.
+
 ## Replay the earlier 18 public C helper matrices
 
 Use the [consolidated replay](research/current.md) for the earlier 68-row join and combined link diagnostic. The earlier eight-helper snapshot remains independently reproducible below.
