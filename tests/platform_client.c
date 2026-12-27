@@ -3,6 +3,7 @@
 #include "../tools/buttons.h"
 #include "../tools/finger.h"
 #include "../tools/gpi.h"
+#include "../tools/h4.h"
 #include "../tools/haptic.h"
 #include "../tools/layout.h"
 #include "../tools/nfc.h"
@@ -48,5 +49,8 @@ int main(void)
         return 6;
     if (venus_pci_intx(NULL, 160, 1, 0) != -1)
         return 7;
+    static const uint8_t event[] = {4, 1, 1, 0xfd};
+    if (venus_h4_prefix(event, sizeof event) != 4 || venus_h4_prefix(event + 3, 1) != -2)
+        return 8;
     return 0;
 }
