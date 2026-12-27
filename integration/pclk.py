@@ -109,7 +109,7 @@ def exercise(work):
     ]:
         with mutant(work/source, old, new):
             test(code)
-    check(test(0) == baseline, "restopclkn")
+    check(test(0) == baseline, "guest digest mismatch after restoration")
     print("Linux ARM64 ELF", baseline)
     name = "pclk.obj"
     run(["clang", "--driver-mode=cl", "--target=aarch64-pc-windows-msvc", "/Brepro",

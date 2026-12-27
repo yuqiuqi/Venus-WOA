@@ -23,13 +23,13 @@ MiCode/Xiaomi_Kernel_OpenSource at 7db0abb6726f611eedbbe92bbf8a4291c0dcdb69, GPL
 
 Run `python3 -B -m integration.pclk > public.log` with Python 3.12.16, GCC 14.2.0, Clang and LLVM 19.1.7, LLD and QEMU user 10.0.13. Run `python3 -B -m integration.pclk --trees SAMPLES MERGED > private.log` with the pinned inputs from the panel audit. The private calculation uses Python and compares against frozen tuples. The independent C path uses [venus_panel_us](../../tools/panel.c) with the same frozen test expectations. The fixture includes valid rows, single-bit changes, adjacent values, wrong units and seeded mixtures. All 2000 rows plus pointer and length checks passed on sanitized Linux x64 and Linux ARM64 under QEMU. Thirteen disposable mutants were killed on both, zero survived. Original bytes and the rebuilt guest digest were checked.
 
-The test initially stopped at the absent C source. A first override mutant left an unused local and stopped before the runtime check. Moving that mutation to the initializer tested the same wrong rate on both targets. The first COFF symbol check expected only the function. LLVM also emitted two read-only constants. The corrected check pins all three definitions and all three unresolved references, venus_panel_us, __security_cookie and __security_check_cookie. No protection changes, WDK link, Windows execution, SM8350 simulation or hardware test.
+The test initially stopped at the absent C source. A first override mutant left an unused local and stopped before the runtime check. Moving that mutation to the initializer tested the same wrong rate on both targets. The first COFF symbol check expected only the function. LLVM also emitted two read-only constants. The corrected check pins all three definitions and all three unresolved references, venus_panel_us, __security_cookie and __security_check_cookie. Review caught a garbled restoration diagnostic. Injecting a mismatched final guest digest confirmed the corrected failure message. No protection changes, WDK link, Windows execution, SM8350 simulation or hardware test.
 
 | Input or result | SHA-256 |
 | --- | --- |
 | integration/pclk.c | 577491793ade2b6b382fe6cc6160258ccc6ab8800e87156c81e98d0e951d6b41 |
 | integration/pclk.h | 53e3818809e64771826f0aade990d23a31188f46a9beb2f5dda81a4b639fe390 |
-| integration/pclk.py | 9dc058ec97ad5ea3f7e2141fb1dd384ba5e076a764f6825f1b5c639a1073fb27 |
+| integration/pclk.py | b7b3c322d9b09cfba4a06b050ca3f55ac2eba0ceee7e171e62c8bbfd5373742e |
 | integration/test_pclk.c | 01739171d6ee3e42cec24bd94744d7e3075b99bb52775b9e46d58c864f75f622 |
 | tools/panel.c | 1ef29ff01595ffec79bc98a497ad9c701fbcd148e52ba3e32f7b45f3b34b5542 |
 | Fixture | 86fee1ef94b043c113d9b20ae776b734a431a447f372075e3863ceda289ac804 |
