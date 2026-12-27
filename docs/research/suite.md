@@ -26,11 +26,13 @@ The Linux executable runs the original platform client followed by the eight syn
 
 The first test import failed before the reporter existed. In the exploratory combined build, temporary absolute source paths gave different x64 hashes across builds. Staging inputs at fixed relative paths produced two identical builds per architecture. The tests also reject missing or extra helpers, changed requirement references and object hashes, unexpected runtime symbols and input drift before or after reporting.
 
+Review caught an include path problem. Moving platform_client.c up one level allowed an outer tools/battery.h to take precedence. A synthetic header containing a preprocessor error reproduced the failure. The client now stays under tests in the disposable build. Every combined replay places that error header outside the build as a regression check. The original failing case then matched the expected combined digest.
+
 The separate Windows-target check compiled and hash-verified 26 ARM64 COFF objects and requested 29 exports together. The no-entry, no-default-library link remains **BLOCKED** on `__security_cookie` and `__security_check_cookie` in usb_irq and haptic. The check requires the exact failure and no image. A different diagnostic or unexpected success fails review. No runtime symbols are supplied or protections changed. Native WDK build, driver loading, Windows execution of these helpers and SM8350 behavior remain unverified.
 
 | Input or output | SHA-256 |
 | --- | --- |
-| suite.py | 5eb142af72a38d54cb37972d818fd30c7e3e4c7d2639e739e336228a0e03e2c2 |
+| suite.py | 972c646465208e8611847f7fb93a85407b1ba7cf06c6a61fd88122f2a21db5a1 |
 | check_suite.py | 8950fe0fb68254092629c15b2fe8a04d9ebd2c5a19df2ac1236e28fceac279b0 |
 | static.json | 836ae05e7f0c3dc18b6958baa820da5211f7d6e58427605514f587d7e01505a2 |
 | combined.json | 89a4b231b487d7eb915ac10fd8fda1721bc03d7f416b5fc7929e27ebccb82fe9 |

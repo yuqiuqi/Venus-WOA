@@ -129,18 +129,20 @@ def linux(work):
             sources.append(f"audits/{name}/{name}.c")
         text = read(src).decode()
         check(text.count("int main(void)") == 1, "matrix entry")
-        module = work / f"run{index}.c"
+        folder = work / "tests" if index == 1 else work
+        folder.mkdir(exist_ok=True)
+        module = folder / f"run{index}.c"
         module.write_text(text.replace("int main(void)", f"int test{index}(void)"))
         driver.insert(0, f"int test{index}(void);")
         driver.append(f"if(test{index}()) return {index};")
-        sources.append(module.name)
+        sources.append(module.relative_to(work).as_posix())
     entry = work / "entry.c"
     entry.write_text("\n".join(driver + ["return 0;}"]) + "\n")
     for path in [*ROOT.glob("tools/*.[ch]"), ROOT / "tests/linux_start.S", *ROOT.glob("audits/*/*.c")]:
         target = work / path.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(read(path))
-    flags = ["-O2", "-std=c11", "-Wall", "-Wextra", "-Werror", "-Itests", *sources, "entry.c"]
+    flags = ["-O2", "-std=c11", "-Wall", "-Wextra", "-Werror", *sources, "entry.c"]
 
     def execute(code):
         for compiler, extra, command, machine, pin in [
@@ -167,7 +169,12 @@ def linux(work):
 def combined(helpers):
     check(platform.system() == "Linux" and platform.machine() == "x86_64", "host")
     with TemporaryDirectory() as tmp, redirect_stdout(sys.stderr):
-        work = Path(tmp).resolve()
+        parent = Path(tmp).resolve()
+        # Catch a misplaced client resolving ../tools before the staged headers.
+        (parent / "tools").mkdir()
+        (parent / "tools/battery.h").write_text("#error unexpected_outer_header\n")
+        work = parent / "build"
+        work.mkdir()
         diagnostic = windows(work, helpers)
         linux(work)
     return dict(linux_x64=HOST, linux_arm64=GUEST, qemu_user="PASS", linux_native="PASS",
