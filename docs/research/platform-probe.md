@@ -1,17 +1,21 @@
 # Combined ARM64 helper check
 
-The original [68-row acceptance matrix](../hardware-acceptance.csv) remains a historical record. **Only P04, 50 W wireless charging, is optional.** P03 wired charging, P05 reverse charging and all protection requirements remain in scope. The current scope overlay changes no acceptance result. Every physical row stays NOT_TESTED.
+The original [68-row acceptance matrix](../hardware-acceptance.csv) remains a historical record. Under the current owner-approved scope, **only P04, 50 W wireless charging, is optional.** P03 wired charging, P05 reverse charging and all protection requirements remain in scope. The current scope overlay changes no acceptance result. Every physical row stays NOT_TESTED.
 
 ## Reproduce
 
 Start from a trusted LF checkout in a clean private Linux x64 workspace. Use Python 3.12.16, GCC 14.2.0 with libubsan and [pinned LLVM 19.1.7 and QEMU user 10.0.13](arm64-layout.md). Keep compiler and linker overrides unset. No external inputs, device or Windows media are needed.
 
 ```sh
+set -eu
+umask 077
 python3 -B -m unittest discover -s tests -p check_platform.py
-python3 -B -m tools.platform_probe > /path/to/private/report.json
+report_dir=$(mktemp -d)
+python3 -B -m tools.platform_probe > "$report_dir/report.json"
+printf '%s\n' "$report_dir/report.json"
 ```
 
-Choose a new private output path. The five tests exercise ELF architecture checks, coverage, before/after source drift, acceptance scope and strict diagnostic handling. The command prints mutation results on stderr. Its JSON joins the [eight original experiments](helper-link.md) with [NFC](nfc-resource.md), [buttons](buttons.md), [haptics](haptics.md), [serial engines](gpi.md) and [thermal identity](tm7.md) at [the reviewed baseline](https://github.com/yuqiuqi/Venus-WOA/tree/b2fbf7d5f7c2a5fe5a640cf3e96bfa68f4436fe0). Helper associations denote partial evidence only. See each report for source provenance and limits.
+Run this block in a fresh shell. It stops on a failed prerequisite and prints the new private report path only on success. The five tests exercise ELF architecture checks, coverage, before/after source drift, acceptance scope and strict diagnostic handling. The command prints mutation results on stderr. Its JSON joins the [eight original experiments](helper-link.md) with [NFC](nfc-resource.md), [buttons](buttons.md), [haptics](haptics.md), [serial engines](gpi.md) and [thermal identity](tm7.md) at [the reviewed baseline](https://github.com/yuqiuqi/Venus-WOA/tree/b2fbf7d5f7c2a5fe5a640cf3e96bfa68f4436fe0). Helper associations denote partial evidence only. See each report for source provenance and limits.
 
 ## Evidence
 
