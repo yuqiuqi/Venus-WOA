@@ -1,0 +1,51 @@
+"""Regression gates for the platform integration report."""
+import subprocess
+import unittest
+from unittest.mock import patch
+
+from integration import platforms as p
+
+
+class Platforms(unittest.TestCase):
+    def test_join(self):
+        with patch.object(p, "exercise", side_effect=AssertionError):
+            data = p.report()
+        self.assertEqual(data["combined"], {"status": "NOT_RUN"})
+        rows = data["features"]
+        helpers = data["helpers"]
+        self.assertEqual((len(rows), len(helpers)), (68, 44))
+        self.assertEqual(len({h["helper"] for h in helpers}), 44)
+        self.assertEqual(sum(bool(r["helpers"]) for r in rows), 42)
+        self.assertEqual([r["ID"] for r in rows if r["optional"]], ["P04"])
+        for r in rows:
+            self.assertEqual(r["helpers"], [h["helper"] for h in helpers if r["ID"] in h["features"]])
+            self.assertEqual([r[k] for k in ("Compile", "Virtual", "WindowsRuntime", "Physical")],
+                             ["NOT_BUILT", "NOT_MODELED", "NOT_RUN", "NOT_TESTED"])
+        self.assertTrue(all(h["replay"] == "NOT_RUN" for h in helpers))
+
+    def test_drift(self):
+        for values in [["bad"], [p.BUNDLE, "bad"]]:
+            with patch.object(p, "bundle", side_effect=values), self.assertRaises(ValueError):
+                p.report()
+        with patch.object(p, "exercise", return_value=None), self.assertRaises(ValueError):
+            p.report(True)
+
+    def test_missing_provider(self):
+        for rc, out, err, exists in [(0, b"", p.MISSING, False), (1, b"extra", p.MISSING, False),
+                                     (1, b"", p.MISSING, True), (1, b"", b"", False),
+                                     (1, b"", p.MISSING + b"extra", False)]:
+            with self.assertRaises(ValueError):
+                p.missing(subprocess.CompletedProcess([], rc, out, err), exists)
+        p.missing(subprocess.CompletedProcess([], 1, b"", p.MISSING), False)
+
+    def test_symbols(self):
+        for name, code, refs in [("capacity", "venus_capacity_consensus", []),
+                                 ("capacity", "venus_capacity_consensus", ["other"]),
+                                 ("dsp", "venus_dsp_map", ["venus_battery_sample"]),
+                                 ("events", "venus_dsp_map", [])]:
+            with self.assertRaises(ValueError):
+                p.symbols(name, "00000000 T " + code, refs)
+        for text in ["", "00000000 R venus_ipcc_key", "0 T venus_ipcc_key\n0 T unexpected"]:
+            with self.assertRaises(ValueError):
+                p.symbols("ipcc", text, [])
+        p.symbols("capacity", "00000000 T venus_capacity_consensus", ["venus_battery_sample"])
