@@ -12,6 +12,8 @@ The standalone [U04 analog switch audit](research/accessory.md) compares IC14 an
 
 The [U04 and U03 partner notification audit](research/ucsi.md) checks the associated Linux source path separately.
 
+The standalone [U04 digital audio audit](research/iso.md) compares service intervals, endpoint timing and documented packet counts.
+
 ## Replay helper evidence
 
 Run these commands from a trusted Linux x64 checkout with LF line endings. Use the [pinned compiler and emulator environment](research/arm64-layout.md) and trusted PATH from the individual reports. Replay executes local code and compilers. It assumes an isolated, unchanged checkout and toolchain throughout.
