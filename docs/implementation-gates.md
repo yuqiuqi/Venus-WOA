@@ -6,6 +6,8 @@ The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c9
 
 Use the [consolidated replay](research/current.md) for the current 68-row join and combined link diagnostic. The earlier eight-helper snapshot remains independently reproducible below.
 
+The standalone [V02 and P07 clone observation audit](research/clone.md) uses a separate synthetic matrix and leaves that snapshot unchanged.
+
 ## Replay helper evidence
 
 Run these commands from a trusted Linux x64 checkout with LF line endings. Use the [pinned compiler and emulator environment](research/arm64-layout.md) and trusted PATH from the individual reports. Replay executes local code and compilers. It assumes an isolated, unchanged checkout and toolchain throughout.
