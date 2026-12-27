@@ -83,6 +83,7 @@ def bundle():
 def missing(result, exists):
     check(result.returncode == 1 and not exists and result.stdout == b"" and
           result.stderr == MISSING, "missing battery diagnostic")
+    return sha256(result.stderr).hexdigest()
 
 
 def symbols(name, defined, refs):
@@ -120,10 +121,11 @@ def windows(work, helpers):
     full = attempt(["/out:full.dll"] + ["/export:" + x for x in sorted(functions)] + objects)
     diagnostic = probe.blocked(full, (work / "full.dll").exists())
     verify(diagnostic.encode(), prior.LINK)
-    subset = ["/out:platform.dll"] + ["/export:" + x for x in sorted(additions)] + group
-    failure = attempt(subset)
-    missing(failure, (work / "platform.dll").exists())
-    run(base + subset + ["battery.obj"], work)
+    subset = ["/out:platform.dll"] + ["/export:" + x for x in sorted(additions)]
+    failure = attempt(subset + group)
+    observed = missing(failure, (work / "platform.dll").exists())
+    providers = group + ["battery.obj"]
+    run(base + subset + providers, work)
     image = verify(read(work / "platform.dll"), SUBSET)
     info = run(["llvm-readobj", "--file-headers", "--coff-imports", "--coff-exports",
                 "platform.dll"], work)
@@ -131,7 +133,8 @@ def windows(work, helpers):
     check("Machine: IMAGE_FILE_MACHINE_ARM64 " in info and
           "AddressOfEntryPoint: 0x0\n" in info and "Import {" not in info and
           info.count("Export {") == 8 and exports == sorted(additions), "PE profile")
-    return sha256(diagnostic.encode()).hexdigest(), sha256(image).hexdigest()
+    return (sha256(diagnostic.encode()).hexdigest(), sha256(image).hexdigest(), observed,
+            len(objects), len(functions), len(providers), len(exports))
 
 
 def stage(work):
@@ -207,21 +210,28 @@ def exercise(helpers):
         return windows(work, helpers), linux(work)
 
 
-def report(combined=False):
-    check(bundle() == BUNDLE, "input drift")
+def baseline():
     data = prior.report()
     verify((json.dumps(data, sort_keys=True, indent=2) + "\n").encode(), PRIOR)
+    return data
+
+
+def report(combined=False):
+    check(bundle() == BUNDLE, "input drift")
+    data = baseline()
     receipt = exercise(data["helpers"]) if combined else None
     if combined:
-        check(receipt == ((prior.LINK, SUBSET), (HOST, GUEST, 27)), "combined receipts")
-        data["combined"] = dict(arm64_objects=44, requested_functions=47, pe_link="BLOCKED",
+        expected = (prior.LINK, SUBSET, sha256(MISSING).hexdigest(), 44, 47, 9, 8)
+        check(receipt == (expected, (HOST, GUEST, 27)), "combined receipts")
+        (full, subset, negative, count, functions, providers, exports), (host, guest, kills) = receipt
+        data["combined"] = dict(arm64_objects=count, requested_functions=functions, pe_link="BLOCKED",
                                 blockers=["__security_check_cookie", "__security_cookie"],
                                 providers={"pair": "gpio", "capacity": "battery"},
-                                affected=["usb_irq", "haptic"], link_diagnostic_sha256=prior.LINK,
-                                missing_battery_sha256=sha256(MISSING).hexdigest(),
-                                subset_sha256=SUBSET, subset_objects=9, subset_exports=8,
-                                linux_native=HOST, linux_qemu_user=GUEST,
-                                dispatch_mutants_killed_per_target=27, wdk="NOT_ATTEMPTED",
+                                affected=["usb_irq", "haptic"], link_diagnostic_sha256=full,
+                                missing_battery_sha256=negative,
+                                subset_sha256=subset, subset_objects=providers, subset_exports=exports,
+                                linux_native=host, linux_qemu_user=guest,
+                                dispatch_mutants_killed_per_target=kills, wdk="NOT_ATTEMPTED",
                                 windows="NOT_RUN", physical="NOT_TESTED")
     features = {row["ID"]: row for row in data["features"]}
     for name, (ids, doc, _, guest, obj, stdout) in PINS.items():
@@ -239,6 +249,7 @@ def report(combined=False):
     data["input_commit"] = SOURCE
     data["prior_report_sha256"] = PRIOR
     data["platform_bundle"] = BUNDLE
+    baseline()
     check(bundle() == BUNDLE, "changed inputs")
     return data
 

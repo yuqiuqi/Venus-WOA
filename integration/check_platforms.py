@@ -49,3 +49,24 @@ class Platforms(unittest.TestCase):
             with self.assertRaises(ValueError):
                 p.symbols("ipcc", text, [])
         p.symbols("capacity", "00000000 T venus_capacity_consensus", ["venus_battery_sample"])
+
+    def test_missing_observation(self):
+        incomplete = ((p.prior.LINK, p.SUBSET), (p.HOST, p.GUEST, 27))
+        with patch.object(p, "exercise", return_value=incomplete), self.assertRaises(ValueError):
+            p.report(True)
+        result = subprocess.CompletedProcess([], 1, b"", p.MISSING)
+        self.assertEqual(p.missing(result, False),
+                         "bc086537977e8936adc7149b1f3a79fcd8086440c6fd5290f04b77b1d9c2b4d7")
+
+    def test_prior_changed_during_execution(self):
+        original = p.prior.report
+        receipt = ((p.prior.LINK, p.SUBSET,
+                    "bc086537977e8936adc7149b1f3a79fcd8086440c6fd5290f04b77b1d9c2b4d7",
+                    44, 47, 9, 8), (p.HOST, p.GUEST, 27))
+        with patch.object(p, "exercise", return_value=receipt):
+            self.assertEqual(p.report(True)["combined"]["arm64_objects"], 44)
+            changed = original()
+            changed["helpers"][0]["c_sha256"] = "bad"
+            with patch.object(p.prior, "report", side_effect=[original(), changed]):
+                with self.assertRaises(ValueError):
+                    p.report(True)

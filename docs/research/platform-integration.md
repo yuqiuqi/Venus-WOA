@@ -31,6 +31,8 @@ Check exit status first. Static mode pins the prior JSON and the input bundle. T
 
 The tests initially failed to import the missing reporter. The first combined attempt passed an absolute Linux source path to Clang in CL mode and failed with no input files. Using the checkout-relative path reproduced the standalone object hashes.
 
+Review exposed two gaps. A receipt without the missing-provider observation passed, and a changed prior report went unread after execution. Regression tests now require the observed stderr digest and inventory counts and check the prior snapshot again before returning.
+
 * The full probe requests 47 functions from 44 objects. Only the expected missing security runtime symbols from usb_irq and haptic are accepted. The controlled subset failure requires the exact missing battery diagnostic. Extra errors, output images on failure or unexpected full success stop the check. Security protections stay enabled. A supported, licensed Windows build environment and initialized runtime are still required.
 * The combined Linux x64 sanitizer and QEMU AArch64 user-mode runs each exercise 27 synthetic entry points. Each inverted dispatch condition must produce its own exit code. Both caught all 27 mutations and repeated the original executable hash after restoration. These mutations test dispatch. Individual helper logic mutations belong to the linked standalone reports.
 * The [unit tests](../../integration/check_platforms.py) cover evidence membership, symbol and dependency changes, missing receipts, source drift and altered linker results. Neither Linux execution nor the freestanding PE establishes Windows kernel or SM8350 behavior.
