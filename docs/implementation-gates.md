@@ -74,7 +74,7 @@ The [S08 comparison](research/infrared.md) tests nominal clock observations. The
 
 ## Thermal interrupts
 
-The [P06/P07 comparison](research/thermal-routing.md) checks the PDC path and 29 controller and sensor pairs separately. The [zone comparison](research/thermal-zones.md) rejects conflicting TZ59 and TZ38 status observations. Firmware ownership and the Windows zone map remain unknown.
+The [P06/P07 comparison](research/thermal-routing.md) checks the PDC path and 29 controller and sensor pairs separately. The [zone comparison](research/thermal-zones.md) rejects conflicting TZ59 and TZ38 status observations. The [ADC1 comparison](research/adc-pair.md) checks the detached vendor descriptor pair. Firmware ownership and the Windows zone map remain unknown.
 
 ## Combined helper diagnostics
 
