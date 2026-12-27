@@ -36,6 +36,9 @@ def samples():
     scalar = pack("<2I", 777, 0)
     string = b"X" * 127 + b"\0"
     for profile, props in IDS.items():
+        # Match the extrapolated property so only the selector guard can reject.
+        for invalid, adjacent in ((0, props[0]-1), (6, props[-1]+1)):
+            yield profile, invalid, pack("<4I", 32778, 1, 48, adjacent) + scalar
         for field, prop in enumerate(props, 1):
             header = pack("<4I", 32778, 1, 48, prop)
             frame = header + (string if field == 3 else scalar)
@@ -126,8 +129,8 @@ def private(folder):
 PINS = {
     "matrix.c": "710fed689d91bf66f8a81d748654bf066a4038db2f485f5d5b93c5e60ee98bdf",
     "model.c": "cb688a748b2d77fe7607a8414426b9171027e712a673a315217b1b2e9936587a",
-    "oracle": "d39a0fab3faccfe6abc32d4c49650b3afd036c89b2856bb2c80deab6f4744185",
-    "ELF": "059878a8613df05aa8ea4b7c22eabe88174fb2a92fdb27950aeb9e2be6f91a4b",
+    "oracle": "81dc87ca1843cf4e61053bf2dc712957de8566c54dc2fb72f6f1c601f81396fe",
+    "ELF": "1cdc2abcc030b3fcc99aea449042d3de561b582b51d63b580aa409b2bd25b454",
     "COFF": "120378d42d629938278f74699d071f04d6f5a0f6536a1313a16e2d32b0ca421f",
 }
 
@@ -152,7 +155,7 @@ def matrix(work):
     pinned("model.c", (work / "model.c").read_bytes())
     vectors = "".join(emit()).encode("ascii")
     lines = vectors.splitlines(keepends=True)
-    check(len(lines) == 5684, "oracle count")
+    check(len(lines) == 5688, "oracle count")
     lines.reverse()
     print("Oracle", pinned("oracle", vectors))
     reject(lambda data: pinned("oracle", data), b"".join(lines))
@@ -179,6 +182,9 @@ def matrix(work):
     before = test(0)
     for old, new, code in [
         ("profile != 2", "profile != 3", 1),
+        ("field < 1 || ", "", 1),
+        (" || field > 5", "", 1),
+        ("(profile != 1 && profile != 2) || ", "", 1),
         ("field < 1", "field < 2", 1),
         ("field > 5", "field > 4", 1),
         ("144u : 24u", "144u : 25u", 1),

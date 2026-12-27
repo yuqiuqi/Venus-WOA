@@ -32,19 +32,19 @@ python3 -B -m platform_checks.model.replay
 python3 -B -m platform_checks.model.replay --private WIRED_SOURCES
 ```
 
-The initial compile failed on the missing provider. The table oracle uses explicit source IDs and a byte partition independently of C offset arithmetic and scanning. Of 5,684 rows, 3,102 reject, 288 match scalar shape and 2,294 match string shape. Rows include duplicates, every bit flip in ten baseline replies, truncations, extension, cross-profile and field substitutions, all terminator positions and 512 seeded arbitrary frames. Nonzero changes to model contents often preserve shape. Separate checks cover null and extreme lengths.
+The initial compile failed on the missing provider. The table oracle uses explicit source IDs and a byte partition independently of C offset arithmetic and scanning. Of 5,688 rows, 3,106 reject, 288 match scalar shape and 2,294 match string shape. Rows include duplicates, every bit flip in ten baseline replies, truncations, extension, cross-profile and field substitutions, all terminator positions and 512 seeded arbitrary frames. Nonzero changes to model contents often preserve shape. Separate checks cover null and extreme lengths.
 
-Linux x64 with undefined behavior, bounds and object-size instrumentation and QEMU AArch64 Linux both matched the oracle and killed all 15 mutants with the expected mismatch exit. Zero survived. Clean execution repeated after restoration. Ten altered source inputs were rejected. Initial unpopulated artifact pins stopped at ELF and COFF respectively before recording the following reproducible digests.
+Linux x64 with undefined behavior, bounds and object-size instrumentation and QEMU AArch64 Linux both matched the oracle and killed all 18 mutants with the expected mismatch exit. Zero survived on the final corpus. Review reproduced two surviving guard deletions on the initial 5,684-row host run. Invalid selectors had also mismatched the property. Added scalar witnesses for field 0 and field 6 paired with properties 16 and 22 in profile 1 and 15 and 21 in profile 2. Each now fails specifically when its bound is deleted. The revised oracle changed the test ELF digest as expected. The provider and COFF are unchanged. Clean execution repeated after restoration. Ten altered source inputs were rejected. Initial unpopulated artifact pins stopped at ELF and COFF respectively before recording the following reproducible digests.
 
 | Item | SHA-256 |
 | --- | --- |
 | model.c | cb688a748b2d77fe7607a8414426b9171027e712a673a315217b1b2e9936587a |
 | matrix.c | 710fed689d91bf66f8a81d748654bf066a4038db2f485f5d5b93c5e60ee98bdf |
-| replay.py | 0c6de0591d1cf6b8c757269946ac9b7b129738a23a4ea5e903be51b7e33e8972 |
-| oracle.inc | d39a0fab3faccfe6abc32d4c49650b3afd036c89b2856bb2c80deab6f4744185 |
-| AArch64 Linux ELF | 059878a8613df05aa8ea4b7c22eabe88174fb2a92fdb27950aeb9e2be6f91a4b |
+| replay.py | 4ff3f78489834883ed45e35bcceb97e2f3b71e1558fa646d9c4c3a01b51c5c31 |
+| oracle.inc | 81dc87ca1843cf4e61053bf2dc712957de8566c54dc2fb72f6f1c601f81396fe |
+| AArch64 Linux ELF | 1cdc2abcc030b3fcc99aea449042d3de561b582b51d63b580aa409b2bd25b454 |
 | Windows ARM64 COFF | 120378d42d629938278f74699d071f04d6f5a0f6536a1313a16e2d32b0ca421f |
-| Public stdout | 194369671ce5377c1263f605fdb3d5d26326c3e738e4c7e689ab252bcec989b1 |
-| With source checks | 3a2f22eae13ca79074dc62d761fe531369e799b3b81afb14d813b77cd3b0bcc7 |
+| Public stdout | 764b8b88aef28e79c6fd6ef34615dddd99fafd91e3523f2a1355fbd85b8e0fcd |
+| With source checks | baa731c28c739e50d39c6f226fde2ebdc9a1874c210ba27cd7f81b87f7398f6d |
 
 The standalone freestanding COFF object defines venus_battery_shape with no undefined symbols. This separate experiment leaves the [65-provider snapshot](signatures.md) unchanged. No WDK link, Windows execution, SM8350 simulation, charging operation or physical verification occurred.
