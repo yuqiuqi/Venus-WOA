@@ -16,6 +16,8 @@ The standalone [U04 digital audio audit](research/iso.md) compares service inter
 
 The [A03 and A01 memory audit](research/ddr.md) checks both DDR source branches against fixed reservations and leaves RAM capacity unknown.
 
+The [A01 and A03 pre-PI audit](research/handoff.md) traces stack calculations and memory descriptor selection before DXE.
+
 ## Replay helper evidence
 
 Run these commands from a trusted Linux x64 checkout with LF line endings. Use the [pinned compiler and emulator environment](research/arm64-layout.md) and trusted PATH from the individual reports. Replay executes local code and compilers. It assumes an isolated, unchanged checkout and toolchain throughout.
