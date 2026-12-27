@@ -40,7 +40,7 @@ The separate stack comparator takes heap, named and entry base/size pairs. Bits 
 
 ## Replay and limits
 
-Use the [Linux x64 setup](accessory.md) and run `python3 -B -m audits.handoff.replay`. Append `--private BOOT BOARD EXTRA` for the verified sources above, with BOOT keyed by manifest key and BOARD by basename. Two JSON lines precede the public output. Each branch tests the last available slot and six rejection cases covering duplicate and absent names, a changed entry, unknown option, oversized stack and exhausted table.
+Use the [Linux x64 setup](accessory.md) and run `python3 -B -m audits.handoff.replay`. Append `--private BOOT BOARD EXTRA` for the verified sources above, with BOOT keyed by manifest key and BOARD using the [Local name column](display-reservation.md#reproduction). In BOARD use `lic` for LICENSE and `dsc` for SurfaceDuo2.dsc. The other three retain their basenames. A replay using upstream basenames failed on missing `lic`. With both corrected, stdout matched the private digest below. Two JSON lines precede the public output. Each branch tests the last available slot and six rejection cases covering duplicate and absent names, a changed entry, unknown option, oversized stack and exhausted table.
 
 The initial test-only link failed on the two missing symbols. The implemented helpers passed the independent 2,580-case option table, 82,944 small and shifted stack cases and explicit invalid, unequal and extreme inputs. All 11 disposable mutants returned their expected failure codes on sanitized Linux x64 and QEMU AArch64 Linux user mode. Restored originals passed again. The Windows ARM64 freestanding object has the two expected external definitions and no undefined symbols.
 
