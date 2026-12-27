@@ -38,14 +38,14 @@ On trusted Linux x64 with Python 3.12.16, the first command uses synthetic data 
 set -eu
 python3 -B -m unittest platform_checks.check_urs > tests.log
 python3 -B -m platform_checks.urs "$SAMPLES" "$TEXT" > private.log
-sha256sum tests.log private.log
+sha256sum platform_checks/urs.py platform_checks/check_urs.py tests.log private.log
 ```
 
-The [tests](../../platform_checks/check_urs.py) first failed to import the missing module. Five final tests cover all 16 synthetic match subsets, all 256 feature bytes, malformed scores, duplicate sections, architecture drift and nested addresses. All 13 disposable mutants failed at named assertions, followed by restored originals. The private replay rejected four changed blob identities and four changed build decorations. This host-only comparison performs no target execution, PnP queries or device access.
+The [tests](../../platform_checks/check_urs.py) first failed to import the missing module. Five final tests cover all 16 synthetic match subsets, all 256 feature bytes, malformed scores, duplicate sections, architecture drift and nested addresses. All 13 disposable mutants failed at named assertions, followed by restored originals. Review caught source hashes from before the feature checks. A fresh replay verified both corrected source hashes and both log hashes. The private replay rejected four changed blob identities and four changed build decorations. This host-only comparison performs no target execution, PnP queries or device access.
 
 | Subject | SHA-256 |
 | --- | --- |
-| urs.py | ea78e1de1a8b508a618010740dfd25f7cbcdd1b33376c8f6cd03c7af9754dcfb |
-| check_urs.py | 3c9498606bd237d2ff1fdb6eae20cb71ff158399d20043940397471aa313d839 |
+| urs.py | 8607a5c977174b5693e1c81f8d93ac1ea030e212f4021d620ec201eb1d147973 |
+| check_urs.py | f10f64a086299ec453dfdcd54f8fb2cb7b9b5ec3029621ee5dcaed038a27b2ed |
 | tests.log | a48149535c05d57b1a12f8c764c5eb2d4aeddf1b5001abe21cfb8680a015539f |
 | private.log | 20772b8237c95b419c9f0836e6d1e1c0819a24cd53b38bb462c76ca8bf5e7dda |
