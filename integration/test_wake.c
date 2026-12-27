@@ -10,6 +10,8 @@ int main(void)
 {
     static const uint32_t clash[][2] = {{169,70},{169,71},{170,71}};
     static const uint32_t repeated[][2] = {{169,70},{168,70}};
+    static const uint32_t late_line[][2] = {{169,70},{170,71},{169,72}};
+    static const uint32_t late_pin[][2] = {{169,70},{170,71},{171,70}};
     static const uint32_t invalid[][2] = {{203,70},{100,168},{UINT32_MAX,0},{0,UINT32_MAX}};
     static const uint32_t distinct[][2] = {{169,70},{170,71}};
     static const uint32_t sparse[][3] = {{70,520,1}};
@@ -23,6 +25,8 @@ int main(void)
     if (query(552, clash, 2) != -1 || query(552, repeated, 2) != -1 ||
         query(552, clash+1, 2) != -1)
         return 2;
+    if (query(552, late_line, 3) != -1 || query(552, late_pin, 3) != -1)
+        return 6;
     for (unsigned i = 0; i < 4; ++i)
         if (query(552, invalid+i, 1) != -1)
             return 3;

@@ -107,6 +107,7 @@ def exercise(work, pairs):
 
     baseline = test(0)
     for old, new, code in [
+        ("j = 0;", "j = i ? i-1 : 0;", 6),
         ("gsi < 32", "gsi < 31", 1),
         ("gsi > 1019", "gsi > 1020", 1),
         ("!count || ", "", 1),

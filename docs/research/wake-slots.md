@@ -18,14 +18,16 @@ Run `python3 -B -m integration.wake` using the [pinned tools](arm64-layout.md). 
 
 The [C comparator](../../integration/wake.c) checks GSI 32–1019, 1–168 unique pairs with line 0–202 and input 0–167, and the PDC helper's range contract. It rejects malformed maps even after a match. Return -1 for invalid, -2 for no match, -3 for a reserved match, otherwise the corresponding numeric line. No polarity comparison. The Python oracle expands the ranges in reverse lookup order. Both modes test all 988 numbers and all 203 individual lines, including the reserved interval, nulls, invalid limits, collisions and a parent missing after an earlier hit.
 
-Test-first compilation stopped at the absent header. The first Python draft contained a stray fixture fragment and failed parsing. Removing it allowed both baselines to run. GCC 14.2.0 Linux x64 with undefined, bounds-strict and object-size sanitizers and Clang 19.1.7 Linux AArch64 under QEMU user 10.0.13 detected all 14 mutations per mode at expected exits and repeated the baseline after restoration. The separate Windows ARM64 object defines venus_wake_line and references venus_pdc_spi. No WDK link, Windows execution or physical validation.
+Review of e64f5b1ffb40df31074a9dd9f34b6ac2c839a127 identified adjacent-only collision coverage. Checking just the preceding pair survived both initial fixtures on both targets (exit 0). Added third-entry duplicates of the first line and first PDC input with a distinct intervening pair. The same mutation now exits 6 in both modes on both targets. The comparison implementation is unchanged.
+
+Test-first compilation stopped at the absent header. The first Python draft contained a stray fixture fragment and failed parsing. Removing it allowed both baselines to run. GCC 14.2.0 Linux x64 with undefined, bounds-strict and object-size sanitizers and Clang 19.1.7 Linux AArch64 under QEMU user 10.0.13 detected all 15 mutations per mode at expected exits and repeated the baseline after restoration. The separate Windows ARM64 object defines venus_wake_line and references venus_pdc_spi. No WDK link, Windows execution or physical validation.
 
 | Subject | SHA-256 |
 | --- | --- |
 | wake.c | ca489eb5a6a1c669a696842c9cf065faa025e6e35a054d40e587a189a84802b4 |
-| test_wake.c | 02c6cdc6bfb9910c8ee25ae4e6148b18a83b593507c524a9bc54a15806c66cc2 |
-| Public ARM64 ELF | 89d177faace1133a42705f1921941b26caec642e15f030d29b3491bdc8aa24e7 |
-| Private ARM64 ELF | c48f49b39010f7c2e57617925cdee4f39f489c7c2dbf085205ca54e3cab6b4f7 |
+| test_wake.c | 42715727e4f2d700810c030c311cad72f1a64a53026489c141fb80d36570d2d5 |
+| Public ARM64 ELF | 49025d220538cef207b3d266898aa633fd492c232b9ef43860a22d36fd537799 |
+| Private ARM64 ELF | b095eba65288755d6cafa7ff6c83750cfc5bf57fa8e8dc6cf0251128205c20ea |
 | ARM64 COFF | 447ef47559aed2925ff6dce265e5e538efb6127c5c6d887f51ca494a52a8dc81 |
-| Public stdout | 957f26b5e9ecdd68650e7537d4e2766937d5878d730e0394bb1f3d97a64b0ae6 |
-| Private stdout | b73e3e5ae202cc678d90816720af86b263062bb32928d95854e14c46d8f8fdcf |
+| Public stdout | e2f522d41aaf60f7a4d5187d6e16fe89612530b18b6a57a24cc7d9bc356deb20 |
+| Private stdout | d554680485858e3c81c96c1215096827c8b7d1d215fcac2b07216b5b6c0dc7f7 |
