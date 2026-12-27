@@ -6,7 +6,7 @@ The [68-row evidence snapshot](https://github.com/yuqiuqi/Venus-WOA/blob/0e7d6c9
 
 Use the [consolidated replay](research/current.md) for the current 68-row join and combined link diagnostic. The earlier eight-helper snapshot remains independently reproducible below.
 
-The standalone [V02 and P07 clone observation audit](research/clone.md) uses a separate synthetic matrix and leaves that snapshot unchanged.
+The standalone V02 and P07 audits for [clone observations](research/clone.md) and [ordinary connector notifications](research/ordinary.md) use separate synthetic matrices and leave that snapshot unchanged.
 
 ## Replay helper evidence
 
