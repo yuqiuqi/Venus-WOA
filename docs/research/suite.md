@@ -28,12 +28,14 @@ The first test import failed before the reporter existed. In the exploratory com
 
 Review caught an include path problem. Moving platform_client.c up one level allowed an outer tools/battery.h to take precedence. A synthetic header containing a preprocessor error reproduced the failure. The client now stays under tests in the disposable build. Every combined replay places that error header outside the build as a regression check. The original failing case then matched the expected combined digest.
 
+A second review identified a missing execution dependency in the receipt. The new incomplete-result test initially failed when a simulated absent Linux result was accepted. The reporter now checks both observed ELF digests and the observed number of caught mutations. In a disposable copy, replacing `observed = linux(work)` with `observed = (HOST, GUEST, 9)` caused both test_dispatch and test_incomplete to fail. The six tests passed again after restoration. This separate Python mutation is excluded from the nine dispatch cases.
+
 The separate Windows-target check compiled and hash-verified 26 ARM64 COFF objects and requested 29 exports together. The no-entry, no-default-library link remains **BLOCKED** on `__security_cookie` and `__security_check_cookie` in usb_irq and haptic. The check requires the exact failure and no image. A different diagnostic or unexpected success fails review. No runtime symbols are supplied or protections changed. Native WDK build, driver loading, Windows execution of these helpers and SM8350 behavior remain unverified.
 
 | Input or output | SHA-256 |
 | --- | --- |
-| suite.py | 972c646465208e8611847f7fb93a85407b1ba7cf06c6a61fd88122f2a21db5a1 |
-| check_suite.py | 8950fe0fb68254092629c15b2fe8a04d9ebd2c5a19df2ac1236e28fceac279b0 |
+| suite.py | 1c38b19444229eaec6bd2a28df9e6e450b9031ce26120d642b69e7cefe7e3ec9 |
+| check_suite.py | 122a091a04252701510e1e574afcfd81a9ac9c849b536fede7ac35236af7f95c |
 | static.json | 836ae05e7f0c3dc18b6958baa820da5211f7d6e58427605514f587d7e01505a2 |
 | combined.json | 89a4b231b487d7eb915ac10fd8fda1721bc03d7f416b5fc7929e27ebccb82fe9 |
 | Linux x64 ELF | 910753cc9eb7328cc3bb5e0af33580476372cf5ad484d67dffef4c7c98369772 |

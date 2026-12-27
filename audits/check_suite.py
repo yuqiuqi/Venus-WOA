@@ -46,3 +46,20 @@ class Suite(unittest.TestCase):
                               ("clone", {b"other"})]:
             with self.assertRaises(ValueError):
                 suite.undefined(name, symbols)
+
+    @patch.object(suite, "windows", return_value="synthetic failure diagnostic")
+    def test_incomplete(self, windows):
+        for result in [None, (suite.HOST, suite.GUEST, 8), ("bad", suite.GUEST, 9),
+                       (suite.HOST, "bad", 9)]:
+            with patch.object(suite, "linux", return_value=result), self.assertRaises(ValueError):
+                suite.report(True)
+        with patch.object(suite, "linux", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+            suite.report(True)
+
+    @patch.object(suite, "windows", return_value="synthetic failure diagnostic")
+    def test_dispatch(self, windows):
+        with patch.object(suite, "linux", return_value=(suite.HOST, suite.GUEST, 9)) as called:
+            combined = suite.report(True)["combined"]
+        called.assert_called_once()
+        windows.assert_called_once()
+        self.assertEqual(combined["killed"], 9)

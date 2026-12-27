@@ -145,6 +145,7 @@ def linux(work):
     flags = ["-O2", "-std=c11", "-Wall", "-Wextra", "-Werror", *sources, "entry.c"]
 
     def execute(code):
+        observed = []
         for compiler, extra, command, machine, pin in [
             ("gcc", ["-fsanitize=undefined,bounds-strict,object-size", "-fno-sanitize-recover=all"],
              ["./app"], 62, HOST),
@@ -157,13 +158,21 @@ def linux(work):
             probe.architecture(data, machine)
             if not code:
                 verify(data, pin)
-            run(command, work, rc=code)
+            output = run(command, work, rc=code)
+            check(output == "", "unexpected matrix output")
+            observed.append(sha256(data).hexdigest())
+        check(len(observed) == 2, "incomplete architectures")
+        return tuple(observed)
 
-    execute(0)
+    baseline = execute(0)
+    failures = []
     for index in range(1, 10):
         with mutant(entry, f"if(test{index}())", f"if(!test{index}())"):
-            execute(index)
-    execute(0)
+            observed = execute(index)
+            check(all(a != b for a, b in zip(observed, baseline, strict=True)), "unchanged mutant")
+            failures.append(index)
+    check(execute(0) == baseline and failures == list(range(1, 10)), "incomplete replay")
+    return (*baseline, len(failures))
 
 
 def combined(helpers):
@@ -176,9 +185,11 @@ def combined(helpers):
         work = parent / "build"
         work.mkdir()
         diagnostic = windows(work, helpers)
-        linux(work)
-    return dict(linux_x64=HOST, linux_arm64=GUEST, qemu_user="PASS", linux_native="PASS",
-                killed=9, arm64_objects=26, pe_link="BLOCKED", diagnostic=diagnostic,
+        observed = linux(work)
+    check(observed == (HOST, GUEST, 9), "missing Linux receipts")
+    host, guest, killed = observed
+    return dict(linux_x64=host, linux_arm64=guest, qemu_user="PASS", linux_native="PASS",
+                killed=killed, arm64_objects=26, pe_link="BLOCKED", diagnostic=diagnostic,
                 wdk="NOT_ATTEMPTED", windows="NOT_RUN")
 
 
