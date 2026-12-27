@@ -1,6 +1,6 @@
 """Faults in the public helper replay and its ledger join."""
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 from hashlib import sha256
 
 from tools import current as c
@@ -57,3 +57,25 @@ class Current(unittest.TestCase):
              patch.object(c.evidence, "execute", side_effect=TimeoutError):
             with self.assertRaises(TimeoutError):
                 c.report(True)
+
+    def test_sequence(self):
+        names = list(c.PINS)
+        with patch.object(c.evidence, "execute", return_value=b"base") as base, \
+             patch.object(c.evidence, "verify_output") as first, \
+             patch.object(c, "execute", side_effect=lambda name: name.encode()) as extra, \
+             patch.object(c, "validate") as validate, \
+             patch.object(c, "integration", return_value={}) as combined:
+            report = c.report(True)
+            self.assertEqual(base.call_args_list, [call(n) for n in c.evidence.HELPERS])
+            self.assertEqual(first.call_count, 8)
+            self.assertEqual(extra.call_args_list, [call(n) for n in names])
+            self.assertEqual(validate.call_args_list,
+                             [call(n.encode(), *c.PINS[n][1:]) for n in names])
+            combined.assert_called_once_with()
+            self.assertEqual([h["replay"] for h in report["helpers"]], ["MATCHED"] * 18)
+            self.assertEqual(report["integration"]["replay"], "MATCHED")
+            combined.reset_mock()
+            extra.side_effect = [b"ok"] * 9 + [TimeoutError()]
+            with self.assertRaises(TimeoutError):
+                c.report(True)
+            combined.assert_not_called()

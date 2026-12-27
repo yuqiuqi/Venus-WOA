@@ -12,7 +12,7 @@ from tools.ufs import check
 def suite(work, name=None):
     log = run([sys.executable, "-B", "-m", "unittest", "discover",
                "-s", "tests", "-p", "check_current.py"], work, rc=int(name is not None))
-    check("Ran 8 tests" in log and "ERROR:" not in log, "test execution")
+    check("Ran 9 tests" in log and "ERROR:" not in log, "test execution")
     if name:
         check(f"FAIL: test_{name} " in log and "AssertionError" in log and
               "FAILED (failures=1)" in log, "unexpected failure " + log[-800:])
@@ -27,6 +27,7 @@ with TemporaryDirectory() as tmp:
         ("bundle() == BUNDLE and", "bool(bundle()) and", "source"),
         ("tuple(PINS) == tuple(probe.EXTRA)", "True", "coverage"),
         ("verify(data, output)", "pass", "output"),
+        ("validate(execute(name), output, elf)", "pass", "sequence"),
         ("elf.encode() in data", "True", "elf"),
         ('bundle() == BUNDLE, "inputs', 'True, "inputs', "after"),
         ('data = verify(execute', 'return {}\n    data = verify(execute', "integration"),
