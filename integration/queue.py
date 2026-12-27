@@ -43,6 +43,7 @@ def exercise(work):
 
     baseline = test(0)
     for old, new, code in [
+        ("q->count = count;", "q->count = count; d->packet[0] = 0;", 22),
         ("d->phase != VENUS_WAIT", "d->phase == VENUS_STOP", 16),
         ("q->cursor != q->count", "q->cursor > q->count", 14),
         ("length += 8", "length += 4", 2),

@@ -121,8 +121,16 @@ int main(void)
     make(1, 0);
     if (load(q, 1, 1) || venus_ready(&q->d) || venus_next(q) || venus_return(&q->d, 1, 0))
         return 21;
+    uint8_t previous[62];
+    for (unsigned i = 0; i < sizeof previous; ++i)
+        previous[i] = q->d.packet[i];
     head[1] = 0x23;
-    if (load(q, 1, 1) || venus_ready(&q->d) || venus_next(q) || venus_return(&q->d, 2, 0))
+    if (load(q, 1, 1) || q->d.phase != VENUS_WAIT)
+        return 21;
+    for (unsigned i = 0; i < sizeof previous; ++i)
+        if (previous[i] != q->d.packet[i])
+            return 22;
+    if (venus_ready(&q->d) || venus_next(q) || venus_return(&q->d, 2, 0))
         return 21;
     head[8] = 1;
     if (load(q, 1, 1) != -1 || !stopped(q) || q->d.serial != 2)

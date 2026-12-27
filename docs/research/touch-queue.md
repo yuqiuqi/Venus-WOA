@@ -23,12 +23,14 @@ Run `python3 -B -m integration.queue` using the [pinned environment](arm64-layou
 
 The initial mutant ignoring a failed FIFO decode survived on x64. Empty scratch storage happened to fail the next check. The retained exit-21 case first accepts an enter and a move in separate drains, then supplies an inconsistent count without a tail. The old move in scratch would still be legal. The baseline stops at the FIFO error. This mutant now exits 21 on both targets.
 
-Linux x64 GCC 14.2.0 with undefined, bounds-strict and object-size sanitizers and Linux AArch64 Clang 19.1.7 under QEMU user 10.0.13 detected all 15 final mutations at expected exits and passed after restoration. The separate ARM64 Windows COFF defines venus_enqueue and venus_next. It requires venus_contact_frame, venus_fifo, venus_gap, venus_stage and the two security cookie symbols. No WDK link or Windows execution.
+Review of 635606bec2712ca9b499f98cddeb46ac6932e513 identified an untested lifetime window. Clearing packet byte zero on successful enqueue survived on both targets (exit 0). The fixture now saves all 62 bytes after successful return, enqueues while waiting and compares the entire packet before signaling readiness. The same mutation exits 22 on both. The implementation did not change.
+
+Linux x64 GCC 14.2.0 with undefined, bounds-strict and object-size sanitizers and Linux AArch64 Clang 19.1.7 under QEMU user 10.0.13 detected all 16 final mutations at expected exits and passed after restoration. The separate ARM64 Windows COFF defines venus_enqueue and venus_next. It requires venus_contact_frame, venus_fifo, venus_gap, venus_stage and the two security cookie symbols. No WDK link or Windows execution.
 
 | Subject | SHA-256 |
 | --- | --- |
 | queue.c | 1ca6f39f120257c975630731845bac5bcc17de3efd92608b76906613265df655 |
-| test_queue.c | 6aee90926358e8aace4f1900333cb07a3361e3e43620b42c2f98f8f9bf3d39b5 |
-| Linux AArch64 ELF | ffff3776ef98c6f91f0ca4710dda433977c25c3d172d0ad504c0ca02789090c8 |
+| test_queue.c | a552b1214098beca75613cf7d71d0acc17ab66ce71b5a143486d214cca93ad86 |
+| Linux AArch64 ELF | 1e2b47f33eccf3d5992d8093f3b25b7918320893a6f89bac9d4e8a8c6b676fc6 |
 | ARM64 COFF | ba081f6882100827ae1104a4bcbf5c1ceedf299a9c16e89a829025c854605a8a |
-| Standard output | ba93c8b28535a7852a6f69cf619835fefceaccb880ed40c3866cb1cbe12b3e3c |
+| Standard output | 1cba9325f20221d261588bd6b1953f131ce8134d1035aa17cc564c9775074204 |
