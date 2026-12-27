@@ -181,7 +181,18 @@ def matrix(work):
             "first.obj"]
     for obj, missing in [("buttons.obj", "venus_active_both"), ("polarity.obj", "venus_button_diff")]:
         diag = run(link + [obj], work, rc=1)
-        check("undefined symbol: " + missing in diag and not (work/"trio.dll").exists(), "omission")
+        header = "lld-link: error: undefined symbol: " + missing + "\n"
+        refs = ">>> referenced by first.obj:(venus_first_irq)\n" * (3 if obj == "buttons.obj" else 1)
+
+        def exact(output):
+            check(output == header + refs, "omission diagnostic")
+
+        exact(diag)
+        check(not (work/"trio.dll").exists(), "unexpected image")
+        for fault in (diag.replace(missing, missing + "_extra"),
+                      diag + "lld-link: error: unrelated\n",
+                      diag.replace("venus_first_irq", "unrelated"), header):
+            reject(exact, fault)
     run(link + ["buttons.obj", "polarity.obj"], work)
     info = run(["llvm-readobj", "--file-headers", "--coff-imports", "--coff-exports",
                 "trio.dll"], work)
