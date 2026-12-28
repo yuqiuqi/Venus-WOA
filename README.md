@@ -3,6 +3,8 @@ Independent, experimental Windows-on-ARM **driver compatibility research for Xia
 
 See the [simulation-first reverse review](docs/reverse-review.md) for the preview.2 incomplete-input finding, development fix and repeatable tests. The [UFS resource audit](docs/research/storage-contract.md) records the unresolved shared window and stream routing.
 
+Use the [engineering knowledge base](docs/README.md) for the A04/A05 handoff replay, specialist roles and evidence limits.
+
 ## Try the offline toolbox
 
 The [preview.3 candidate](docs/research/preview3.md) is for private validation. It fixes incomplete input and ambiguous checkpoint handling in source. The published preview.2 retains these limitations.
