@@ -110,15 +110,30 @@ def navigation():
                 "command " + name)
 
 
+def table(text, heading, divider, reason):
+    # Each of these two pages has one canonical table. Reject unframed
+    # Markdown rows, extra tables, headings with changed meaning and gaps.
+    lines = text.splitlines()
+    positions = [i for i, line in enumerate(lines) if "|" in line]
+    require(len(positions) >= 3 and positions == list(range(positions[0], positions[-1]+1)), reason)
+    first, last = positions[0], positions[-1]
+    require(first > 0 and not lines[first-1].strip() and
+            (last+1 == len(lines) or not lines[last+1].strip()), reason)
+    require(lines[first:first+2] == [heading, divider], reason)
+    return lines[first+2:last+1]
+
+
 def trace(ids):
     text = read(INDEX)
     require("Physical acceptance remains NOT_TESTED." in text, "gate")
     require("OFFLINE_CASE marks a runnable assertion without claiming execution." in text, "case meaning")
-    rows = [line for line in text.splitlines() if line.startswith("|")][2:]
+    rows = table(text, "| ID | Test file | Symbol | Scope | Expected observation |",
+                 "| --- | --- | --- | --- | --- |", "case header")
     require(len(rows) == len(CASES), "case count")
     for row, (identity, filename, symbol) in zip(rows, CASES, strict=True):
         fields = [s.strip() for s in row.split("|")]
-        require(identity in ids and len(fields) == 7 and fields[5] and fields[1:5] == [
+        require(identity in ids and len(fields) == 7 and not fields[0] and not fields[-1] and
+                fields[5] and fields[1:5] == [
             identity, f"[{filename}](../../tests/{filename})", symbol, "OFFLINE_CASE"], "case " + symbol)
         cls, method = symbol.split(".")
         module = ast.parse(read("tests/" + filename))
@@ -126,8 +141,8 @@ def trace(ids):
                    for fn in node.body if isinstance(fn, ast.FunctionDef) and fn.name == method]
         require(len(matches) == 1, "test symbol " + symbol)
     flow = read(FLOW)
-    require([line for line in flow.splitlines() if line.startswith("|")][2:] ==
-            ["| " + state + " |" for state in STATES], "handoff scope")
+    evidence = table(flow, "| PR 163 evidence | Recorded state |", "| --- | --- |", "scope header")
+    require(evidence == ["| " + state + " |" for state in STATES], "handoff scope")
     require("A04's historical 90% feasibility index is a planning estimate only." in flow,
             "index scope")
     require("\n```sh\npython3 -B -m validation.handoff.replay\n```\n" in flow and

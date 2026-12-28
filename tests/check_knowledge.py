@@ -37,6 +37,15 @@ class Knowledge(unittest.TestCase):
         self.corrupt(kb.INDEX, "NOT_TESTED", "PASSED", "gate")
         self.corrupt("tests/test_boot.py", "def test_initializer(", "def removed(", "symbol")
 
+    def test_label(self):
+        self.corrupt(kb.FLOW, "PR 163 evidence", "Fresh execution", "scope")
+
+    def test_extra_row(self):
+        self.corrupt(kb.FLOW, "| Native WDK", "Windows ARM64 execution | PASSED\n| Native WDK", "scope")
+
+    def test_case_header(self):
+        self.corrupt(kb.INDEX, "Expected observation", "Executed successfully", "case")
+
     def test_claim(self):
         self.corrupt(kb.FLOW, "a planning estimate only", "physical completion", "scope")
         self.corrupt(kb.FLOW, "Windows ARM64 execution | NOT_RUN", "Windows ARM64 execution | PASSED", "scope")
