@@ -46,7 +46,8 @@ def cases(work):
             buffers[which][index] ^= delta
         spans = ",".join("{" + ",".join(map(str, b)) + "}" for b in buffers)
         m = f"{{{ticket}ULL,{last}ULL,{first}ULL,{revision},{present},{partition},{block},{ratio}}}"
-        fields = ",".join(map(str, (*sizes, *status, *tickets, expect)))
+        fields = ",".join([*map(str, sizes), *map(str, status),
+                           *(f"{x}ULL" for x in tickets), str(expect)])
         rows.append(f"{{{m},{spans},{fields}}}")
 
     # Count forward from Windows logical zero to the next boundary.
@@ -75,6 +76,12 @@ def cases(work):
             values = [0]*3 if field == "status" else [9]*3
             values[i] = 1
             add(0, **{field: values})
+    for high in (1 << 32, 1 << 63, 2**64-1):
+        add(1, ticket=high, tickets=(high,)*3)
+        for i in range(3):
+            different = [high]*3
+            different[i] ^= 1 << 32
+            add(0, ticket=high, tickets=different)
     add(0, ticket=0, tickets=(0, 0, 0))
     add(0, count=0, last=2**64-1)
     add(0, count=1, first=5)
@@ -93,7 +100,7 @@ def cases(work):
     add(0, revision=0x20020)
     data = ("static const struct sample { struct venus_extent m; "
             "uint8_t capacity[33], alignment[29], unit[10]; "
-            "unsigned cn,an,un,cs,as,us,ck,ak,uk; int expected; } cases[] = {\n"
+            "unsigned cn,an,un,cs,as,us; uint64_t ck,ak,uk; int expected; } cases[] = {\n"
             + ",\n".join(rows) + "\n};\n").encode("ascii")
     (work/"cases.inc").write_bytes(data)
     print("Synthetic comparisons", len(rows), sha256(data).hexdigest())
@@ -130,6 +137,7 @@ def exercise(work):
 
     baseline = test(0)
     for old, new, code in [
+        ("r.ticket == ticket", "(uint32_t)r.ticket == (uint32_t)ticket", 42),
         ("!r.status && ", "", 42), ("r.length == n", "r.length <= n", 42),
         ("r.ticket == ticket", "r.ticket <= ticket", 42),
         ("!m->ticket || ", "", 42), ("m->present != 1 || ", "", 42),
