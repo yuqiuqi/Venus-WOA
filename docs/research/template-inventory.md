@@ -42,18 +42,20 @@ python3 -B -m validation.catalog.replay --private SAMPLES
 
 [Inspect](../../validation/catalog/catalog.go) accepts detached header and entry regions. The boolean only reports whether inventory was possible. A descending difference of one is counted and assigned a zero size sentinel. Reject larger inversions, overflow, malformed names and duplicate names within one group. Only printable ASCII encoded as terminated, zero-padded UTF-16LE and zero region padding are supported. The helper does not validate actual disk positions, usable boundaries, partition overlap, identity GUIDs, protective MBR, authenticity or installation safety. It emits no placement data.
 
-The initial Go tests failed at undefined Inspect. Synthetic tests use detached fields and a bitwise CRC oracle. They cover each short input length, overlong buffers, one-bit changes across each byte of a 92-byte header and a 4096-byte declared array, recomputed checksums and arithmetic limits. Go vet and native 100% statement coverage for the parser passed. Both Linux x64 and QEMU ARM64 detected all 13 disposable mutations. Private replay verified the prefix before parsing, compared zlib CRCs, tested the detached fields on both targets and rejected truncation and a corrupted header. Windows ARM64 test PE compiled and inspected only. No WDK build, Windows execution or physical validation.
+Review at eb471a6 found that shortening the loop by one entry survived the synthetic tests on both targets. The previous final slots were empty. The revised profile places a distinct descending record in the final slot of each declared count and checks membership separately from zero size. The shortened loop now fails with the expected missing final record diagnostic.
+
+The initial Go tests failed at undefined Inspect. Synthetic tests use detached fields and a bitwise CRC oracle. They cover each short input length, overlong buffers, one-bit changes across each byte of a 92-byte header and a 4096-byte declared array, recomputed checksums and arithmetic limits. Go vet and native 100% statement coverage for the parser passed. Both Linux x64 and QEMU ARM64 detected all 14 disposable mutations. Private replay verified the prefix before parsing, compared zlib CRCs, tested the detached fields on both targets and rejected truncation and a corrupted header. Windows ARM64 test PE compiled and inspected only. No WDK build, Windows execution or physical validation.
 
 ```
 Stock templates only. 12 records, 6 groups, 118 labels, 28 pairs. Unresolved userdata.
-Linux amd64 and arm64 c60261fec75e937d3128ff4d6563a8d9730700496fcf3528da979a5c28a3be73 ad880852b83a73749e5ab193b789ce83281006babac8abca3735e10ee63ed6e5
-Windows arm64 test PE, compile only 5ea5b4a2142b940fdb070d9cb6c8bd8cb40d85435817abd792c91bea2e06bb0d
-632e56c00a82afbcee97bb7357951983eda795f4e209a83498b2a9487d327091  ../catalog168.public
-d56e9dbaf76b6118fe7308f5157a1ad93d0d39b90394e06e2efbb08e126e2d82  ../catalog168.private
+Linux amd64 and arm64 7d29b8f284dc464859f51c817b00129a81654dd4dfc7d34ceea7e47b2bcbcfe9 54e407cca916fd4f49addd8eed47592dc4f4beeadf2c33020d4bd4c4c1de056a
+Windows arm64 test PE, compile only a3f80109632d44651e2fd88b5c382ae7273d7c2bd83c75a69d339751d54619d7
+61a4f3480d756c720285110b6b331a1db2f39ca4d306db1d02402db565445495  ../catalog168b.public
+821b43968ae5a10a77a5983b4f24563c41954391354506acf0a3cc29c75fcd4c  ../catalog168b.private
 a1c57b107722b81ab1f253fc05cbf59bc23bca7f0ec202917d82c70b58b359f5  validation/catalog/catalog.go
-2a66431e19b47a066dd23bca00097f3802a7b0b11fc84a0a1b6dcd407c250741  validation/catalog/catalog_test.go
+0ead1393d53c673ed67941409aa780662295c9641591fa6545caa46786b3dd27  validation/catalog/catalog_test.go
 21b9141c15bd49633f3bf5329fdac98c72add19d966bb357aee76c13372c5ceb  validation/catalog/go.mod
-ac822664ccb67c4d2975fa0ea450c2dcce4f509165041093903b9fb521e31ede  validation/catalog/replay.py
+8dfa207cccd13ab9a71a3ac873b44a368eb6bda0b675bebce752064d6d1f46da  validation/catalog/replay.py
 ```
 
 Searches included `site:github.com qualcomm partition XML ptool.py NUM_DISK_SECTORS GPT partition UFS LUN Qualcomm`, `site:source.android.com virtual A/B physical partitions bootloader merge metadata slotselect` and `%E5%B0%8F%E7%B1%B311%20%E9%AB%98%E9%80%9A%20UFS%20%E5%88%86%E5%8C%BA%E8%A1%A8%20GPT%20rawprogram%20NUM_DISK_SECTORS%20%E5%88%86%E5%8C%BA%20%E9%80%BB%E8%BE%91%E5%8D%95%E5%85%83` (UTF-8 encoded). No installed Venus layout or verified recovery demonstration was established.

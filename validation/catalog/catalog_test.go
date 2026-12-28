@@ -59,9 +59,15 @@ func reject(t *testing.T, h, a []byte) {
 func TestProfile(t *testing.T) {
 	for _, n := range []int{32, 64, 96} {
 		h, a := sample()
+		last := a[(n-1)*128 : n*128]
+		last[15], last[32], last[40], last[56] = 1, 15, 14, 'z'
 		seal(h, a, n)
 		got, ok := Inspect(h, a)
-		if !ok || len(got.Labels) != 1 || got.Labels["x"] != 4096 || got.Residue != 1 {
+		size, found := got.Labels["z"]
+		if !found || size != 0 || got.Descending != 1 {
+			t.Fatal("missing final record")
+		}
+		if !ok || len(got.Labels) != 2 || got.Labels["x"] != 4096 || got.Residue != 1 {
 			t.Fatal("profile mismatch")
 		}
 	}
