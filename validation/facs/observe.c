@@ -9,7 +9,8 @@ static uint32_t word(const uint8_t *p)
 
 /* Stable detached spans of fn, rn and cn readable bytes. Address is an
  * observation only. Never follow it. Return zero outside this profile.
- * High word 1 unchanged, 2 projected byte change, 3 indistinguishable.
+ * Bits 32-33: 1 unchanged, 2 projected byte change, 3 indistinguishable.
+ * Bit 34 excludes the ordinary RAW allocation by address only.
  * Low word is the observed hardware signature, never a validity flag. */
 uint64_t venus_facs_observe(const uint8_t *f, size_t fn, uint64_t address,
                             const uint8_t *raw, size_t rn,
@@ -48,5 +49,7 @@ uint64_t venus_facs_observe(const uint8_t *f, size_t fn, uint64_t address,
     unsigned kind = copy[9] == raw[9] ? 1u : 0u;
     if (copy[9] == (uint8_t)(0u - sum))
         kind |= 2u;
+    if (kind && (address > UINT32_MAX || (address & 4095)))
+        kind |= 4u;
     return kind ? ((uint64_t)kind << 32) | word(copy + 8) : 0;
 }

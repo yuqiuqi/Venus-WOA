@@ -37,7 +37,11 @@ def private(folder):
                      143: "CalculateCheckSum8", 197: "Status == EFI_SUCCESS",
                      198: "ReadSection", 207: "!EFI_ERROR", 219: "AcpiPlatformChecksum",
                      224: "InstallAcpiTable", 237: "EFI_ABORTED", 251: "EFI_REQUEST_UNLOAD_IMAGE"},
-        "tables": {237: "AllocateCopyPool", 636: "CopyMem", 817: "FIRMWARE_ACPI_CONTROL",
+        "tables": {237: "AllocateCopyPool", 239: "AddTableToList", 244: "FALSE",
+                   509: "IsFromHob", 557: "0xFFFFFFFF", 570: "FIRMWARE_ACPI_CONTROL",
+                   584: "if (IsFromHob)", 588: "AllocatePages", 589: "AllocateMaxAddress",
+                   590: "EfiACPIMemoryNVS", 629: "AllocPhysAddress", 636: "CopyMem",
+                   817: "FIRMWARE_ACPI_CONTROL",
                    827: "EFI_ACCESS_DENIED", 878: "< BASE_4GB", 879: "FirmwareCtrl",
                    884: "XFirmwareCtrl", 888: "FirmwareCtrl = 0", 894: "AcpiPlatformChecksum"},
     }.items():
@@ -66,6 +70,8 @@ def cases(work):
     def add(expected, f=None, a=address, r=None, c=None, sizes=(276, 64, 64), nulls=0):
         def array(data):
             return "{" + ",".join(f"[{i}]={x}" for i, x in enumerate(data) if x) + "}"
+        if expected and (a >= 2**32 or a % 4096):
+            expected |= 1 << 34
         rows.append("{%s,%s,%s,%d,%d,%d,%d,%dULL,%dULL}" % (
             array(table(a) if f is None else f), array(raw if r is None else r),
             array(copy if c is None else c), *sizes, nulls, a, expected))
@@ -84,7 +90,7 @@ def cases(work):
         add((3 if copy == raw else 1) << 32 | 0x87654321, c=raw)
     check(raw != copy, "fixture")
     observed = 2 << 32 | int.from_bytes(copy[8:12], "little")
-    for a in (64, 2**32-64, 2**32, 2**64-64):
+    for a in (64, 4096, 2**32-4096, 2**32-64, 2**32, 2**64-64):
         add(observed, a=a)
     for a in (0, 1, address+32, 2**64-1):
         add(0, a=a)
@@ -163,6 +169,8 @@ def exercise(work):
         ("legacy || address", "address", 42), ("address != extended", "address == extended", 41),
         ("i != 9", "i != 63", 41), ("i < rn", "i + 1 < rn", 42),
         ("== raw[9]", "!= raw[9]", 41), ("(uint8_t)(0u - sum)", "(uint8_t)sum", 41),
+        ("address > UINT32_MAX", "address > UINT64_C(0x100000000)", 41),
+        ("address & 4095", "address & 63", 41),
         ("word(copy + 8)", "word(raw + 8)", 41),
     ]:
         with mutant(work/"observe.c", old, new):
