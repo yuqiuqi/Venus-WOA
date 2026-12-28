@@ -88,6 +88,7 @@ def exercise(work, root):
         ("n >= 8", "n > 8"),
         ("word(flags) != 0", "false && word(flags) != 0"),
         ("if _, found := out.Images[string(name)]; found", "if false"),
+        ("n > 64", "n > 65"),
         ("k > 64", "k > 65"),
         ("v > 128", "v > 129"),
         ("b[32+k] != 0 || ", ""),

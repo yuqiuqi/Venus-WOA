@@ -30,18 +30,19 @@ Use the [catalog toolchain](template-inventory.md). Run `python3 -B -m validatio
 
 - Tests initially failed for the missing reader. The first padding mutant survived because the three-character key left one padding byte before eight more were appended. A four-character key makes the surplus exactly eight. The changed comparison now fails its intended assertion.
 - The first private oracle wrongly expected three repeats per file. A separate Python count of NUL-delimited keys within framed properties gave 16 occurrences for 13 keys and 11 for 9 respectively. Repeated security patch keys were boot, vendor and mi_ext in the first, system and product in the second. The Go replay checks aggregate counts, value agreement, image names and tags, and the seven listed OS versions.
-- The corrected targeted and full runs passed. Native Go statement coverage reached 100%. Linux x64 and QEMU Linux ARM64 rejected all 11 disposable mutants and reproduced the original binaries after restoration. The Windows ARM64 Go test executable was cross-built only. No WDK, Android runtime, physical test or release.
+- Review exposed a surviving image-name mutant at d072d27c382bbeef4293f9817b3d5d697502b69d. Both synthetic runs returned success after weakening the upper bound to 65. The fixture now isolates names of 1, 64 and 65 bytes with an eight-byte opaque field. The same mutant now triggers the expected negative test on both architectures.
+- The corrected targeted and full runs passed. Native Go statement coverage reached 100%. Linux x64 and QEMU Linux ARM64 rejected all 12 disposable mutants and reproduced the original binaries after restoration. The Windows ARM64 Go test executable was cross-built only. No WDK, Android runtime, physical test or release.
 
 ### Output summary and SHA-256
 
 ```
 Stock metadata: boot vendor odm 13, mi_ext system system_ext product 14.
-Linux amd64 and arm64 fe4823e7c6b0ce4e760cea494be153700704ccba932e7423f290a789193af19b 4290403a3f18fc1d4f150e711a9583f7c64592e1d1684872b4082f182bfc82f2
-Windows arm64 test PE, compile only 8ef9d4d547d608197ce86eb0d6bd92ae629e6391dea14dace4d6aebd279f1365
-fd6b4af5360b3e007a2ba3f02ed3118ec67ce54d85e310e99e290ac511b15e6c  ../build172.public
-115ef80805ce6e5e0288dd548164af1c2b61515aa8d5a97929e42913deb67d14  ../build172.private
+Linux amd64 and arm64 750eca67a6ae1eef6fe40ea732e566c669dd9a18179bc979e66e20ecd4482a57 da0fe66b19c8174db7ffa895f54c0b03d25aa56172b02b37f49bfd7dec77f1a5
+Windows arm64 test PE, compile only 7a52f1bc3412fb61cfb489f9588cc00753df1697b506ba1087ee8c8c8cca2522
+b8704303ae738d0f59013e3c59b584a81d235292e20feec0f9ddea73584e1177  ../build172b.public
+e2b5f6bc786e350cefd41fd81bcd1b8bc98ca413575682b66192f432c5dc7ae9  ../build172b.private
 625ac2cdc43b89fd18f2ec8e5b657b071e9e358e1861752efccd94d506a19800  validation/buildmeta/go.mod
 10d4af340f7bfdaa0e1754af5ce632e9f0b26be7a815567f6e20d42fbfc4c72d  validation/buildmeta/inventory.go
-fe6634d2dd900da5951de85c089d82ee6dff49361d25813b93c1fa5c682e7e5b  validation/buildmeta/inventory_test.go
-c1b1fd981acdbeba3cd569551742f62e720de0c1508e316195346181e855a666  validation/buildmeta/replay.py
+a65d3f9db63708976316102d0a10ddf85b36543d1f024f489e202bbc78df19d3  validation/buildmeta/inventory_test.go
+862c91fbfbd419b58cdbecc606ac596ee41a77db86965f16f73a0e066ee9dcff  validation/buildmeta/replay.py
 ```

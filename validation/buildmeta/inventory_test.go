@@ -56,7 +56,21 @@ func reject(t *testing.T, b []byte) {
 	}
 }
 
+func named(n int) []byte {
+	// Isolate the name bound with a fixed eight-byte opaque tail field.
+	b := frame(4, (92+n+8+7)/8*8)
+	b[23], b[27] = byte(n), 8
+	copy(b[92:], strings.Repeat("a", n))
+	return b
+}
+
 func TestProfile(t *testing.T) {
+	for _, n := range []int{1, 64} {
+		got, ok := Read(named(n))
+		if !ok || got.Images[strings.Repeat("a", n)] != 4 {
+			t.Fatal("partition name bound")
+		}
+	}
 	a := prop("foo", "13")
 	b := append(append(append(append(a, a...), fixture(1)...), fixture(2)...), fixture(4)...)
 	got, ok := Read(b)
@@ -72,6 +86,7 @@ func TestProfile(t *testing.T) {
 }
 
 func TestFaults(t *testing.T) {
+	reject(t, named(65))
 	reject(t, nil)
 	unit := prop("k", strings.Repeat("v", 29))
 	if got, ok := Read(bytes.Repeat(unit, 64)); !ok || got.Repeats != 63 {
