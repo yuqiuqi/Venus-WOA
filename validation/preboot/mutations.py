@@ -31,7 +31,9 @@ if __name__ == "__main__":
              "AssertionError: Tuples differ"),
             ("if directory:", "if directory and force:", "test_registration",
              "AssertionError: Tuples differ"),
-            ("base + size <= start", "base + size <= 1 + start", "test_container",
+            ("start + span <= 2**64", "start + span", "test_container",
+             "AssertionError: ValueError not raised"),
+            ("base + size <= start", "base + size - 1 <= start", "test_container",
              "AssertionError: ValueError not raised"),
         ]:
             test(work, case, 0, "OK")

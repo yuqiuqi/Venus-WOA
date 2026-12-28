@@ -74,16 +74,16 @@ python3 -B -m validation.preboot.mutations
 python3 -B -m validation.preboot.audit SOURCES
 ```
 
-The initial test could not import the missing audit. The implemented checker passed the envelope and policy cases. It rejected removal of each of 70 line markers in memory and restored the original comparison. The public tests killed three disposable Python mutants. Source pins, markers and a conditional model cannot establish effective builds or runtime. No firmware, Windows code or ARM executable was run by this audit.
+The initial test could not import the missing audit. The implemented checker passed the envelope and policy cases. It rejected removal of each of 70 line markers in memory and restored the original comparison. Review identified an untested upper bound. Removing the end check initially survived because the old oversized spans failed input validation first. Tests now accept a one-byte reservation at the last 64-bit address and reject two bytes there. The original one-byte overrun mutant also disturbed the end bound and caused an exception. Moving the fault to the compared FD end isolated the intended assertion. The public tests killed all four disposable Python mutants. Source pins, markers and a conditional model cannot establish effective builds or runtime. No firmware, Windows code or ARM executable was run by this audit.
 
 SHA-256 below covers mutation stdout, private audit stdout and the reviewed inputs in this repository.
 
 ```
-2ea9e8eb4ce7a617abf5fc6038ee1e8c3f3f2322fccbfc6e9a9bd67c80f79f8d  ../preboot162.public
-e317008231c8933a3c7178cf9bd89fcb216d89d84330dc547f84d46cb84d0dd4  ../preboot162.private
+63aa6eef16b3109add23261a07c678072224c1e306c05beaf041d8cb5025c589  ../preboot162b.public
+e317008231c8933a3c7178cf9bd89fcb216d89d84330dc547f84d46cb84d0dd4  ../preboot162b.private
 bc11aea91038223629ede4f17a8c6490c00a24639789da8f48081a0218af97d5  validation/preboot/audit.py
-1bc4cc090c1481c855e45389c35d364fe2db696220075bfca5ddba5a2b51a0d0  validation/preboot/check_audit.py
-da6f9c5d0485dd77164642f4ab29561da02150d9c4dc295c5a6280bca2ce5cb1  validation/preboot/mutations.py
+abeb4ef4844763377c34e63c556c53677b3a56a1d56dc91e84f6a2245554e798  validation/preboot/check_audit.py
+ae1a0a0142949a727ca13c37abb8a8a9db3e8df766e46a513229de75e0ecf57d  validation/preboot/mutations.py
 38995d4330204004f10e0d449eb50e81d1bfc0052a394bc2bee7c2b12054a812  docs/research/preboot-sources.tsv
 5d1458bf1c7eec4a46352c102348bdf5dafee256cba2fad3cec50c77ee3607ec  skills/venus-offline/SKILL.md
 ```

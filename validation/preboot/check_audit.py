@@ -10,7 +10,9 @@ class Boot(TestCase):
 
     def test_container(self):
         self.assertEqual(envelope(12, 4, 8, 8), (4, 0))
-        for args in ((7, 1, 8, 8), (12, 5, 8, 8), (12, 0, 8, 8),
+        top = 2**64 - 1
+        self.assertEqual(envelope(top, 1, top, 1), (0, 0))
+        for args in ((top, 1, top, 2), (7, 1, 8, 8), (12, 5, 8, 8), (12, 0, 8, 8),
                      (12, 1, 8, 0), (False, 1, 0, 1), (1, 1, -1, 4),
                      (2**64-1, 2, 0, 2**64), (1, 2, 0, 2**64+1)):
             with self.subTest(args=args), self.assertRaises(ValueError):
