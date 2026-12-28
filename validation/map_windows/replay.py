@@ -1,6 +1,7 @@
 """Reconcile detached page observations. No collection or firmware execution."""
 import argparse
 import re
+import sys
 from hashlib import sha256
 from pathlib import Path
 from struct import pack
@@ -119,7 +120,20 @@ def private(work, samples, merged, preboot, sources):
     print("Static intersections 65536 and 16384 bytes. Raw TREE placeholders. Installed state unknown.")
 
 
+def silent(cmd, work, rc):
+    check(rc == 0 or 41 <= rc <= 46, "reserved status")
+    check(run(cmd, work, rc=rc) == "", "unexpected test diagnostic")
+
+
 def exercise(work):
+    for status, reason in [(1, "reserved status"), (41, "unexpected test diagnostic")]:
+        probe = "import sys; print('diagnostic', file=sys.stderr); sys.exit(%d)" % status
+        try:
+            silent([sys.executable, "-c", probe], work, status)
+        except RuntimeError as exc:
+            check(str(exc) == reason, "wrong probe rejection")
+        else:
+            raise RuntimeError("diagnostic accepted")
     for name in ("windows.c", "test_windows.c"):
         (work/name).write_bytes(boot.read(DIR, name))
     (work/"start.S").write_bytes(boot.read(ROOT/"tests", "linux_start.S"))
@@ -136,12 +150,12 @@ def exercise(work):
     def test(rc):
         run(host + flags + ["host.o", "unit.c", "-o", "host"], work)
         architecture(boot.read(work, "host"), 62)
-        run(["./host"], work, rc=rc)
+        silent(["./host"], work, rc=rc)
         run(arm + flags + ["-nostdlib", "-static", "-fuse-ld=lld", "-Wl,-e,_start",
                            "arm.o", "unit.c", "start.S", "-o", "guest"], work)
         elf = boot.read(work, "guest")
         architecture(elf, 183)
-        run(["qemu-aarch64", "guest"], work, rc=rc)
+        silent(["qemu-aarch64", "guest"], work, rc=rc)
         return sha256(elf).hexdigest()
 
     baseline = test(0)
@@ -164,7 +178,7 @@ def exercise(work):
         ("out[i] = 0", "out[i] = 1", 1),
     ]:
         with mutant(work/"windows.c", old, new):
-            test(code)
+            test(40 + code)
     check(test(0) == baseline, "restored")
     print("ARM64 ELF", baseline)
     run(["clang", "--driver-mode=cl", "--target=aarch64-pc-windows-msvc", "/Brepro",

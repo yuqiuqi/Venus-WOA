@@ -26,14 +26,14 @@ int main(void)
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
         const struct sample *s = cases+i;
         if (observe(s->data, 48*s->count, 48, 1, s->valid, s->out))
-            return s->valid ? 1 : 2;
+            return s->valid ? 41 : 42;
     }
     /* Force a misaligned input base. */
     _Alignas(8) uint8_t shifted[241];
     for (unsigned i = 0; i < 240; ++i)
         shifted[i+1] = cases[1].data[i];
     if (observe(shifted+1, 240, 48, 1, 1, cases[1].out))
-        return 6;
+        return 46;
 
     for (unsigned i = 0; i < 1025; ++i) {
         many[i*48+9] = (uint8_t)(i << 4);
@@ -42,7 +42,7 @@ int main(void)
     }
     if (observe(many, 1024*48, 48, 1, 1, NULL) ||
         observe(many, sizeof many, 48, 1, 0, NULL))
-        return 3;
+        return 43;
     if (venus_windows(many, 48, 48, 1, NULL) ||
         observe(NULL, 48, 48, 1, 0, NULL) ||
         observe(many, 0, 48, 1, 0, NULL) ||
@@ -50,9 +50,9 @@ int main(void)
         observe(many, 48, 48, 257, 0, NULL) ||
         observe(many, 48, 40, 1, 0, NULL) ||
         observe(many, 48, 56, 1, 0, NULL))
-        return 4;
+        return 44;
     for (unsigned n = 1; n < 96; ++n)
         if (n != 48 && observe(many, n, 48, 1, 0, NULL))
-            return 5;
+            return 45;
     return 0;
 }

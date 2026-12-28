@@ -50,17 +50,19 @@ python3 -B -m validation.map_windows.replay
 python3 -B -m validation.map_windows.replay --private SAMPLES MERGED PREBOOT SOURCES
 ```
 
+Review reproduced a false-positive path at a057c51. The old harness accepted exit 1 with a diagnostic, which could mask a fatal sanitizer error. Both test executables now require silence and distinct failure codes 41 through 46. Two negative harness probes reject reserved status 1 and stderr with expected status 41.
+
 The initial fixture run stopped at missing windows.c. The completed tests compare Python absolute-byte membership with C page arithmetic across 196 synthetic maps plus independent size, misalignment and descriptor count tests. Native GCC sanitizers and Linux ARM64 user emulation caught all 16 mutations by expected exit class. The private replay also rejected five missing raw markers. The hashed generator output is cases.inc. A combined translation unit uses the hash-pinned original record helper. The freestanding Windows ARM64 COFF was inspected only. No driver link, Windows execution or hardware observation.
 
 ```
 Static intersections 65536 and 16384 bytes. Raw TREE placeholders. Installed state unknown.
 Synthetic maps 196 398b1bb42e525d3f138a1aa6b7e4ecbea3bbc444a78afd2a9d83581d834b0ed4
-ARM64 ELF 39fc0972015ea52961d56a535dd99e74d1ccb4d1629d78635df1452a277c7b76
+ARM64 ELF 07af1996f9914c7dca9eff842e4d90de803cb54a0f32a14510a8ffb8eff29c65
 ARM64 COFF f67c96ac3cf08e1af043276ee8ec11641d46e4cd587f8f00e99d05aa231fd02d
-edaa850b506cf9247cd962c3ed1be9543cd7d8e51086135a030a27addf1e0b03  ../windows166.public
-3069f217d02ec6a3e65b5b32ad98ce0403aff67999557364ad308f4aac397366  ../windows166.private
-2416dde61a83d7afd920f9cda4fc5807d942bd56e1556e28b9f169d577488122  validation/map_windows/replay.py
-879af23e18099e56e5b88e9cacba0159c9b8a23c92ca8f03327e773983156707  validation/map_windows/test_windows.c
+2a81beb7c2810314a90f94f680e8ea0cf69989454a5f677d52d375551df037be  ../windows166b.public
+9b206c39170297792465afdd310de0fd48cfe40c292e558428bede2ccf62f867  ../windows166b.private
+6a87fecd8e64c0616df31354ab122c8f7054191d10beb0eaf938268b56097447  validation/map_windows/replay.py
+5667f98edae207e519212806e7224f39393bc08c5e86c1607541aa8f32000898  validation/map_windows/test_windows.c
 daac5acf4b1b649b94a684684444ae65d261dde5e26e602257e60da3342dcd2e  validation/map_windows/windows.c
 ```
 
