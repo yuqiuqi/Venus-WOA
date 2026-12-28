@@ -38,7 +38,10 @@ at Git blob 0e765c9c3746e8631424f537fa148cf6ce983193 version
 VEN_QCOM, DEV_1AA4, SUBSYS_QRDR8350 model in the ARM64 section with
 build floor 16299. Their resource paths name UCS0.bin and UCS0QRDR.bin
 respectively. This supplements the [USB inventory](usb-roles.md).
-Neither Windows ranking nor an authorized usable resource for Venus
+A separate text comparison with the [newer INF](https://github.com/WOA-Project/windows_silicon_qcom_lahaina/blob/b15ff64d04a3b7ba3bc11d554f899c751ccf6435/Drivers/USB/UCSI/qcusbcucsi8350.inf)
+at blob e5dc1871b3031f6511007d94652aa8748e5d49df found only the
+DriverVer change to 12/15/2025, 1.0.4498.4500. The replay pins the
+earlier file. Neither Windows ranking nor an authorized usable resource for Venus
 follows from those strings. No payload was obtained. The Qualcomm
 copyrighted INF and upstream ACPI materials remain external. See
 [boot source rights](boot-trace.md) and [rights policy](../../THIRD_PARTY.md).
@@ -65,26 +68,29 @@ types, choose a driver, issue a request or establish any power policy.
 
 The standalone test first lacked generated cases.inc. A relaxed size
 mutant failed the SIZE_MAX guard before reaching the matrix. Correcting
-the expected test exit from 2 to 1 preserved the guard. With Python
+the expected test exit from 2 to 1 preserved the guard. During review, dropping the CRS1
+zero-length check survived the old matrix. A null list with positive
+length now rejects explicitly. Both label sizes have short and long
+tests. All three added mutants fail the direct guards. With Python
 3.12.16 and ACPICA 20250404 the replay checks 35 synthetic selections,
-10,325 combinations, seven direct guards and 14,336 single-byte trials
+10,325 combinations, ten direct guards and 14,336 single-byte trials
 including unchanged bytes. Linux x64 GCC 14.2.0 with undefined behavior,
 strict bounds and object-size checks and LLVM 19.1.7 under QEMU AArch64
-user 10.0.13 agreed. Each killed 11 mutants and passed after restoration.
+user 10.0.13 agreed. Each killed 14 mutants and passed after restoration.
 Freestanding Windows ARM64 COFF had the expected function and no
 undefined symbols. No WDK link, Windows execution or physical test.
 
 SHA-256 in this environment
 
 ```text
-4490596d6cdd0f2a1341c5f525f284907fe91e7400ca1423a157a7807e0477e3  stdout.public
-bcf18b53a28a452a76572c5c444d5681448abb4a44407e274fef53503df0bdb1  stdout.private
+3a2afd6da02e4d9996530c4f1646923905e0da2809036a78bc2f4ab4edd645ad  stdout.public
+de864a5720c1d5ff3e83fd1ed6b619d7e9ed5b78d63e4b13f707438f02675a34  stdout.private
 d6b15d1666bbe528ece888160e9b9ca1e0eca956d5071007a4776e8a63c34937  branch.c
 b7ef56dacee8b9e6f90efc6f49549e6d8fdd311580447600d8d92682dc12fa55  probe.asl
-822ace95f37776c928f2506feaad6d5e88b6f7cd6c31587572cd2c44fe546ee9  replay.py
-28abccdd1f54992df9ef2f48aaa315cf1f4040c1413945fc9d3c682de64c347a  test_branch.c
+8e2646d744ee375001d26969aed82fb0517c7ea00713f97b355c3823ca4e4f65  replay.py
+52de7a222bf1d891688c66f3b4ef13329c0e22843f07aa2a95ae383d7e2896f8  test_branch.c
 d5cd308a082dbff22b2559fece4ec24982da47171906dbb631076df49fb7bd56  probe.aml
 1f48e6c2da0aa9161bdd421192b06bf7828454c1eb64b8ee9a0b49742781995b  cases.inc
-e5197f53aa7155a4465c83d9fc301adef08b50cc8bdb4eeb2b3ee68e7fe848bd  ARM64 ELF
+53355a6a0f87969c10972866d40380379a03c8d02586bb860ae5b9616ec5f731  ARM64 ELF
 73278598340cdac3f4f4a42be35d23c1b94b4c6cde5910468da62fbb5af551b9  ARM64 COFF
 ```

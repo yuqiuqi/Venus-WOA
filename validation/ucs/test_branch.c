@@ -11,6 +11,9 @@ int main(void)
         venus_ucs_branch(q,8,3,NULL,8,pair,56) != -1 ||
         venus_ucs_branch(q,8,3,r,8,NULL,56) != -1 ||
         venus_ucs_branch(q,8,3,r,8,pair,SIZE_MAX) != -1 ||
+        venus_ucs_branch(q,8,2,q,8,NULL,56) != -1 ||
+        venus_ucs_branch(q,9,3,r,8,pair,56) != -1 ||
+        venus_ucs_branch(q,8,3,r,7,pair,56) != -1 ||
         venus_ucs_branch(q,7,3,r,8,pair,56) != -1 ||
         venus_ucs_branch(q,8,3,r,9,pair,56) != -1 ||
         venus_ucs_branch(q,8,2,q,8,pair,0) != -1)
