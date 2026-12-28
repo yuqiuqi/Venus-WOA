@@ -66,6 +66,26 @@ func deny(t *testing.T, x trial) {
 }
 
 func TestPair(t *testing.T) {
+	// One usable block and one active partition, then no active entries.
+	one := example(11)
+	for _, o := range []*Observation{&one.p, &one.b} {
+		clear(o.Data[4096+128:])
+		seal(o.Data[:4096], o.Data[4096:], 32)
+	}
+	copy(one.w.Data[48:192], one.w.Data[192:])
+	one.w.Data = one.w.Data[:192]
+	one.w.Data[4] = 1
+	if one.result() != Agreement {
+		t.Fatal("lost minimum pair")
+	}
+	for _, o := range []*Observation{&one.p, &one.b} {
+		clear(o.Data[4096:])
+		seal(o.Data[:4096], o.Data[4096:], 32)
+	}
+	one.w.Data = one.w.Data[:48]
+	one.w.Data[4] = 0
+	deny(t, one)
+
 	for _, last := range []uint64{12, 40, 1 << 32, 1<<51 - 2} {
 		x := example(last)
 		if x.result() != Agreement {

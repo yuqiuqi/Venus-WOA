@@ -90,6 +90,8 @@ def exercise(work, root):
     for old, new, case in [
         ("s.Status != 0 || ", "", ""),
         ("s.Ticket != ticket", "uint32(s.Ticket) != uint32(ticket)", ""),
+        ("last < 11", "last <= 11", ""),
+        ("n == 0 || ", "", ""),
         ("last > 1<<51-2", "last > 1<<51-1", ""),
         ("info.Descending != 0", "info.Descending > 1", "Identity"),
         ("le.Uint64(b[72:]) != last-4", "false", "Headers"),
@@ -109,7 +111,8 @@ def exercise(work, root):
         ("info.Residue != 0", "info.Residue > 1", ""),
     ]:
         with mutant(work/"match.go", old, new):
-            linux(work, (case, "lost residue" if "Residue" in old else "accepted unmatched pair"))
+            reason = {"info.Residue != 0": "lost residue", "last < 11": "lost minimum pair"}
+            linux(work, (case, reason.get(old, "accepted unmatched pair")))
     require(linux(work) == before, "restoration")
     print("Windows ARM64 test PE, compile only", build(work, "windows", "arm64"))
 

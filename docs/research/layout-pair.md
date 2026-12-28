@@ -22,18 +22,18 @@ References only. Microsoft [DDI docs](https://github.com/MicrosoftDocs/windows-d
 
 Use [Linux tooling](arm64-layout.md), Go 1.27.5 and QEMU user mode 10.0.13. Run `python3 -B -m validation.catalog.layout` from the project root. Only with the existing private prefix append `--private /private/samples` for the additional inventory and projections including truncated and trailing frames. The synthetic projections test translation consistency only. No Windows observation is available.
 
-The [tests](../../validation/catalog/match_test.go) initially treated changing partition number 2 to 3 as an error. Both values are unique and nonzero in that fixture. Corrected the oracle to test zero and duplicate numbers. Repeated TestPairWindows and the package suite. The [replay](../../validation/catalog/layout.py) checks 100% statement coverage on the isolated catalog.go and match.go pair with synthetic tests on Linux amd64. Four TestPair groups ran on native amd64 and emulated ARM64. All 19 disposable mutants failed on both targets for the expected reason, zero survived and both restored test binaries reproduced. No claim about all possible inputs or the rest of the package follows.
+The [tests](../../validation/catalog/match_test.go) initially treated changing partition number 2 to 3 as an error. Both values are unique and nonzero in that fixture. Corrected the oracle to test zero and duplicate numbers. Repeated TestPairWindows and the package suite. The [replay](../../validation/catalog/layout.py) checks 100% statement coverage on the isolated catalog.go and match.go pair with synthetic tests on Linux amd64. Four TestPair groups ran on native amd64 and emulated ARM64. Independent review identified two surviving changes in the original native suite at 5790834a1237a8127246edf244112a7ec6fca29c. Reproduced rejection of L = 11 and removal of the empty-layout guard escaping detection. Added a one-block partition with a 192-byte response and an empty pair with a 48-byte response. All 21 disposable mutants failed on both targets for the expected reason, zero survived and both restored test binaries reproduced. No claim about all possible inputs or the rest of the package follows.
 
 SHA-256 receipts for the isolated tests, replay stdout and new sources
 
 ```text
 Six template groups, 120 distinct active IDs. Synthetic projections 2/3/5 all UnusedResidue.
-Linux amd64 and arm64 f3fa42ec4f19babbb9d60331cb956ad1077fb252a3291db1fa4710b368572ab5 0998bce16828cb08f703a878ccadbc520f537e51f2dad4ebe383f81870c49483
-Windows ARM64 test PE, compile only 195e0b5de4efacef39930b81db24075fc0999bab871f6d283a70739d2d49e4c9
-90af7070ea131030d4a85a4eef84bcba58422bb175cdee39b9b7bc360119c0f0  ../layout178.public
-04325ff3674316853089b3ab8d6a9211bfe7c08907e5eeb9fe8a549c348b1cd9  ../layout178.private
+Linux amd64 and arm64 7029710a814fdca8885f1b9cce4653d38df6ba4749eeda20019e2342505ca50a 976fcfc3fd048a5bc8cc391deb15ecde7d32a564578aada0e372ab00feb81e54
+Windows ARM64 test PE, compile only 238746f679b9cd440351a910cdf538ac98f4961118197528056d4bd1dd71a1cb
+9d3aecbfb864ea0fd2fdecad292d77b1972253981555e1603e337c1b4793ba25  ../layout178b.public
+b56aaa2983372994735a26739b72f3bf1e2cd18f4a4f4a12ef7ff18841ddcc53  ../layout178b.private
 e9dbc3b56d92e124eea9454ae215c184114a84f9f5128cd91c159e3121810660  validation/catalog/match.go
-0b16aab7f8bf19cba48cc085222ded4d63c0b83d867be8b1b7239500086a2091  validation/catalog/match_test.go
-1753bfe113dfb39133146a7acb08ffc42271bf6fa0c5c338329c75c8667d26c3  validation/catalog/layout.py
+857fcfa9ff78fb479dff37bcd4674f27228b2e1fe441056e9f4fd4a7d017cc46  validation/catalog/match_test.go
+0e489a0a8c4bf434b63c48fae923e86b8818a79896cb4d8ceb23e6f628601880  validation/catalog/layout.py
 bb44242b9194de7dd9a5e3e3c0c4498bb007da4224c1e7e00f75e309927b0ce8  validation/catalog/kit/layout.c
 ```
