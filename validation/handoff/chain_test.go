@@ -67,7 +67,17 @@ func TestGraph(t *testing.T) {
 
 func TestReject(t *testing.T) {
 	for label, change := range map[string]func([]Span){
-		"generation": func(s []Span) { s[3].Generation++ },
+		"FADT second": func(s []Span) {
+			x := s[1].Data
+			x[37], x[45] = x[45], x[37] // Swap 0x3000 and 0x4000 without changing the checksum.
+		},
+		"RSDP identity": func(s []Span) { s[0].Data[0]++; seal(s[0].Data[:20], 8) },
+		"revision":      func(s []Span) { s[0].Data[15]++; seal(s[0].Data[:20], 8) },
+		"RSDP length":   func(s []Span) { s[0].Data[20]++; seal(s[0].Data, 32) },
+		"XSDT identity": func(s []Span) { copy(s[1].Data, "SSDT"); seal(s[1].Data, 9) },
+		"DSDT identity": func(s []Span) { copy(s[4].Data, "SSDT"); seal(s[4].Data, 9) },
+		"SDT length":    func(s []Span) { s[3].Data[4]++; seal(s[3].Data, 9) },
+		"generation":    func(s []Span) { s[3].Generation++ },
 		"overlap": func(s []Span) {
 			s[3].Address = 0x3020
 			binary.LittleEndian.PutUint64(s[1].Data[44:], 0x3020)
@@ -182,7 +192,7 @@ func TestList(t *testing.T) {
 	if err != nil || first.Ordered == second.Ordered {
 		t.Fatal("order")
 	}
-	for _, id := range []string{"MSDM", "IORT", "DSDT", "RSDT", "FACS", "XSDT", "FACP"} {
+	for _, id := range []string{"RSD ", "MSDM", "IORT", "DSDT", "RSDT", "FACS", "XSDT", "FACP"} {
 		copy(s[5].Data, id)
 		seal(s[5].Data, 9)
 		reject(t, s)
