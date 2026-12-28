@@ -36,7 +36,7 @@ int main(void)
         {1,0x81030000,0,1,48,0}, {1,0x81030001,0,2,48,0},
         {2,0x86030000,0,3,48,0}, {2,0x86030001,0,4,48,0}
     };
-    const struct venus_stream stream = {2, 3, 0};
+    const struct venus_stream stream = {2, 7, 4};
     if (venus_route_hits(routes, 4, &stream, 1) != 0x200)
         return 3;
 

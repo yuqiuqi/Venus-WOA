@@ -83,19 +83,23 @@ All binaries stay temporary and no Windows output is loaded.
   Linux ARM64 under QEMU link all 91 inputs. The [probe](../../validation/links/probe.c)
   calls the ten additions on detached examples, including the 324-byte
   display range, absent GICC field, masked route and bank-one notification.
-  It does not run every function. Both architectures killed two disposable
-  mutants, changing the DFPS selection predicate and CFSA comparison.
-  The probe returned 1 and 4 respectively. Both passed after restoration
+  It does not run every function. Review found that the initial route fixture
+  used mask zero. Stream 7 with mask 4 now matches only output 3 among
+  outputs 1 through 4. The first mutant run lacked its expected exit code
+  and stopped before testing that change. After correcting the fixture,
+  both architectures killed three disposable mutants. Changing the DFPS
+  predicate, ignoring the mask and changing the CFSA comparison returned
+  1, 3 and 4 respectively. Both passed after restoration
   and the ARM64 ELF digest repeated. No real device or driver execution.
 
 SHA-256 in the pinned environment
 
 ```text
-717077be5d3c6464b601d6391c235e20fb1c3bf056df61c97f47cf03cc941291  staged path and digest map
+d0d3ea3b5db0b85a9238ce32fb2a27b38cd323da67a9e5877687432bc7209907  staged path and digest map
 7216a788aa3eebe86a73bc475115643aff263841bfaee5faedb6469800adcbb9  check_links.py
-55f44c7010795fb7310ee9b060e13e9385a37f5260a6eaff8a34d8b00d937b6a  probe.c
-fcadcc088aca0dc3f66b0d5dd91b368829be22fc0f5b1082d938934ec17e7a2e  replay.py
-a15abdb6afd63695d736260f4946f6019790b17c9f935fa8e53ac7a07f94a3f4  Linux ARM64 ELF
+a8d75561db9b6c36b35ef622e1ae6d9867804c4333be46188dce006c12119a1f  probe.c
+f2e5cafc84f1126432eda9d0c4c8968c974d49d9fae78683c63a51d97e6d0573  replay.py
+c14c47fe11270953ad5ce91e34aa73512f257fc42696ef6de22ef417e4460419  Linux ARM64 ELF
 f469867847708efb4e58ffd5fcca1d9e75a2834f333cff2bf6ad5e3afdfc01de  tests stdout
-70972dbca61d262d8e9fae5e8a77f878dca7413022c56b77b61e605ced3a49f5  report.json
+9276ecc93236cbbfc34ec0826cc1984eca448bac287c60081a4534228207e08c  report.json
 ```

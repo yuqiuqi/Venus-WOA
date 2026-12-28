@@ -14,7 +14,7 @@ from tools.ufs import check, verify
 
 RUNTIME = g.req.RUNTIME
 BASE = "f61e9565a7884444c54631f8a38557e6847c5a0d"
-BUNDLE = "717077be5d3c6464b601d6391c235e20fb1c3bf056df61c97f47cf03cc941291"
+BUNDLE = "d0d3ea3b5db0b85a9238ce32fb2a27b38cd323da67a9e5877687432bc7209907"
 EXTRA = {
     "coverage": ("validation/coverage/coverage", "A01 A11 P06", "venus_coverage", []),
     "dfps": ("validation/dfps/dfps", "V03", "venus_dfps_diff", []),
@@ -165,6 +165,7 @@ def build(work):
     elf = linux(work, items)
     for path, old, new, code in [
         ("dfps/dfps.c", "exact || !flag", "exact && !flag", 1),
+        ("routes/audit.c", "s->id, s->mask", "s->id, 0", 3),
         ("ports/ports.c", "selected ? prior[2] : event[1]", "event[1]", 4),
     ]:
         with redirect_stdout(sys.stderr), mutant(work/"validation"/path, old, new):
@@ -195,5 +196,5 @@ def build(work):
 if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         data = g.library.encode(build(Path(tmp)))
-    verify(data+b"\n", "70972dbca61d262d8e9fae5e8a77f878dca7413022c56b77b61e605ced3a49f5")
+    verify(data+b"\n", "9276ecc93236cbbfc34ec0826cc1984eca448bac287c60081a4534228207e08c")
     print(data.decode("ascii"))
