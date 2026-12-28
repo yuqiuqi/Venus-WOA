@@ -37,9 +37,10 @@ def linux(work, case=None, expected=None):
             result = run(cmd + ["-test.v"], work)
             require(result.strip().endswith("PASS"), "test exit")
             names = sorted(re.findall(r"^--- PASS: (\w+) ", result, re.M))
-            require(names == ["TestBitChanges", "TestBoundary", "TestDetached", "TestGraph", "TestLengths",
+            require(names == ["TestAggregateLimit", "TestBitChanges", "TestBoundary", "TestDetached",
+                              "TestDuplicateFADT", "TestGraph", "TestLengths",
                               "TestLimits", "TestList", "TestReject", "TestReplacement",
-                              "TestTranscript"], "test inventory")
+                              "TestSpanLimit", "TestTranscript"], "test inventory")
     return pair
 
 
@@ -54,6 +55,10 @@ def exercise(work, samples):
     before = linux(work)
     fail = "accepted invalid chain"
     for old, new, case, signal in [
+        (" || len(spans) > 512", "", "TestSpanLimit", fail),
+        ("n > remaining", "n >= remaining", "TestAggregateLimit", "exact aggregate"),
+        ("n > remaining", "n > 16<<20", "TestAggregateLimit", fail),
+        ("f != nil || ", "", "TestDuplicateFADT", fail),
         ("s.Generation != generation", "s.Generation == 0", "TestReject/generation", fail),
         ("!zero(r[:20]) || ", "", "TestReject/legacy_checksum", fail),
         ("!zero(r) || ", "", "TestReject/extended_checksum", fail),

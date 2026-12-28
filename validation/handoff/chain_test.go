@@ -137,7 +137,6 @@ func TestBoundary(t *testing.T) {
 	if _, err := Inspect(7, 0x1000, fixture(0x4030)); err != nil {
 		t.Fatal("adjacent")
 	}
-	reject(t, make([]Span, 513))
 	s := fixture(0x5000)
 	if _, err := Inspect(7, 0x5000, s); err == nil {
 		t.Fatal("wrong root")
@@ -250,4 +249,61 @@ func TestDetached(t *testing.T) {
 	if err != nil || got.DSDT != sha256.Sum256(s[4].Data) {
 		t.Fatal("detached DSDT")
 	}
+}
+
+func expand(count int) []Span {
+	s := fixture(0x5000)
+	s[1].Address = 0x10000
+	binary.LittleEndian.PutUint64(s[0].Data[24:], s[1].Address)
+	seal(s[0].Data, 32)
+	x := make([]byte, 36+8*(count-3))
+	copy(x, s[1].Data)
+	s[1].Data = x
+	binary.LittleEndian.PutUint32(x[4:], uint32(len(x)))
+	for len(s) < count {
+		addr := uint64(0x20000 + len(s)*0x1000)
+		b := make([]byte, 36)
+		copy(b, "SSDT")
+		b[4] = 36
+		seal(b, 9)
+		binary.LittleEndian.PutUint64(x[36+8*(len(s)-3):], addr)
+		s = append(s, Span{7, addr, b})
+	}
+	seal(x, 9)
+	return s
+}
+
+func TestSpanLimit(t *testing.T) {
+	if _, err := Inspect(7, 0x1000, expand(512)); err != nil {
+		t.Fatal("exact count")
+	}
+	reject(t, expand(513))
+}
+
+func TestAggregateLimit(t *testing.T) {
+	s := fixture(0x5000)
+	n := 16 << 20
+	for _, span := range s[:4] {
+		n -= len(span.Data)
+	}
+	for _, size := range []int{n, n + 1} {
+		b := make([]byte, size)
+		copy(b, "DSDT")
+		binary.LittleEndian.PutUint32(b[4:], uint32(size))
+		seal(b, 9)
+		s[4].Data = b
+		if size == n {
+			if _, err := Inspect(7, 0x1000, s); err != nil {
+				t.Fatal("exact aggregate")
+			}
+		} else {
+			reject(t, s)
+		}
+	}
+}
+
+func TestDuplicateFADT(t *testing.T) {
+	s := expand(6)
+	s[5].Data = append([]byte(nil), s[2].Data...)
+	reject(t, s)
 }

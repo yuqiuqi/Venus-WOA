@@ -60,15 +60,15 @@ python3 -B -m validation.handoff.replay --private SAMPLES
 
 Only the second command needs the authorized [reference DSDT](../M0-offline-evidence.md) named venus-dsdt.aml. That run verifies the exact SHA-256 and raw STOR marker before piping unchanged bytes into the two Linux tests. Each accepts the raw table behind synthetic parents and rejects a truncated input. The tests never claim an installed capture.
 
-Initial test compilation lacked the implementation. TestBoundary then exposed an overflow check rejecting the last representable byte. Checking the inclusive final byte and subtracting sorted starts fixed the reproducer. The client exercises all single-bit changes and truncations of the five synthetic spans, dual pointers, replacement, ordering, generation and resource limits. Eight disposable mutants failed at the expected assertions on both Linux targets. Native Go statement coverage was 100% for this package only. The Windows ARM64 PE is a cross-compiled test executable, never run. No WDK build, image, hardware test or permission to boot.
+Initial test compilation lacked the implementation. TestBoundary then exposed an overflow check rejecting the last representable byte. Checking the inclusive final byte and subtracting sorted starts fixed the reproducer. The client exercises all single-bit changes and truncations of the five synthetic spans, dual pointers, replacement, ordering, generation and resource limits. Independent review found three surviving mutations despite full statement coverage. The original 513 zero spans failed unrelated checks, the exact aggregate boundary was missing, and duplicate FACP fixtures were short. The corrected cases use otherwise valid 512 and 513 span graphs, 16 MiB and one byte over, and two full FADTs alongside IORT. All twelve disposable mutants failed at the expected assertions on both Linux targets. Native Go statement coverage was 100% for this package only. The Windows ARM64 PE is a cross-compiled test executable, never run. No WDK build, image, hardware test or permission to boot.
 
 ```
-Linux amd64 and arm64 6d5a01b9460883aff577c8d180199bece240f4119bb2e7389e9f1ef479834cd7 5328bc736a745730583d64ed4eda301704f231245295b1d375db3dd56c35c349
-Windows arm64 test PE, compile only 14e0179eea478142b13b78433c33f220d40f8e459360852835f689301b4c2f42
-4911026936eba8e8ead820d74a7a80e5be30432dd7a78aaf605a91fc613d3496  ../handoff163.public
-50e98e788ea15288491e903aeac9246beb53785cab744c6367e2e3fa37ef74af  ../handoff163.private
+Linux amd64 and arm64 ee77e15018b38284edcaad997c4e64bcc090d190ec0839004cb3dc8d05508cd7 09436624744e56d7b4b9d9e94fb8099c9cae648f4c7c0ca69f265912f5c843a8
+Windows arm64 test PE, compile only 8a52b3698ae26dd284deed6c5b11f1b0aac3c96e903c4d4a88b1d30343c45679
+eba3dbd8045c5749eeaa36397fb6d86abfca1fd2219f2b3054e90c43a89f9cba  ../handoff163b.public
+0696480486a920aec75381bb211a0c01d6e8fa7a23fb61196b58e027473cfc76  ../handoff163b.private
 25e17f3816ebed52690cd6b5758d8e338a1783c6b469f1be85e8b1638686c5d0  validation/handoff/chain.go
-17f5fc9bad66cd2391e69de1b1405f7244a3f26db3f6c6c37abca69e2951faec  validation/handoff/chain_test.go
+ee391eedefefe613acd26444cf0c90789d0e886b099e07834084f5b850f03f80  validation/handoff/chain_test.go
 db869c67f22f3cec2d90c4dfb620a87dd2ca7eba1cad4d259e5a6ca11b6d66da  validation/handoff/go.mod
-741c3617374cf5eea2a395ea7c87f078b79a8e1b700e5251c692472a3218ea6e  validation/handoff/replay.py
+1e0959de438db92c94f411b1614645590f1f0b954505fd81652f8f53e7428dcd  validation/handoff/replay.py
 ```
