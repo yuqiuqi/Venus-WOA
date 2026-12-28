@@ -25,6 +25,16 @@ Even when protocol lookup fails the [access constructor](https://github.com/micr
 
 The dsc at 146 and 517 declares GptLib and source PartitionDxe. But fdf 81–82 includes [APRIORI](https://github.com/Project-Aloha/mu_aloha_platforms/blob/b0dbf0c74a8b6cfb3996f258167d9395dfbc4d5e/Platforms/SurfaceDuo2Pkg/Device/xiaomi-venus/APRIORI.inc#L47-L50) and [DXE](https://github.com/Project-Aloha/mu_aloha_platforms/blob/b0dbf0c74a8b6cfb3996f258167d9395dfbc4d5e/Platforms/SurfaceDuo2Pkg/Device/xiaomi-venus/DXE.inc#L74-L77) with an explicit board PE32 path. The complete Aloha tree lists PartitionDxe.efi blob 77488290da1558758572ff2e302bff551dc2518a. The [generated metadata](https://github.com/Project-Aloha/mu_aloha_platforms/blob/b0dbf0c74a8b6cfb3996f258167d9395dfbc4d5e/Platforms/SurfaceDuo2Pkg/Device/xiaomi-venus/Binaries/MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf) names DXE_DRIVER while the [MU source INF](https://github.com/microsoft/mu_basecore/blob/3ae80f514a7edfb6c3a2e6aa419e65f860be6112/MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf#L21-L26) names UEFI_DRIVER. Both have GUID 1FA1F39E-FEFF-4AAE-BD7B-38A070A3B609. Across all three [historical revisions](handoff-chain.md) the two PE32 paths and generated INF blob 18be13dbe766cc2794f1377b14846dbcd36515bd agree. No claim of binary identity across revisions. [Adding GptLib](https://github.com/Project-Aloha/mu_aloha_platforms/commit/85f4d58acf54a307e3b254c37098741036fd2229) cannot demonstrate source correspondence.
 
+A separate [Venus backup tree](https://github.com/Project-Aloha/UEFIFirmwareBackup/tree/b603f9b535325a7ec6b6562f265aa003202aec21/xiaomi-venus/BOOT.MXF.1.0-00852-LAHAINA-2.12801.4) lists the same PartitionDxe.efi blob as the project pin. To reproduce, compare complete Git tree metadata under that directory and the project pin's Venus Binaries directory, using these exact suffixes. Reject truncated listings. The [backup INF](https://github.com/Project-Aloha/UEFIFirmwareBackup/blob/b603f9b535325a7ec6b6562f265aa003202aec21/xiaomi-venus/BOOT.MXF.1.0-00852-LAHAINA-2.12801.4/MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf) blob 1887fe7ae86cfb1f61d640884a9900da3eb5c1da differs from the project INF but agrees on GUID and module type. Shared lineage limits independence. No inference about the installed stock OS build.
+
+| Relative metadata path | Common Git blob ID |
+| --- | --- |
+| MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.efi | 77488290da1558758572ff2e302bff551dc2518a |
+| MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.efi | 988e4db369e3a3fe891265d0b9257881e7358541 |
+| FatPkg/EnhancedFatDxe/Fat.efi | 327895b89fb5c03dfc2f64c9ff547f5b89b62a81 |
+| QcomPkg/Drivers/UFSDxe/UFSDxe.efi | 867f88f0e85e514364c017b8f3edefa9fb88aa27 |
+| QcomPkg/Drivers/ResetRuntimeDxe/ResetRuntimeDxe.efi | f988b31a94703091380a9179471e57915e5ad21e |
+
 In MU, [detection](https://github.com/microsoft/mu_basecore/blob/3ae80f514a7edfb6c3a2e6aa419e65f860be6112/MdeModulePkg/Universal/Disk/PartitionDxe/Partition.c#L309-L335) tries GPT first (table at 46–47). [One valid copy and one invalid copy](https://github.com/microsoft/mu_basecore/blob/3ae80f514a7edfb6c3a2e6aa419e65f860be6112/MdeModulePkg/Universal/Disk/PartitionDxe/Gpt.c#L144-L175) can trigger repair. The [library](https://github.com/microsoft/mu_basecore/blob/3ae80f514a7edfb6c3a2e6aa419e65f860be6112/MdeModulePkg/Library/GptLib/Gpt.c#L305-L341) attempts a header write before the later array operation, so failure need not leave the medium unchanged. The [UEFI standard](https://uefi.org/specs/UEFI/2.10_A/05_GUID_Partition_Table_Format.html) discusses policy, confirmation and reporting. This source comparison cannot establish the opaque module's behavior.
 
 Require generated dependency and constructor records, actual packaged module identity, producer and dispatch evidence, and independently verified write isolation covering controller discovery, errors and return. Keep recovery and protection gates separate. Never induce partition damage. No upstream binary was fetched for this research. MU sources carry BSD-2-Clause-Patent. The unmarked Aloha board includes are read under repository two-condition terms. No binary rights assumed.
@@ -40,19 +50,21 @@ python3 -B -m validation.logger.replay --private PREBOOT
 
 The first test harness lacked a sys import. After correction it stopped at the missing implementation as expected. The initial COFF check incorrectly expected zero undefined symbols. Inspection showed two stack-protection dependencies. The replay now requires both and rejects additional unresolved symbols. No security option changed. The Windows object remains unlinked. No WDK, Windows, firmware or physical execution.
 
-Python constructed Boolean trees and evaluated each state separately. Linux x64 with GCC sanitizers and Linux ARM64 under QEMU compared the C results against 1,591 distinct inputs including bit flips, truncations and stack and length boundaries. Both detected all 14 disposable mutations with expected silent failure classes. The oracle digest covers cases.inc.
+Review found a surviving mutant at a10077a. With the remaining-length guard weakened from 16 to 15, PUSH plus the first 15 GUID bytes reached padding. Both uninstrumented tests still returned zero. A separate disposable build now guards each input read against the declared length and requires exit 44 for this fault. The clean instrumented test, original test and restored source all passed. The reported ELF and COFF use the original parser.
+
+Python constructed Boolean trees and evaluated each state separately. Linux x64 with GCC sanitizers and Linux ARM64 under QEMU compared the C results against 1,592 distinct inputs including bit flips, truncations and stack and length boundaries. Both detected all 15 disposable mutations with expected silent failure classes. The oracle digest covers cases.inc.
 
 ```
 Pinned logger and partition declarations checked. Packaging unknown.
-Synthetic expressions 1591 760f9be7e2226401908cb7368fa2594f6119d08f15511de138bcfb6bcac5c594
-ARM64 ELF 05eb5506f3f23bd293ad03bf36f73c20a11087faf746ef44e1d512724a8f08d7
+Synthetic expressions 1592 4e8910b7b9cfc89e928da6ebfce35b5809ed438e48d12db91d8c1240b64e818e
+ARM64 ELF d38173bea0ce78e9998973f7df0862263a12f77e7729415c4d067a17f9390ad8
 Unresolved __security_check_cookie __security_cookie
 ARM64 COFF 34710965f53a2332257523a9403eb6f6b28ae2a39cab7f5ac40d4f394e1694cb
-5cb7b6840441cd93ccc8d5c5002bd45f59512b7bdfd54bfc2ee05278b9c33a6a  ../logger167.public
-e5c6d1c7a522d7c74b47b4cfb08da21fb8c4bc7990582e61a318b339eba34dcd  ../logger167.private
+3f5b0aac275e991da1a8c9461c63fedc855838a0e2e876e1ac42f59cf790f61d  ../logger167b.public
+401819de35d9e1bd9d91369fedd574ad925e4baccc0d7ec460ed0318a50cb8c5  ../logger167b.private
 43dc4a3b1aaf786b9b880597d60f654d2335310770b5ad44f2cd2c465cbe3687  validation/logger/depex.c
-c08a193e165912f96a82530ed7b34c6ea9ae465b548782bb51907943c51179c8  validation/logger/replay.py
-25d9635bc0a94a142f02c7dca0deaf1e596983cf92b3c8cc6115786c3179cf4d  validation/logger/test_depex.c
+d25a2fc0fafe54b483ad42b2c60f0e2e69eee58d68738a0988338c296981753c  validation/logger/replay.py
+3527b141779efe3844a11256755246af7c1ed39a7dca8ffa9b07fc8710460657  validation/logger/test_depex.c
 ```
 
 Searches included GitHub Aloha issues for PartitionDxe and GptLib, MU text for CoreAllEfiServicesAvailable, AdvancedLoggerAccessLibConstructor and DetermineLogFile, plus the following queries (UTF-8 percent encoding for Chinese). The standard and pinned sources support the conditional findings. No board-specific recovery policy or verified footage followed from these searches.

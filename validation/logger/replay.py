@@ -50,6 +50,7 @@ def cases(work):
     vectors = {a+b"\x08": 1 + int(x) + 2*int(y) for a, x, y in terms}
     good = b"\x06" + push + b"\x03\x08"
     check(vectors[good] == vectors[push+b"\x08"] == 3, "library")
+    vectors[push[:-1]] = 0
     for i in range(len(good)):
         vectors[good[:i]] = 0
     for i in range(16):
@@ -122,6 +123,21 @@ def exercise(work):
     ]:
         with mutant(work/"depex.c", old, new):
             test(40 + code)
+    # Check logical slice bounds in a separate build. Padding can hide an
+    # overread from both return-value tests and object-size instrumentation.
+    path = work/"depex.c"
+    original = path.read_bytes()
+    check(original.count(b"data[i++]") == 2, "input read sites")
+    try:
+        path.write_bytes(original.replace(b"data[i++]",
+                         b"(i < n ? data[i++] : (past_end = 1, 0))")
+                         .replace(b"unsigned venus_logger_truth", b"extern int past_end;\nunsigned venus_logger_truth"))
+        test(0)
+        with mutant(path, "n - i < 16", "n - i < 15"):
+            test(44)
+    finally:
+        path.write_bytes(original)
+    check(path.read_bytes() == boot.read(DIR, "depex.c"), "original source")
     check(test(0) == baseline, "restored")
     print("ARM64 ELF", baseline)
     run(["clang", "--driver-mode=cl", "--target=aarch64-pc-windows-msvc", "/Brepro",
