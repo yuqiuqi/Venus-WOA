@@ -2,8 +2,10 @@
 
 **The same near event can be skipped on one path and delivered on the
 other.** The pinned touchscreen source keeps separate previous-event
-history in its interrupt handler and sleep worker. If the last interrupt
-record has prefix 53 02 18 (hex), the next interrupt record is skipped.
+history in its interrupt handler and sleep worker. If the last dispatched
+interrupt record has prefix 53 02 18 (hex), the next interrupt record
+is skipped. With clear history, two consecutive markers on that path
+skip only the second marker. A following near event is dispatched.
 An intervening worker batch has its own skip history. Both paths can
 update the same palm value.
 
@@ -20,7 +22,8 @@ is a source reference. The [replay](../../validation/palm/replay.py) pins
 five Git blobs under drivers/input/touchscreen by basename. It checks
 markers within both definitions, excluding the interrupt prototype.
 
-* fts_spi/ftsHardware.h and fts_spi/ftsSoftware.h describe the event
+* fts_spi/fts_lib/ftsHardware.h and fts_spi/fts_lib/ftsSoftware.h
+  describe the event
   size, depth, status, user report and pocket identifiers. See the
   [detached FIFO contract](touch-fifo.md). In fts_spi/fts.c the
   [worker and interrupt loops](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/input/touchscreen/fts_spi/fts.c#L4508-L4683)
@@ -46,6 +49,15 @@ fts.c and fts.h carry GPL version 2 notices and ST-specific wording.
 xiaomi_touch.c declares the GPL module license. No separate redistribution
 grant is assumed for the headers or board material. Only independently
 authored logic, synthetic fixtures and observations are included.
+
+## Separate pointer event path
+
+The low nibble of pointer byte 1 has a distinct palm type (4) in
+ftsSoftware.h. The [pointer handler](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/input/touchscreen/fts_spi/fts.c#L3647-L3690)
+groups finger, glove and palm under MT_TOOL_FINGER. A pocket status is
+not a pointer event. It supplies neither the stable ID nor the position
+needed for a [Windows contact frame](contact-frames.md). Do not infer
+a lift, suppress a slot or expand the finger decoder from that status.
 
 ## Model boundary
 
