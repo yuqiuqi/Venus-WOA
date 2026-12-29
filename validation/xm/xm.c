@@ -18,7 +18,7 @@ int venus_xm_shape(unsigned profile, const uint8_t *p, size_t bytes)
            word(p+12) == property && word(p+20) == 0;
 }
 
-/* Complete serialized callback entry times in monotonic ns from zero state.
+/* Complete serialized callback ktime_get() samples in ns from zero state.
  * Bits i and 32+i mark source branches reaching the read helper at index i.
  * Neither implies transmission, successful completion or fresh data. */
 int64_t venus_xm_attempts(const uint64_t *time, size_t count)

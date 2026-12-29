@@ -23,7 +23,7 @@ The [MiCode clock calculation](https://github.com/MiCode/Xiaomi_Kernel_OpenSourc
 The [two pure functions](../../validation/xm/xm.c) have no I/O and return no reading.
 
 * venus_xm_shape requires a readable byte span and externally established profile 1 for MiCode or 2 for AOSP-for-venus. It checks exactly six little-endian words for owner 32778, type 1, opcode 0x50, the profile's thermal ID, opaque value and zero result. One denotes this shape alone. Zero rejects. See [MiCode constants](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/power/supply/qti_battery_charger.c#L28-L37), [layout](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/power/supply/qti_battery_charger.c#L255-L260), [callback](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/7db0abb6726f611eedbbe92bbf8a4291c0dcdb69/drivers/power/supply/qti_battery_charger.c#L919-L939) and [community dispatch](https://github.com/AOSP-for-venus/platform_kernel_xiaomi_venus/blob/965fd384c0ee0c0d11ec778e79b11935f9e180d7/drivers/power/supply/qti_battery_charger.c#L923-L943). Require an independently correlated inbound scalar on the verified channel. No trial identification, authentication, replay detection or special reply handling.
-* venus_xm_attempts requires an aligned readable array of 1–31 nondecreasing monotonic nanosecond timestamps within signed 64-bit range. Supply a complete serialized history for one source starting with zero static state. Exclude resets, concurrency, other users of that state and missing calls. Negative one rejects unsupported input. For zero-based call i, bit i indicates a gap of at least five seconds since the previous call, bit 32+i a gap of at least five seconds since the previous attempt in the alternate model. Both start at time zero. The example returns 10 shifted left 32. A truncated history cannot establish cache age.
+* venus_xm_attempts requires an aligned readable array of 1–31 nondecreasing monotonic nanosecond samples within signed 64-bit range. Use each callback’s internal ktime_get() sample. An external entry timestamp of 4,999,999,999 ns can precede an internal sample of 5,000,000,000 ns and reverse the first branch decision. Supply a complete serialized history for one source starting with zero static state. Exclude resets, concurrency, other users of that state and missing calls. Negative one rejects unsupported input. For zero-based call i, bit i indicates a gap of at least five seconds since the previous call, bit 32+i a gap of at least five seconds since the previous attempt in the alternate model. Both start at time zero. The example returns 10 shifted left 32. A truncated history cannot establish cache age.
 
 ## Reproduce
 
@@ -46,7 +46,7 @@ The [fixture runner](../../validation/xm/test_xm.c) covers all low-byte IDs and 
 ```text
 dedbe5d1361895341992210977dd4b2c8dc6dded081de43799b3ac933b2d3f59  validation/xm/replay.py
 9b7736f82b66aa7b5480b13da8c5dc0f516f830a4d4b124158ac76dae6f4bf04  validation/xm/test_xm.c
-50272bd18a92cbbfe1177ca852e5111df38f618dcc697f8da2d970955b38747a  validation/xm/xm.c
+5e55342952224797b5cca4f5295c00b7fad61453b67dd3c0f3272141df8fff79  validation/xm/xm.c
 16e939dba2310b14fba38198887c2e743c359d54da3cd549a117a4d5370f7aa3  micode
 8bdf8ccbbccdaa3bdf66cac54172a1d60d17d24fca66ee953452bc82691c5ac6  community
 703050400054431da7b069b5a19b656e638865066c7ba6c4c5e83194b29658f7  lineage
