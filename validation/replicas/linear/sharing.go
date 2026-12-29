@@ -1,15 +1,20 @@
-package replicas
+// Package linear counts shared base sectors in detached LP maps.
+package linear
 
 import (
 	"bytes"
 	"encoding/binary"
 	"sort"
+
+	"venus.example/replicas"
 )
+
+func word(p []byte) uint32 { return binary.LittleEndian.Uint32(p) }
 
 // Slot contains the same four records as Compare for one metadata slot.
 type Slot struct {
 	Index   uint32
-	Records [4]Record
+	Records [4]replicas.Record
 }
 
 // Sharing measures referenced base sectors only. No result proves independence.
@@ -26,7 +31,7 @@ type interval struct{ lo, hi uint64 }
 // Inputs must remain immutable. No snapshot overlays are interpreted.
 func Intersect(ticket, capacity uint64, a, b Slot) Sharing {
 	if a.Index == b.Index || capacity == 0 || capacity%4096 != 0 || capacity > 1<<63-1 ||
-		Compare(ticket, a.Index, a.Records) != SameEnvelope || Compare(ticket, b.Index, b.Records) != SameEnvelope ||
+		replicas.Compare(ticket, a.Index, a.Records) != replicas.SameEnvelope || replicas.Compare(ticket, b.Index, b.Records) != replicas.SameEnvelope ||
 		!bytes.Equal(a.Records[0].Data, b.Records[0].Data) {
 		return Sharing{}
 	}

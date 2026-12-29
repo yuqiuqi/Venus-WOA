@@ -6,7 +6,7 @@ For example, one synthetic map references [10240, 10272) and [10304, 10320). Ano
 
 ## What is compared
 
-[Intersect](../../validation/replicas/sharing.go) takes two distinct metadata slot numbers, each with its four immutable detached records as defined in [the replica contract](lp-replicas.md), a common nonzero comparison ticket and independently verified super capacity in bytes. Require success and exact lengths for each observation. Assign the ticket only after independently proving the same backing identity, coordinate origin, geometry and contemporaneous capture generation. A ticket, name or size cannot establish provenance. Never use a nominal phone capacity. There is no acquisition path.
+[Intersect](../../validation/replicas/linear/sharing.go) takes two distinct metadata slot numbers, each with its four immutable detached records as defined in [the replica contract](lp-replicas.md), a common nonzero comparison ticket and independently verified super capacity in bytes. Require success and exact lengths for each observation. Assign the ticket only after independently proving the same backing identity, coordinate origin, geometry and contemporaneous capture generation. A ticket, name or size cannot establish provenance. Never use a nominal phone capacity. There is no acquisition path.
 
 - Require SameEnvelope separately for each slot, identical geometry and one identical block-device descriptor. The local profile accepts only an unsuffixed super, positive 4096-byte-multiple capacity within signed 64-bit range, zero alignment offset and an alignment that is a positive multiple of 4096. Require a block-aligned first usable sector after the entire [metadata reservation](https://github.com/aosp-mirror/platform_system_core/blob/b8e07c25c4190f4338a6ce0394497925128d2609/fs_mgr/liblp/utility.cpp#L97-L105). Check declared size against supplied bytes. [AOSP's external size check](https://github.com/aosp-mirror/platform_system_core/blob/b8e07c25c4190f4338a6ce0394497925128d2609/fs_mgr/liblp/writer.cpp#L132-L168) depends on an Android environment.
 - Decode the [packed tables](https://github.com/aosp-mirror/platform_system_core/blob/b8e07c25c4190f4338a6ce0394497925128d2609/fs_mgr/liblp/include/liblp/metadata_format.h#L243-L370) only after verifying their bounds. Allow at most 4096 extents and 256 groups per slot. Require distinct nonempty ASCII alphanumeric or underscore names within each namespace, zero group and backing flags, and only READONLY and UPDATED [attribute bits](https://github.com/aosp-mirror/platform_system_core/blob/b8e07c25c4190f4338a6ce0394497925128d2609/fs_mgr/liblp/include/liblp/metadata_format.h#L56-L85). Require nonempty partition ranges covering all extent indices exactly once in partition order. Charge lengths against the group maximum in bytes, using capacity as an upper bound when the maximum is zero.
@@ -26,16 +26,16 @@ Even zero shared sectors on one UFS device leave a common failure domain. Requir
 
 ## Reproduce
 
-Run `python3 -B -m validation.replicas.sharing` using [Linux tools](arm64-layout.md), Go 1.27.5 and QEMU user mode 10.0.13. The [tests](../../validation/replicas/sharing_test.go) initially failed to compile before the new API existed. They compare both argument orders, adjacent, fragmented and re-ordered ranges, resealed invalid maps and capacity boundaries. An independent block-membership oracle covers each nonempty subset of six blocks against every contiguous nonempty subrange. The [replay](../../validation/replicas/sharing.py) checks 100% statement coverage of the isolated Go package on Linux amd64, expected assertion failures for all 21 mutants on native amd64 and emulated ARM64, zero survivors and exact restored binary hashes.
+Run `python3 -B -m validation.replicas.sharing` using [Linux tools](arm64-layout.md), Go 1.27.5 and QEMU user mode 10.0.13. The [tests](../../validation/replicas/linear/sharing_test.go) initially failed to compile before the new API existed. They compare both argument orders, adjacent, fragmented and re-ordered ranges, resealed invalid maps and capacity boundaries. An independent block-membership oracle covers each nonempty subset of six blocks against every contiguous nonempty subrange. The original native suite missed changes allowing DISABLED and omitting the first argument's replica check. Both survived in disposable copies. Added the full low attribute nibble, stale and divergent cases in both positions and three targeted mutants. The linear package is separate from the unchanged replica envelope parser. The [replay](../../validation/replicas/sharing.py) checks 100% statement coverage of the isolated Go package on Linux amd64, expected assertion failures for all 24 mutants on native amd64 and emulated ARM64, zero survivors and exact restored binary hashes.
 
 Original synthetic work. Pinned AOSP sources above are Apache-2.0 references only. No private evidence rerun, live Xiaomi observations, Android execution, native Windows driver build or restoration. Windows ARM64 Go test PE is cross-built only. SHA-256 receipts include the test binaries, mutant count, replay stdout and new sources.
 
 ```text
-Linux amd64 and arm64 30053b6fcb1771d02392f0792d298adcf9620c3984449f28580041573277a1fb cc2f075a9970e388b28e5399c503ea3ef84339f6023de9c37da35c6e2e90440f
-Windows ARM64 test PE, cross-build only f400274b03d337b9c583dcdd5cc5de8bb549052aa3bcdd0b0d875470d06651fc
-21
-e4426d88f21ffae5745160ecb8740a2cd2e2bdad0cc52df4632430af98193ec7  ../sharing.public
-ff52ed332e2510cf80b35bf86d66186bad5ef7420f1805d2194c7dd36a444b1d  validation/replicas/sharing.go
-f68657a3aa318650d53f2fb390aa9d762167edd24337523768eda1dd64fe42d2  validation/replicas/sharing.py
-e60243ce9783b8987a6e2950188af041b8f7b7e9a54791e7d6d4a4f2b4c18931  validation/replicas/sharing_test.go
+Linux amd64 and arm64 8c4e19773fcd2d03882b99f0807a5e7d2e6fe8ca02bff4b91c1425e36a99bfab ec0968e34a97420bd7b0c32f8381ffa38581d91b111a5596ae2a60ec95040c3e
+Windows ARM64 test PE, cross-build only cf5ee40bb4480549acf7e851b1ed45e4f1c36927732a38314f575595e77c6277
+24
+a8a436a10b5fda4cb775788b9fddf71805e06bc8825773a857ecaedb77a6b00a  ../sharing-b.public
+83b4e917e03dd89fdabae6da5d65fb726aefc06ee043ddf6e4efeda4c9b43dce  validation/replicas/sharing.py
+689c6619337b7e3274de081b880ee391e1e57902cdbb064971c61a257bd01f44  validation/replicas/linear/sharing.go
+759d371e5ae6d2f7c8174c849cf1d63a04b93a82b227a729ce85da548c2f917e  validation/replicas/linear/sharing_test.go
 ```

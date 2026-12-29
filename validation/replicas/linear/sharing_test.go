@@ -1,21 +1,48 @@
-package replicas
+package linear
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
 	"testing"
+
+	"venus.example/replicas"
 )
+
+var le = binary.LittleEndian
+
+func stamp(b []byte, i int) {
+	clear(b[i : i+32])
+	sum := sha256.Sum256(b)
+	copy(b[i:], sum[:])
+}
+
+func seal(m []byte) {
+	le.PutUint32(m[44:], uint32(len(m)-256))
+	sum := sha256.Sum256(m[256:])
+	copy(m[48:], sum[:])
+	stamp(m[:256], 12)
+}
 
 // All offsets are synthetic. A span is a start and length in 512-byte sectors.
 type span struct{ start, n uint64 }
 
 func fixture(slot uint32, spans ...span) Slot {
-	r := sample()
-	for i := 0; i < 2; i++ {
-		g := r[i].Data
-		le.PutUint32(g[40:], 1<<20)
-		stamp(g, 8)
-	}
-	m := bytes.Clone(r[2].Data[:308])
+	var r [4]replicas.Record
+	g := make([]byte, 52)
+	le.PutUint32(g, 0x616c4467)
+	le.PutUint32(g[4:], 52)
+	le.PutUint32(g[40:], 1<<20)
+	le.PutUint32(g[44:], 2)
+	le.PutUint32(g[48:], 4096)
+	stamp(g, 8)
+	r[0] = replicas.Record{Ticket: 7, Offset: 4096, Complete: true, Data: g}
+	r[1] = replicas.Record{Ticket: 7, Offset: 8192, Complete: true, Data: bytes.Clone(g)}
+	m := make([]byte, 308)
+	le.PutUint32(m, 0x414c5030)
+	m[4], m[6], m[9] = 10, 2, 1
+	m[84], m[88], m[92], m[100], m[108], m[112], m[120], m[124] = 1, 52, 52, 24, 1, 48, 1, 64
+	m[292] = 1
 	m[256] = byte('a' + slot)
 	le.PutUint32(m[96:], uint32(len(spans)))
 	le.PutUint32(m[300:], uint32(len(spans)))
@@ -26,13 +53,19 @@ func fixture(slot uint32, spans ...span) Slot {
 		m = append(m, e[:]...)
 	}
 	le.PutUint32(m[104:], uint32(len(m)-256))
-	m = append(m, r[2].Data[332:380]...)
+	var group [48]byte
+	copy(group[:], "group")
+	m = append(m, group[:]...)
 	le.PutUint32(m[116:], uint32(len(m)-256))
-	m = append(m, r[2].Data[380:]...)
+	var device [64]byte
+	le.PutUint32(device[8:], 4096)
+	le.PutUint64(device[16:], 16<<20)
+	copy(device[24:], "super")
+	m = append(m, device[:]...)
 	le.PutUint64(m[len(m)-64:], 10240)
 	seal(m)
-	r[2] = Record{7, 12288 + uint64(slot)*1048576, true, m}
-	r[3] = Record{7, r[2].Offset + 2097152, true, bytes.Clone(m)}
+	r[2] = replicas.Record{Ticket: 7, Offset: 12288 + uint64(slot)*1048576, Complete: true, Data: m}
+	r[3] = replicas.Record{Ticket: 7, Offset: r[2].Offset + 2097152, Complete: true, Data: bytes.Clone(m)}
 	return Slot{slot, r}
 }
 
@@ -100,9 +133,19 @@ func TestMapFaults(t *testing.T) {
 	stale := b
 	stale.Records[3].Ticket++
 	checkShare(t, a, stale, 16<<20, Sharing{})
+	checkShare(t, stale, a, 16<<20, Sharing{})
 	divergent := b
 	divergent.Records[3].Data = alter(b, func(m []byte) { m[320] = 8 }).Records[3].Data
 	checkShare(t, a, divergent, 16<<20, Sharing{})
+	checkShare(t, divergent, a, 16<<20, Sharing{})
+	for attr := byte(0); attr < 16; attr++ {
+		want := Sharing{}
+		switch attr {
+		case 0, 1, 4, 5:
+			want = Sharing{true, 8}
+		}
+		checkShare(t, a, alter(b, func(m []byte) { m[292] = attr }), 16<<20, want)
+	}
 	for _, s := range []span{{10232, 8}, {10241, 8}, {10240, 0}, {10240, 9}, {32760, 16}, {32768, 8}, {^uint64(7), 8}, {10240, ^uint64(7)}} {
 		checkShare(t, a, fixture(1, s), 16<<20, Sharing{})
 	}
@@ -162,7 +205,7 @@ func TestMapLimits(t *testing.T) {
 		stamp(x.Records[i].Data, 8)
 	}
 	x.Records[3].Offset += 1 << 20
-	if Compare(7, 1, x.Records) != SameEnvelope {
+	if replicas.Compare(7, 1, x.Records) != replicas.SameEnvelope {
 		t.Fatal("geometry setup")
 	}
 	checkShare(t, a, x, 16<<20, Sharing{})
@@ -177,7 +220,7 @@ func TestMapLimits(t *testing.T) {
 	seal(m)
 	x.Records[2].Data = m
 	x.Records[3].Data = bytes.Clone(m)
-	if Compare(7, 1, x.Records) != SameEnvelope {
+	if replicas.Compare(7, 1, x.Records) != replicas.SameEnvelope {
 		t.Fatal("backing setup")
 	}
 	checkShare(t, a, x, 16<<20, Sharing{})

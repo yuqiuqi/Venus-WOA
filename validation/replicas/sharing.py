@@ -19,15 +19,19 @@ def linux(work, case=None):
         else:
             log = run(cmd + ["-test.v"], work)
             names = sorted(re.findall(r"^--- PASS: Test(\w+) ", log, re.M))
-            require(names == ["Binding", "Bounds", "Copies", "Envelopes", "GroupLimits",
-                              "MapFaults", "MapLimits", "SetOracle", "Sharing", "Snapshot",
-                              "Vectors"] and log.strip().endswith("PASS"), "test inventory")
+            require(names == ["GroupLimits", "MapFaults", "MapLimits", "SetOracle", "Sharing"]
+                    and log.strip().endswith("PASS"), "test inventory")
     return pair
 
 
 def exercise(work):
-    for name in ["go.mod", "pair.go", "pair_test.go", "sharing.go", "sharing_test.go"]:
-        (work/name).write_bytes(boot.read(ROOT/"validation/replicas", name))
+    root = ROOT/"validation/replicas"
+    for name in ["go.mod", "pair.go"]:
+        (work/name).write_bytes(boot.read(root, name))
+    work = work/"linear"
+    work.mkdir()
+    for name in ["sharing.go", "sharing_test.go"]:
+        (work/name).write_bytes(boot.read(root/"linear", name))
     require("go1.27.5 linux/amd64" in run(["go", "version"], work), "Go host")
     require(not run(["gofmt", "-l", "."], work), "format")
     run(["go", "vet", "./..."], work)
@@ -36,7 +40,10 @@ def exercise(work):
     before = linux(work)
     for old, new, case in [
         ("a.Index == b.Index", "false", "MapFaults"),
-        ("Compare(ticket, b.Index, b.Records) != SameEnvelope", "false", "MapFaults"),
+        ("&^5", "&^13", "MapFaults"),
+        ("&^5", "&^7", "MapFaults"),
+        ("replicas.Compare(ticket, a.Index, a.Records) != replicas.SameEnvelope", "false", "MapFaults"),
+        ("replicas.Compare(ticket, b.Index, b.Records) != replicas.SameEnvelope", "false", "MapFaults"),
         ("!bytes.Equal(a.Records[0].Data, b.Records[0].Data)", "false", "MapLimits"),
         ("!bytes.Equal(x[len(x)-64:], y[len(y)-64:])", "false", "MapLimits"),
         ("capacity%4096 != 0", "false", "MapLimits"),
