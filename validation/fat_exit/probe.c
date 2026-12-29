@@ -123,17 +123,17 @@ static int trial(unsigned guard, unsigned dirty, unsigned hint, unsigned pos,
 
 int main(void) {
     for (unsigned i = 1; i <= 6; ++i)
-        if (!trial(i,1,1,1,2,0, i == 5 ? 1 : 0, 1,1,1)) return 1;
-    if (!trial(0,0,1,1,2,0, 178, 0,0,0)) return 2;
-    if (!trial(0,1,1,1,2,0, 12345678, 0,0,0)) return 3;
-    if (!trial(0,1,0,1,2,0, 1345678, 0,0,0)) return 4;
-    if (!trial(0,1,1,0,2,0, 1345678, 0,0,0)) return 5;
-    if (!trial(0,1,1,1,1,0, 1234678, 0,0,0)) return 6;
-    if (!trial(0,1,1,1,2,2, 128, 1,1,1)) return 7;
-    if (!trial(0,1,1,1,2,3, 1238, 0,1,1)) return 8;
-    if (!trial(0,1,1,1,2,7, 12345678, 0,0,0)) return 12;
-    if (!trial(0,1,1,1,2,4, 12348, 0,1,1)) return 9;
-    if (!trial(0,1,1,1,2,5, 123458, 0,1,1)) return 10;
-    if (!trial(0,1,1,1,2,6, 1234568, 0,0,1)) return 11;
+        if (!trial(i,1,1,1,2,0, i == 5 ? 1 : 0, 1,1,1)) return 41;
+    if (!trial(0,0,1,1,2,0, 178, 0,0,0)) return 42;
+    if (!trial(0,1,1,1,2,0, 12345678, 0,0,0)) return 43;
+    if (!trial(0,1,0,1,2,0, 1345678, 0,0,0)) return 44;
+    if (!trial(0,1,1,0,2,0, 1345678, 0,0,0)) return 45;
+    if (!trial(0,1,1,1,1,0, 1234678, 0,0,0)) return 46;
+    if (!trial(0,1,1,1,2,2, 128, 1,1,1)) return 47;
+    if (!trial(0,1,1,1,2,3, 1238, 0,1,1)) return 48;
+    if (!trial(0,1,1,1,2,7, 12345678, 0,0,0)) return 52;
+    if (!trial(0,1,1,1,2,4, 12348, 0,1,1)) return 49;
+    if (!trial(0,1,1,1,2,5, 123458, 0,1,1)) return 50;
+    if (!trial(0,1,1,1,2,6, 1234568, 0,0,1)) return 51;
     return 0;
 }

@@ -82,7 +82,11 @@ leave this replay unrun.
 
 The initial client lacked selected.inc. Adding diagnostic counters exposed
 a missing DEBUG_INFO token in the compiled read branch. The adapter now
-rejects that unexpected level. Seventeen scenarios passed on both targets.
+rejects that unexpected level. Review found an exit-code collision. A disposable signed overflow returned
+1 under UBSan, the original guard mismatch code. The revised harness
+accepts only silent expected outcomes with mismatch codes 41 through 52.
+It rejects code 1 and a diagnostic paired with an otherwise expected 41.
+Seventeen scenarios passed on both targets.
 Three one-byte truncations were rejected. Eight disposable mutants were
 killed on each target, zero survived. They change the media guard, cache
 disable, copy count, copy spacing, two hint predicates, copy-error handling
@@ -90,9 +94,9 @@ and final status propagation. Clean hashes repeated after restoration.
 
 | SHA-256 | Evidence |
 | --- | --- |
-| 6fa21a4ace4dec8bd60ae66b21c4ddbab2d5d7f4e6613a2993202cfbb4f79502 | Client |
-| a1f9086cb5c46f5347113a3039a59a9d132783c5b513b2666b47457934198980 | Linux x64 |
-| 7b8a9ada95e2108f74689afa6968a3044a22fe385a7b34754f23fec7ab2ea3a2 | Linux ARM64 user mode |
+| 37b631d55d0ecc688b65acb1f9823d9bc331781c226182810281837edd48d5f7 | Client |
+| a6bcee2130a6f06d6d052098d7cc73acad559e7a3a44ae4f51f2b7fdf2f07ea8 | Linux x64 |
+| 582d0f8429fba305b01e65f8b3bdfe73239345c16f6c25f6f2e539525dd3fe29 | Linux ARM64 user mode |
 
 Searches included site:github.com/microsoft/mu_basecore FatOnBeforeExitBootServices
 CachingDisabled issue, site:uefi.org EFI_BLOCK_IO_PROTOCOL FlushBlocks 2.11,
