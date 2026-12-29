@@ -3,7 +3,7 @@ from struct import pack
 from tempfile import TemporaryDirectory
 from pathlib import Path
 
-from audits.ddr.dbi import inspect, replay, NODE
+from validation.dbi import inspect, replay, NODE
 
 
 class Dbi(unittest.TestCase):

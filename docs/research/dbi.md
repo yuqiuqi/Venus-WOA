@@ -18,9 +18,9 @@ Use a trusted Linux directory containing only the matching [stock metadata](../M
 Run these commands from the checkout with Python 3.12 and trusted Debian fdtoverlay 1.7.2 on PATH.
 
     python3 -B -m unittest discover -s tests -p check_dbi.py
-    python3 -B -m audits.ddr.dbi PRIVATE_DIRECTORY
+    python3 -B -m validation.dbi PRIVATE_DIRECTORY
 
-The [comparison](../../audits/ddr/dbi.py) checks one named interval. Each before and after array records length, no-map presence, intersection bytes regardless of flag and intersection bytes restricted to no-map. The three output digests must match [boot.MERGED](../../tools/boot.py) in order. Temporary output files are offline DT data. No device or runtime map is accessed.
+The [comparison](../../validation/dbi.py) checks one named interval. Each before and after array records length, no-map presence, intersection bytes regardless of flag and intersection bytes restricted to no-map. The three output digests must match [boot.MERGED](../../tools/boot.py) in order. Temporary output files are offline DT data. No device or runtime map is accessed.
 
 ## B05 | Separate build decision
 
