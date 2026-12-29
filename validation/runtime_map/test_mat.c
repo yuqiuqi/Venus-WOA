@@ -13,13 +13,13 @@ int main(void)
         venus_mat_partition(map, 96, 1, 40, mat, 112) ||
         venus_mat_partition(map, SIZE_MAX, 1, 48, mat, 112) ||
         venus_mat_partition(map, 96, 1, 48, mat, SIZE_MAX))
-        return 1;
+        return 41;
     for (size_t n = 0; n < 112; ++n)
         if (venus_mat_partition(map, 96, 1, 48, mat, n) ||
             (n < 96 && venus_mat_partition(map, n, 1, 48, mat, 112)))
-            return 1;
+            return 41;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i)
         if (venus_mat_partition(rows[i]+1, 96, 1, 48, rows[i]+97, 112) != rows[i][0])
-            return 2;
+            return 42;
     return 0;
 }

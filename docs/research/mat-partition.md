@@ -31,15 +31,15 @@ cmp "$out/one" "$out/two"
 cat "$out/one"
 ```
 
-The [page-set oracle](../../validation/runtime_map/mat.py) compares small typed page sets independently of the streaming C cursor. The [test entry](../../validation/runtime_map/test_mat.c) checks lengths, profiles and 1,516 paired fixtures including malformed headers, reversed ranges, gaps and the final addressable page. Thirteen match. The initial link lacked venus_mat_partition. An ambiguous mutation selector was narrowed. Removing final consumption validation admitted a truncated map in the length suite before reaching the paired fixtures, so the expected failure exit was corrected to 1. All 12 mutations then failed as expected on sanitized x64 and Linux AArch64 under QEMU. Clean replay follows restoration. The Windows ARM64 COFF references venus_runtime_record. WDK linking, Windows execution, private captures and physical acceptance remain untested.
+The [page-set oracle](../../validation/runtime_map/mat.py) compares small typed page sets independently of the streaming C cursor. The [test entry](../../validation/runtime_map/test_mat.c) checks lengths, profiles and 1,516 paired fixtures including malformed headers, reversed ranges, gaps and the final addressable page. Thirteen match. The initial link lacked venus_mat_partition. An ambiguous mutation selector was narrowed. Removing final consumption validation admitted a truncated map in the length suite before reaching the paired fixtures, so this mutation must fail in the length suite. Review reproduced an ambiguous exit 1 with a diagnostic-producing subprocess. The corrected harness requires silent test exits 41 for the length/profile suite or 42 for paired mismatches and silent zero on clean runs. Probes reject ordinary error statuses 1 and 2 and reject diagnostic output even for 0, 41 and 42. All 12 mutations then failed as expected on sanitized x64 and Linux AArch64 under QEMU. Clean replay follows restoration. The Windows ARM64 COFF references venus_runtime_record. WDK linking, Windows execution, private captures and physical acceptance remain untested.
 
 ```text
 9648a0e268d7dae4bdff1ad36a2f194c9692e1fb672f0cb2028c73e10177a6fd  validation/runtime_map/mat.c
 43b7b152480cd42b937be77e18396dc5a7aec5558d87c7729d7346b454c182a3  validation/runtime_map/record.c
-e955c2a563f2cdd465e37ddb450ea0de1391ad533aaf864caea74afbceafb3cc  validation/runtime_map/mat.py
-e6065ce7502bec1be80eb38ebee55b3495bdbf080bfd08fb47444d82f03f0a76  validation/runtime_map/test_mat.c
+7ed2dfcdcdf6d5c629e831ee0cce79890b72836d1bdd4809c67c659a7a1b4133  validation/runtime_map/mat.py
+845a57e3206485fde4c05921a8c02ce3ec4726eb4733291f6b403146c849784b  validation/runtime_map/test_mat.c
 68463b1629d16d3b08f056bc3bcf043056d0a9d1d1111e55a007fc139af0fba5  packed pairs
-3cafa5d804ce090cbdca0b42262bf0886dbdacbd6067b6091d94b3e5a507812f  Linux ARM64 ELF
+35b8dd4e227b56c6954b04249f9f4a6b6ca6497e5e8d55aacdc887559c4ad2bd  Linux ARM64 ELF
 f3d917d9760d9949932966ae78c3f0b6ac2437b7ac7cb0fcf5762bb196df987d  Windows ARM64 COFF
 ```
 

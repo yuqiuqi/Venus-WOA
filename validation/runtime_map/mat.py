@@ -3,6 +3,7 @@ from hashlib import sha256
 from itertools import product
 from pathlib import Path
 from struct import pack
+import sys
 from tempfile import TemporaryDirectory
 
 from tools import boot
@@ -72,7 +73,21 @@ def cases(work):
           "SHA256", sha256(b"".join(rows)).hexdigest())
 
 
+def silent(cmd, work, rc):
+    check(rc in (0, 41, 42), "reserved status")
+    check(run(cmd, work, rc=rc) == "", "unexpected test diagnostic")
+
+
 def exercise(work):
+    for status in (0, 1, 2, 41, 42):
+        reason = "reserved status" if status in (1, 2) else "unexpected test diagnostic"
+        probe = f"import sys; print('diagnostic', file=sys.stderr); sys.exit({status})"
+        try:
+            silent([sys.executable, "-c", probe], work, status)
+        except RuntimeError as exc:
+            check(str(exc) == reason, "wrong probe rejection")
+        else:
+            raise RuntimeError("diagnostic accepted")
     for name in ("record.c", "mat.c", "test_mat.c"):
         (work/name).write_bytes(boot.read(DIR, name))
     (work/"start.S").write_bytes(boot.read(ROOT/"tests", "linux_start.S"))
@@ -85,28 +100,28 @@ def exercise(work):
     def test(rc):
         run(host + flags + ["host.o", "record.c", "mat.c", "-o", "host"], work)
         architecture(boot.read(work, "host"), 62)
-        run(["./host"], work, rc=rc)
+        silent(["./host"], work, rc=rc)
         run(arm + flags + ["-nostdlib", "-static", "-fuse-ld=lld", "-Wl,-e,_start",
                            "arm.o", "record.c", "mat.c", "start.S", "-o", "guest"], work)
         elf = boot.read(work, "guest")
         architecture(elf, 183)
-        run(["qemu-aarch64", "guest"], work, rc=rc)
+        silent(["qemu-aarch64", "guest"], work, rc=rc)
         return sha256(elf).hexdigest()
 
     baseline = test(0)
     for old, new, code in [
-        ("version != 1", "(uint8_t)version != 1", 1),
-        ("stride != 48", "stride > 48", 1),
-        ("word(mat) != 2", "(uint8_t)word(mat) != 2", 2),
-        ("word(mat+12) > 1", "word(mat+12) > 2", 2),
-        ("flags < 0 || page < end", "flags < 0", 2),
-        ("!(flags & 2)", "0", 2),
-        ("word(q) != word(p)", "0", 2),
-        ("(wide(q+8)>>12) != page", "0", 2),
-        ("wide(q+24) > end-page", "0", 2),
-        ("!(attr & permissions)", "0", 2),
-        ("(attr & ~permissions) != runtime", "!(attr & runtime)", 2),
-        ("return used == count", "return 1", 1),
+        ("version != 1", "(uint8_t)version != 1", 41),
+        ("stride != 48", "stride > 48", 41),
+        ("word(mat) != 2", "(uint8_t)word(mat) != 2", 42),
+        ("word(mat+12) > 1", "word(mat+12) > 2", 42),
+        ("flags < 0 || page < end", "flags < 0", 42),
+        ("!(flags & 2)", "0", 42),
+        ("word(q) != word(p)", "0", 42),
+        ("(wide(q+8)>>12) != page", "0", 42),
+        ("wide(q+24) > end-page", "0", 42),
+        ("!(attr & permissions)", "0", 42),
+        ("(attr & ~permissions) != runtime", "!(attr & runtime)", 42),
+        ("return used == count", "return 1", 41),
     ]:
         with mutant(work/"mat.c", old, new):
             test(code)
