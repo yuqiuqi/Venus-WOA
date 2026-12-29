@@ -69,7 +69,10 @@ Run `python3 -B -m validation.display.bgrt` from the trusted repository
 root. The initial C test lacked its header. During development an
 oversize-length mutant allowed SIZE_MAX to control a checksum loop and
 the disposable process exited by signal 11. Both scans now have constant
-profile bounds. The same mutant and extreme input now return the expected
+profile bounds. Review found a smaller invalid length could end the test
+before SIZE_MAX. Requiring exit 11 reproduced the gap (got 1). The two
+extreme checks now run first with distinct required exits 11 and 12,
+separate from a sanitizer exit of 1. Both targets returned the expected
 test failure without a crash. Fixtures include extra padding.
 
 The Python oracle uses packed little-endian fields, width modulo four
@@ -86,7 +89,7 @@ device observation or acceptance change.
 | Data | SHA-256 |
 | --- | --- |
 | Generated initializer | 189e05cbcb05349edb0ec3adcdf9caca536ab303329eebdb9a38d4e47671f305 |
-| Linux ARM64 ELF | 5cb50dee09413ab08fd8a2148b5399e4c3a29fded137abd41f1d7784debd669e |
+| Linux ARM64 ELF | 20149cc3e535e53ee31ceb5238c10316bcf7c7814a0395c131a772afa6e6b7d7 |
 | Windows ARM64 COFF | e409ac2e15b49fcab6b9ae6642c65be9624ae025b91cbff547098e6ea4e5c903 |
 
 ## Search record

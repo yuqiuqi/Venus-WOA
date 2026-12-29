@@ -102,7 +102,7 @@ def exercise(tmp):
 
     baseline = test(0)
     for old, new, rc in [
-        ("n != 56", "n < 56", 1), ("m != 54", "m < 54", 1),
+        ("n != 56", "n < 56", 11), ("m != 54", "m < 54", 12),
         ("sum & 255u", "sum & 0u", 2), ("t[38] > 1", "t[38] > 3", 2),
         ("address != image.base", "(uint32_t)address != (uint32_t)image.base", 2),
         ("w > 576", "w >= 576", 2), ("h > 1280", "h > 1281", 2),
@@ -112,6 +112,7 @@ def exercise(tmp):
     ]:
         with mutant(work/"bgrt.c", old, new):
             test(rc)
+            print("confirmed exit", rc)
     require(test(0) == baseline, "restoration drift")
     print("ARM64 ELF", baseline)
     run(["clang", "--driver-mode=cl", "--target=aarch64-pc-windows-msvc", "/Brepro",
