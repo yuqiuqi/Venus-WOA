@@ -88,6 +88,7 @@ func TestContext(t *testing.T) {
 	s.Slot = 0
 	check(t, 42, 0, o, s, Result{"SNAPSHOTTED", "NONE", true, false})
 	for _, bad := range []Observation{
+		{42 + (1 << 32), true, "_a", o.Record},
 		{41, true, "_a", o.Record}, {42, false, "_a", o.Record}, {42, true, "", o.Record},
 		{42, true, "_a-extra", o.Record}, {42, true, "_b\x00", o.Record}, {42, true, "_c", o.Record}, {42, true, "_a", nil},
 	} {

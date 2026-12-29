@@ -1,8 +1,8 @@
 # A12 | A stored snapshot can read back as NONE
 
-The Android 14 reference HAL can return NONE while the detached Virtual A/B message still says SNAPSHOTTED. The determining comparison is between the slot at status write and the boot slot supplied to the getter. Neither is a logical partition metadata index.
+The Android 14 reference HAL can return NONE while the detached Virtual A/B message still says SNAPSHOTTED. For SNAPSHOTTED the reference compares the stored source-slot field with the boot slot supplied to the getter. Neither is a logical partition metadata index.
 
-| Persistent update | Stored status | Writer / current | Observed HAL | HALMatches | UpdateMatches |
+| Persistent update | Stored status | Stored slot / current | Observed HAL | HALMatches | UpdateMatches |
 |---|---|---|---|---|---|
 | Unverified | SNAPSHOTTED | A / A | NONE | true | true |
 | Unverified | SNAPSHOTTED | A / B | NONE | false | true |
@@ -25,7 +25,7 @@ AOSP android-14.0.0_r1, Apache-2.0, reference facts only.
 
 Only use immutable detached records and independently verified two-slot context. Require coherent, successful and current observations from one backing device, build, boot and capture generation before assigning a common nonzero ticket and setting Coherent and the two observation flags. Set Current only from an independently confirmed exact boot suffix, _a or _b. Exclude inferred or fallback slot zero, partial captures and unlocked dump evidence alone. An index of 0 or 1 selects the comparison context only. Observer assertions cannot authenticate their own provenance.
 
-Require exactly 64 bytes. Offset 0 holds version 2, bytes 1–4 hold little-endian 0x56740ab0, byte 5 holds 0 (NONE), 2 (SNAPSHOTTED) or 3 (MERGING), byte 6 holds the writer slot 0 or 1. Reject nonzero reserved bytes 7–63 as a conservative local rule. The reference getter alone does not enforce all these checks. Missing, unsupported, UNKNOWN or CANCELLED evidence yields the zero result with empty labels. Otherwise HALMatches compares the observed label to the reference getter projection and UpdateMatches compares the stored label to the expected write for the persistent state.
+Require exactly 64 bytes. Offset 0 holds version 2, bytes 1–4 hold little-endian 0x56740ab0, byte 5 holds 0 (NONE), 2 (SNAPSHOTTED) or 3 (MERGING), byte 6 holds the source-slot field 0 or 1. The reference setter records its current slot here, but the initializer zeros both status and slot. A valid NONE/0 message cannot identify a writer or prove a successful status update. Reject nonzero reserved bytes 7–63 as a conservative local rule. The reference getter alone does not enforce all these checks. Missing, unsupported, UNKNOWN or CANCELLED evidence yields the zero result with empty labels. Otherwise HALMatches compares the observed label to the reference getter projection and UpdateMatches compares the stored label to the expected write for the persistent state.
 
 No acquisition API or upstream code is included. Still require verified installed services, coherent boot and merge indicators, per-partition snapshot and COW inventory, [base extent evidence](lp-sharing.md) and independent recovery materials. No real device, private sample, Windows execution or restore was tested.
 
@@ -39,13 +39,13 @@ grep -E '^[a-f0-9]{64}  validation/replicas/' docs/research/misc-projection.md |
 python3 -B -m validation.replicas.projection
 ```
 
-The [oracle](../../validation/replicas/misc/projection_test.go) uses a four-column readback table, all 256 status bytes, seven HAL labels and eight update values. Additional cases cover short and oversized records, bit faults, invalid writers, ambiguous suffixes, missing observations and stale tickets. The replay measured 100% Go statement coverage of the new misc package. All 17 disposable mutations reached the intended failing assertion on both Linux x64 and QEMU ARM64. Zero survived. Both restored Linux test hashes matched. Windows ARM64 PE cross-build only.
+The [oracle](../../validation/replicas/misc/projection_test.go) uses a four-column readback table, all 256 status bytes, seven HAL labels and eight update values. Additional cases cover short and oversized records, bit faults, invalid source-slot fields, ambiguous suffixes, missing observations and stale tickets. The replay measured 100% Go statement coverage of the new misc package. A disposable truncation to 32-bit tickets survived the original tests. A new case differing only by 2^32 reproduced the mismatch in that mutant and passed with full-width comparison. All 18 disposable mutations reached the intended failing assertion on both Linux x64 and QEMU ARM64. Zero survived. Both restored Linux test hashes matched. Windows ARM64 PE cross-build only.
 
 ```text
 32c67d94182ed96566ce30494ddc98f1e2e9712d4fa279d6bcdd54da1f462f99  validation/replicas/misc/projection.go
-73e8d055e58b954eed2b7caf795cae3c46217b6a994be9d24dee2088e4a7acff  validation/replicas/misc/projection_test.go
-eccff08daf2ecbca65b839cdf38a8aa41dd1f25b6a06e49fec3c39ea385f6ecc  validation/replicas/projection.py
-fb95f02eb74c3d5c3fbe2d662b054c451a1a1fe8f5c4e15e222aadf1536eccb5  Linux amd64
-6f93a55cadcdd8d30b1c0e722a45e017ac44c1daf4724b5258913562b39749ed  Linux arm64
-49b0a134f30fe7845d80032809621e584e7f1f56f53e6a57d86782bd9b92852e  Windows arm64
+43808bb398ac81d930d76041f1afca5a2fe53a2529af275b3961e0b109dbe792  validation/replicas/misc/projection_test.go
+0e78f2cc0f8180c3d6a18cb515266f52f8095f5db79d2a0c7b4d0fa8fa10802a  validation/replicas/projection.py
+3986197a473a9d2c378ccff98b07996804343f9c56faaefe95c2ea536fe4fb97  Linux amd64
+ab0fadd7ca51e9816fc753eb3913017d46203ea92e81bdab2154824b34096060  Linux arm64
+d8fe88ec8781cc9cb5d0deaf596969e0ae73561a76d799fe0f2726dcab023889  Windows arm64
 ```

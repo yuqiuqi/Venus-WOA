@@ -41,6 +41,7 @@ def exercise(work):
     for old, new, case in [
         ("!o.Coherent", "false", "Context"),
         ("o.Ticket != ticket", "false", "Context"),
+        ("o.Ticket != ticket", "uint32(o.Ticket) != uint32(ticket)", "Context"),
         ('o.Current != "_b"', 'o.Current != "_b" && o.Current != ""', "Context"),
         ("index > 1", "index > 2", "Context"),
         ("replicas.Classify(ticket, index, s) == replicas.Unknown", "false", "Context"),
