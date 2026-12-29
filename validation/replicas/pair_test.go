@@ -54,6 +54,17 @@ func expect(t *testing.T, v [4]Record, want Outcome) {
 }
 
 func TestBinding(t *testing.T) {
+	for _, count := range []byte{1, 4} {
+		x := sample()
+		for i := range 2 {
+			x[i].Data[44] = count
+			stamp(x[i].Data, 8)
+		}
+		x[2].Offset, x[3].Offset = 12288, 12288+uint64(count)*512
+		if Compare(7, 0, x) != Unresolved {
+			t.Fatal("unsupported slots")
+		}
+	}
 	v := sample()
 	expect(t, v, SameEnvelope)
 	for i := range v {
@@ -98,6 +109,20 @@ func TestBinding(t *testing.T) {
 }
 
 func TestEnvelopes(t *testing.T) {
+	flags := sample()
+	for i := 2; i < 4; i++ {
+		flags[i].Data[128] = 2
+		seal(flags[i].Data)
+	}
+	expect(t, flags, Unresolved)
+	// The first three tables still fill the declared span exactly.
+	empty := sample()
+	for _, i := range []int{2, 3} {
+		empty[i].Data = empty[i].Data[:380]
+		empty[i].Data[120] = 0
+		seal(empty[i].Data)
+	}
+	expect(t, empty, Unresolved)
 	v := sample()
 	for i, r := range v {
 		for n := 0; n < len(r.Data); n++ {

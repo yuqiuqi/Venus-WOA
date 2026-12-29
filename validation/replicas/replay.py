@@ -59,6 +59,9 @@ def exercise(work):
     for old, new, case, reason in [
         ("r.Ticket != ticket", "uint32(r.Ticket) != uint32(ticket)", "Binding", bad),
         (" || !r.Complete", "", "Binding", bad),
+        ("word(m[128:]) > 1", "word(m[128:]) > 2", "Envelopes", bad),
+        ("count < 2", "count < 1", "Binding", "unsupported slots"),
+        ("count > 3", "count > 4", "Binding", "unsupported slots"),
         ("slot >= count", "slot > count", "Binding", "invalid slot"),
         ("r.Offset != pos", "uint32(r.Offset) != uint32(pos)", "Binding", bad),
         ("!bytes.Equal(g, records[1].Data)", "false", "Copies", bad),
@@ -66,6 +69,7 @@ def exercise(work):
         ("size > 1<<20", "size >= 1<<20", "Bounds", bad),
         ("size%512 != 0", "false", "Bounds", bad),
         ("len(m) > int(limit)", "len(m)-256 > int(limit)", "Envelopes", bad),
+        (" || n == 0", "", "Envelopes", bad),
         ("uint64(n) * uint64(width)", "uint64(n * width)", "Bounds", bad),
         ("!digestOK(m[:256], 12)", "false", "Copies", bad),
         ("sha256.Sum256(m[256:]) !=", "false && sha256.Sum256(m[256:]) !=", "Copies", bad),

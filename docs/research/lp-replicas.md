@@ -27,17 +27,17 @@ Unknown includes transient Cancelled (7), HAL UNKNOWN or CANCELLED and unsupport
 
 ## Reproduce
 
-Run `python3 -B -m validation.replicas.replay` with [the offline tools](arm64-layout.md), Go 1.27.5 and QEMU user mode 10.0.13. The [replay](../../validation/replicas/replay.py) independently packs three synthetic examples in Python and compares geometry and header digests with the [Go tests](../../validation/replicas/pair_test.go). Tests cover truncation, single-bit changes, resealed descriptors, wrong positions, full-width tickets, conflicting reports and byte limits. Initial tests failed to compile before implementation. The isolated Go package reached 100% statement coverage on native Linux amd64. Native and emulated ARM64 tests rejected 19 disposable mutants each with the expected assertions. Zero survived. Restored binaries matched. Windows ARM64 test PE cross-build only. No private samples, installed SDK, WDK driver, Android runtime, Windows runtime or physical device were tested here.
+Run `python3 -B -m validation.replicas.replay` with [the offline tools](arm64-layout.md), Go 1.27.5 and QEMU user mode 10.0.13. The [replay](../../validation/replicas/replay.py) independently packs three synthetic examples in Python and compares geometry and header digests with the [Go tests](../../validation/replicas/pair_test.go). Tests cover truncation, single-bit changes, resealed descriptors, wrong positions, full-width tickets, conflicting reports and byte limits. Initial tests failed to compile before implementation. The isolated Go package reached 100% statement coverage on native Linux amd64. Review exposed four extra changes that escaped the original native checks. Reproduced the empty-table case, then the next unsupported flag bit and one- and four-slot geometries. Added matching resealed copies with consistent lengths or offsets to isolate the guards. Native amd64 and emulated ARM64 tests rejected 23 disposable mutants each with the expected assertions. Zero survived. Restored binaries matched. Windows ARM64 test PE cross-build only. No private samples, installed SDK, WDK driver, Android runtime, Windows runtime or physical device were tested here.
 
 AOSP references are Apache-2.0. Original project code only. The pinned Android 14 baseline does not establish the Xiaomi build's exact implementation. SHA-256 values below cover test binaries, stdout and sources. The standalone number is the mutant count.
 
 ```text
-Linux amd64 and arm64 cf89b8142467cafbe0a2e78b3f84f13f23340e590cc0adedbad0bedb9938d6f5 56f6545b16a8b1438b3280de7e3753c315f67576ee61ad9d91397b455f2b13a0
-Windows ARM64 test PE, cross-build only 0e3cf5e02b14460e01bc4ef3c1d83f33452df56eddb95cd472bfd65cf911ddc0
-19
-ec9eb5d08e4a6e92083e11e67daf08d6f22f3f6c6c7585e529e7fdbe43c99d9e  ../replicas.public
+Linux amd64 and arm64 bb21f20c75d97ccb56ff1d622727d9df6857a68d04715591dc53149f27d94e71 375ca1bb46c0b1da6ae2b61568375c9793d19fc1a659b3f3f970cd6ca3ec8df3
+Windows ARM64 test PE, cross-build only 55b72b2bf345166bf434ecb3fe790cb037b92342ae245d631dafdac6908f3474
+23
+a3bdd8803ffebb83bb150ab398d5f825f362bd9a1c9257095a421be0c36ae86f  ../replicas-c.public
 dedca5598fcf523afe9629b9a036f1bcc28b19ab95edf7d519dfd09c9f70c678  validation/replicas/go.mod
 1b2e4c1abec5991481037a03cb18033f22ab93ed6af5f5aaee8aacc4d0645d4e  validation/replicas/pair.go
-e1238f5b09e86d16addac4bf124d6a68b4c731d9383cf37c83e5be37ef6e5f0e  validation/replicas/pair_test.go
-396da80fdda6a760d559347c1151f8467ca052a63d72c3a313aa9199e38431b6  validation/replicas/replay.py
+9cfbcb9081e42d1913150695b95273561d3f8d830299d680d3bfda1b240841ef  validation/replicas/pair_test.go
+a59ec97b9b4032828964cf1696853451afe8089c039ef6638eae79c7c7091f72  validation/replicas/replay.py
 ```
