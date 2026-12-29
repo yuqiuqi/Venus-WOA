@@ -74,12 +74,12 @@ def cases(work):
 
 
 def silent(cmd, work, rc):
-    check(rc in (0, 41, 42), "reserved status")
+    check(rc in (0, 41, 42, 43), "reserved status")
     check(run(cmd, work, rc=rc) == "", "unexpected test diagnostic")
 
 
 def exercise(work):
-    for status in (0, 1, 2, 41, 42):
+    for status in (0, 1, 2, 41, 42, 43):
         reason = "reserved status" if status in (1, 2) else "unexpected test diagnostic"
         probe = f"import sys; print('diagnostic', file=sys.stderr); sys.exit({status})"
         try:
@@ -121,6 +121,9 @@ def exercise(work):
         ("wide(q+24) > end-page", "0", 42),
         ("!(attr & permissions)", "0", 42),
         ("(attr & ~permissions) != runtime", "!(attr & runtime)", 42),
+        ("count > 4096", "count > 2", 43),
+        ("bytes > 4096*48", "bytes >= 4096*48", 43),
+        ("!count ||", "count <= 1 ||", 43),
         ("return used == count", "return 1", 41),
     ]:
         with mutant(work/"mat.c", old, new):
